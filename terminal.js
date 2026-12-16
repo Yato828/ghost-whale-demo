@@ -81,11 +81,29 @@
     marketList.innerHTML = markets.map(({ coin }, index) => {
       if (!(coin.symbol + ' ' + coin.name).toLowerCase().includes(query)) return ''
       return '<button class="market" data-index="' + index + '" title="' + esc(coin.name) + '">' +
-        avatar(coin) + '<span class="coin-id"><b>' + esc(coin.symbol) + '</b><small>' + esc(coin.name) + '</small></span>' +
-        '<canvas width="120" height="60" aria-hidden="true"></canvas><span class="change" title="1h change"></span></button>'
+        avatar(coin) + '<span class="coin-id"><b>' + esc(coin.symbol) +
+        '</b><span class="change" title="1h change"></span></span>' +
+        '<canvas width="120" height="60" aria-hidden="true"></canvas></button>'
     }).join('') || '<p class="empty-feed">No coins found</p>'
     updateMarketRows()
+    updatePaging()
   }
+
+  const nextMarkets = $('#nextMarkets')
+  function updatePaging() {
+    const limit = marketList.scrollWidth - marketList.clientWidth
+    const atEnd = limit > 1 && marketList.scrollLeft >= limit - 2
+    nextMarkets.disabled = limit <= 1
+    nextMarkets.setAttribute('aria-label', atEnd ? 'First coins' : 'More coins')
+    nextMarkets.querySelector('svg').style.transform = atEnd ? 'rotate(90deg)' : ''
+  }
+  nextMarkets.onclick = () => {
+    const limit = marketList.scrollWidth - marketList.clientWidth
+    const offset = marketList.scrollLeft >= limit - 2 ? 0 : marketList.scrollLeft + marketList.clientWidth
+    marketList.scrollTo({left:offset, behavior:paused ? 'instant' : 'smooth'})
+  }
+  marketList.addEventListener('scroll', updatePaging, {passive:true})
+  new ResizeObserver(updatePaging).observe(marketList)
 
   function draw(animate = false) {
     const bars = current.bars(interval)
@@ -102,6 +120,9 @@
     $('#pairInfo').innerHTML = avatar(coin) + '<span class="coin-id"><b>' + esc(coin.symbol) + '</b><span title="1h change"></span></span>'
     out('#marketRate', num(coin.rate) + '%')
     out('#marketLock', num(coin.share) + '%')
+    $('.lock-strip').style.setProperty('--locked', coin.share + '%')
+    out('#buyerPool', num(coin.share / 10) + ' SOL')
+    out('#creatorPool', num((100 - coin.share) / 10) + ' SOL')
     out('#orderSymbol', coin.symbol)
     filter.querySelector('[value=pair]').textContent = coin.symbol
     if (filter.value === 'pair') resetFeed()
@@ -112,7 +133,7 @@
 
   function toggleSearch(open) {
     search.hidden = !open
-    $('.market-head h2').hidden = open
+    $('#nextMarkets').hidden = open
     $('#findMarket').setAttribute('aria-expanded', open)
     if (open) {
       setIcon($('#findMarket'), 'X', 'Close search')
@@ -153,7 +174,7 @@
       selected.focus({ preventScroll: true })
     }
     revealSelection()
-    if ($('.stats').getBoundingClientRect().bottom > innerHeight) terminal.scrollIntoView()
+    if ($('.plot').getBoundingClientRect().bottom > innerHeight) terminal.scrollIntoView()
   }
   document.addEventListener('selectMarket', ({detail}) => {
     const target = markets.find(item => item.coin === detail)

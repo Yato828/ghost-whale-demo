@@ -1,12 +1,13 @@
 /* The two torn edges share the pitch and phase of one perforation. */
 #fees {
-  background: inherit;
+  background:radial-gradient(ellipse 35% 55% at 26% 50%,#182d6559,transparent);
+  border-top:1px solid #ffffff0f;
   grid-template-columns: 1fr 1fr;
   align-items: center;
   padding: clamp(40px, 5.5vw, 128px) var(--outer) clamp(65px, 8vw, 168px);
   min-height: 0;
 }
-#fees .copy { padding: 0 0 0 5vw }
+#fees .copy { padding: 0 0 0 5vw;font-size:clamp(16px,1.2vw,21px) }
 .fee-stage {
   margin: 0;
   width: 100%;
@@ -26,7 +27,7 @@
   position: absolute;
   left: 23%;
   width: 54%;
-  filter: drop-shadow(0 1.3cqw 1.4cqw #1324531c) drop-shadow(1.2cqw 4.2cqw 3.2cqw #14265918);
+  filter: drop-shadow(0 1.3cqw 1.4cqw #01030b66) drop-shadow(1.2cqw 4.2cqw 3.2cqw #0206176b);
   transform-origin: 50% 50%;
 }
 .stub.buyers {
@@ -97,13 +98,13 @@
   margin-top: 2.5cqw;
   padding: 12px;
 }
-#replaySplit img { width: 17px; height: 17px }
-#replaySplit:hover { color: var(--blue) }
+#replaySplit img { filter:invert(1);width: 17px; height: 17px }
+#replaySplit:hover { color: var(--accent) }
 .fee-intro p { max-width: 27em; text-wrap: pretty }
 .fee-controls { width: 100%; max-width: 26em; margin-top: 2.3em }
 .fee-controls label { align-items: baseline }
 #feePercent {
-  color: var(--blue);
+  color: var(--accent);
   font-size: 1.75em;
   line-height: 1;
   font-weight: 525;
@@ -118,10 +119,10 @@
   width: 100%;
   height: 44px;
   cursor: pointer;
-  background: linear-gradient(to right, var(--blue) var(--fill), var(--line) var(--fill)) center / 100% 3px no-repeat;
+  background: linear-gradient(to right, var(--accent) var(--fill), var(--line) var(--fill)) center / 100% 3px no-repeat;
 }
-#feeShare::-webkit-slider-thumb { appearance: none; height: 20px; width: 20px; background: var(--blue); border-radius: 50% }
-#feeShare::-moz-range-thumb { height: 20px; width: 20px; background: var(--blue); border: 0; border-radius: 50% }
+#feeShare::-webkit-slider-thumb { appearance: none; height: 20px; width: 20px; background: var(--accent); border-radius: 50% }
+#feeShare::-moz-range-thumb { height: 20px; width: 20px; background: var(--accent); border: 0; border-radius: 50% }
 .fee-controls .cta { margin-top: 1.6em }
 @media (max-width: 1050px) {
   #fees { padding-inline: 5vw }
