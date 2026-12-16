@@ -1,143 +1,100 @@
-/* Questions */
-#faq, #close { background: #f1f3f7 }
+/* Keep the same rhythm and rules as the coin index directly above. */
 #faq {
-  display: grid;
-  grid-template-columns: 42% 1fr;
-  align-items: start;
-  padding-block: clamp(76px, 8vw, 160px);
+  position:relative;display:grid;grid-template-columns:42% 1fr;
+  padding-top:clamp(28px,3.6vw,76px);
 }
-.question-art { position: sticky; top: 110px; width: fit-content }
-#coil { display: block; width: clamp(225px, 20vw, 440px); margin: 2.3vw auto 0 }
-.answers { border-top: 1px solid #c6c9d1 }
-.answers details { overflow: clip }
-.answers summary {
-  transition: color .22s;
-  outline-offset: -3px;
-  padding-block: 1.06em;
-  line-height: 1.24;
+.question-art { position:relative }
+#questionCoin {
+  position:absolute;right:10%;top:0;width:17%;pointer-events:none;
+  translate:0 calc(var(--row, 2.7vw) - 50%);
+  transition:translate .63s cubic-bezier(.2,.86,.3,1.12),rotate .63s var(--curve);
+  rotate:var(--tilt,-18deg);
+  animation:drift 4s ease-in-out infinite alternate;
 }
-.answers summary:after {
-  background: linear-gradient(currentColor, currentColor) center / 86% 1.5px no-repeat,
-              linear-gradient(currentColor, currentColor) center / 1.5px 86% no-repeat;
-  transition: transform .5s var(--curve), background-size .38s var(--curve);
+.answers { border-top:1px solid var(--line) }
+.answers details { border-color:var(--line);overflow:clip }
+.answers summary { transition:color .25s;outline-offset:-3px;line-height:1.28 }
+.answers summary::after { transition:transform .42s var(--curve) }
+.answers summary:hover,.answers [open]:not(.closing) summary { color:var(--blue) }
+.answers [open] summary::after { transform:rotate(180deg) }
+.answers p { padding:0 2em 1.6em 0;max-width:37em;font-size:clamp(16px,1.22vw,22px);color:#454955 }
+.answers [open] p { animation:unroll .46s var(--curve) }
+.answers .closing p { opacity:0;transition:opacity .2s }
+@keyframes unroll { from { transform:translateY(-16px);clip-path:inset(0 0 100%) } to { transform:none;clip-path:inset(0) } }
+.last-print {
+  display:grid;grid-template-columns:1fr 1fr;align-items:center;
+  padding:clamp(60px,6vw,125px) var(--outer);
+  background:radial-gradient(ellipse at 55% 54%,#fdfdff 3%,#ebeff8 46%,#cbd5ea 100%);
 }
-.answers details[open]:not(.closing) summary,
-.answers summary:hover { color: var(--blue) }
-.answers details[open]:not(.closing) summary:after {
-  transform: rotate(180deg);
-  background-size: 86% 1.5px, 1.5px 0;
-}
-.answers p {
-  font-size: clamp(16px, 1.22vw, 22px);
-  line-height: 1.5;
-  max-width: 35em;
-  padding: 0 1.6em 1.65em 0;
-  color: #434859;
-  animation: open .46s var(--curve);
-  transition: opacity .2s;
-}
-.answers .closing p { opacity: 0 }
-
-/* The final slip */
-.launch-slip {
-  overflow: clip;
-  isolation: isolate;
-  position: relative;
-  padding: clamp(94px, 8.8vw, 185px) 0 clamp(65px, 5.7vw, 130px);
-  background: linear-gradient(97deg, #dbcda325, transparent 23%, #fff6 55%, #dec99e19 85%, transparent),
-              repeating-linear-gradient(0deg, #51493705, #51493705 .5px, transparent .5px, transparent 2px), #fffcf4;
-  mask: linear-gradient(black,black) center / 100% calc(100% - 19px) no-repeat,
-        conic-gradient(from 135deg at 50% 0, black 90deg, transparent 0) top left / 20px 10px repeat-x,
-        conic-gradient(from -45deg at 50% 100%, black 90deg, transparent 0) bottom left / 20px 10px repeat-x;
-}
-.engraving {
-  position: absolute;
-  width: min(62%, 1430px);
-  aspect-ratio: 1;
-  z-index: -1;
-  pointer-events: none;
-  translate: -50% -50%;
-  color: var(--blue);
-}
-.engraving.left { left: -3%; top: 72% }
-.engraving.right { left: 103%; top: 28%; rotate: 180deg }
-.launch-copy { text-align: center }
-#launchTitle { font-size: clamp(52px, 6.1vw, 136px); line-height: 1.12 }
-#launchTitle em { padding-right: .1em }
-#quickStart {
-  width: min(33vw, 685px);
-  min-width: 385px;
-  margin: clamp(28px, 3.1vw, 64px) auto 0;
-  display: flex;
-  gap: clamp(12px, 1.1vw, 28px);
-}
+#closingPress { width:min(76%,610px);justify-self:center }
+#launchTitle { font-size:clamp(72px,8.5vw,178px);line-height:.98;letter-spacing:-.083em;font-weight:510 }
+#launchTitle span { color:var(--blue) }
+#quickStart { margin-top:clamp(28px,3vw,64px);display:flex;gap:10px;width:min(92%,29vw + 65px) }
 #quickStart label {
-  display: flex;
-  align-items: center;
-  gap: .33em;
-  flex: 1;
-  min-width: 0;
-  font-size: clamp(19px, 1.5vw, 32px);
-  border-bottom: 1px solid currentColor;
-  transition: color .22s;
-  cursor: text;
+  flex:1;display:flex;gap:.25em;align-items:center;min-width:0;
+  font-size:clamp(16px,1.18vw,24px);border:1px solid #929bab;border-radius:8px;padding:0 .9em;
 }
-#quickStart label:focus-within { color: var(--blue); box-shadow: 0 1px }
-#startTicker {
-  width: 100%;
-  height: 100%;
-  min-width: 0;
-  outline: none;
-  text-transform: uppercase;
+#quickStart label:focus-within { border-color:var(--blue);box-shadow:0 0 0 1px var(--blue) }
+#startTicker { text-transform:uppercase;width:100%;min-width:0;outline:none;height:100% }
+#startTicker::placeholder { text-transform:none }
+#quickStart .cta { padding-inline:1.35em;gap:.65em }
+#close footer { padding:clamp(24px,2.6vw,56px) var(--edge) }
+#close footer a:hover { color:var(--blue) }
+#close footer a.micro { display:flex;align-items:center;gap:.5em }
+#close footer .icon { transform:rotate(-45deg) }
+#walletButton {padding-inline:1.25em;color:var(--ink);background:transparent;border-color:currentColor}
+#walletButton:hover {color:var(--blue)}
+#walletAccount { overflow-wrap:anywhere;padding:.7em 0 1.5em;font-size:15px }
+#walletAccount button { display:block;color:var(--blue);margin-top:.6em }
+#walletList button {
+  width:100%;display:flex;justify-content:space-between;align-items:center;
+  border-top:1px solid var(--line);padding:1em 0;font-weight:520;
 }
-#startTicker::placeholder { text-transform: none; color: #74747e }
-#quickStart .cta { padding: 0 1.55em; gap: 1em }
-#quickStart .icon { transition: transform .35s var(--curve) }
-#quickStart button:hover .icon { transform: translate(2px,-2px) }
-.serial { margin: clamp(54px, 5vw, 110px) auto 0; color: var(--blue); width: fit-content }
-.serial canvas { display: block; width: clamp(125px, 11.5vw, 230px) }
-.serial .micro { display: block; font-size: clamp(10px,.77vw,16px); letter-spacing: .42em; padding: .55em 0 0 .42em }
-#close footer { padding: clamp(24px, 2.8vw, 64px) var(--edge) }
-#close footer a:hover { color: var(--blue) }
-#close footer .micro { display: flex; align-items: center; gap: .52em }
-#close footer .icon { transform: rotate(-45deg) }
-@media (max-width: 960px) {
-  #faq { grid-template-columns: 38% 1fr }
-  .answers summary { font-size: 18px }
-  .engraving { width: 53% }
+#walletList button:enabled:hover { color:var(--blue) }
+#walletList button:disabled {opacity:.58;cursor:default}
+#walletList button span+span {font:12px Mono,monospace;text-transform:uppercase}
+#walletMessage {font-size:15px;margin-bottom:0}
+#chooseWallet {max-width:100%;white-space:normal;margin-bottom:1.2em}
+.work #consentLabel {display:flex;align-items:flex-start;gap:10px;line-height:1.5;font-size:14px;font-weight:450}
+.work #consentLabel input {width:18px;height:18px;min-width:18px;margin:1px 0 0;accent-color:var(--blue)}
+#review .prop b {max-width:66%}
+#pendingTx a {color:var(--blue);text-decoration:underline}
+#pendingTx {margin-block:1em;overflow-wrap:anywhere}
+#terms {white-space:pre-line}
+#next { padding-inline:1.15em;white-space:normal }
+@media(max-width:960px) {
+  #quickStart {width:100%}
+  #quickStart .cta {padding-inline:1em}
+  #questionCoin {right:7%;width:15%}
 }
-@media (max-width: 760px) {
-  #faq { display: block; padding-block: 48px 68px }
-  .question-art {
-    position: static;
-    width: 100%;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 20px;
+@media(max-width:760px) {
+  #faq {display:block}
+  .question-art {display:flex;align-items:center;justify-content:space-between;margin-bottom:26px}
+  #questionCoin {position:static;translate:none;width:clamp(52px,14vw,76px);margin-right:1vw}
+  .answers p {padding-right:1em}
+  .last-print {display:flex;flex-direction:column-reverse;gap:20px;padding:48px 6vw 68px}
+  #closingPress {width:min(66vw,315px)}
+  #launchTitle {font-size:clamp(40px,10.4vw,72px);text-align:center}
+  #launchTitle br {display:none}
+  #launchTitle span:before {content:' '}
+  .launch-copy {width:100%}
+  #quickStart {max-width:388px;margin-inline:auto}
+  #quickStart label {padding-inline:.65em}
+  #quickStart .cta {padding-inline:1em}
+}
+@media(max-width:560px) {
+  #walletButton {
+    width:42px;height:42px;min-height:0;padding:0;border:none;position:relative;
+    background:#ffffffb8 url(assets/wallet.svg) center/21px no-repeat;font-size:0;
   }
-  #coil { width: min(25vw, 134px); margin: 0 }
-  .answers summary { padding-block: 1.22em; gap: 22px }
-  .answers p { padding-right: .9em }
-  #launchTitle { font-size: clamp(46px, 8.8vw, 62px) }
-  .launch-slip { padding: 115px 0 74px }
-  .engraving { width: min(62%, 390px) }
-  .engraving.left { left: -7%; top: calc(100% + 32px) }
-  .engraving.right { left: 107%; top: -32px }
-  #quickStart { width: min(78%, 385px); min-width: 0 }
-  #quickStart .cta { padding-inline: 1.15em; gap: .5em }
+  .compact #walletButton,.working #walletButton {background-color:#eff0f4}
+  #walletButton.connected::after {content:'';width:7px;height:7px;position:absolute;top:7px;right:6px;background:var(--blue);border-radius:50%}
 }
-@media (max-width: 540px) {
-  .launch-slip { padding: 94px 0 62px }
-  #launchTitle { font-size: 15.8vw; max-width: 5em; margin: auto; line-height: 1.04 }
-  #quickStart { width: 65%; max-width: 280px; flex-direction: column; gap: 18px }
-  #quickStart label { flex: none; height: 46px }
-  .engraving { width: min(82%, 378px) }
-  .engraving.left { left: -10%; top: calc(100% + 22px) }
-  .engraving.right { left: 110%; top: -22px }
-  .serial { margin-top: 48px }
-  .serial canvas { width: 104px }
-}
-@media (max-width: 380px) {
-  #close footer span.micro { display: none }
+@media(max-width:380px) {
+  #close footer span.micro, #quickStart .icon { display:none }
+  #quickStart label {font-size:16px}
+  #top {padding-inline:14px}
+  #top #start {padding-inline:1em}
+  #next {padding-inline:.7em;white-space:normal}
+  #quickStart .cta {padding-inline:.75em}
 }

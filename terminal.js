@@ -14,7 +14,7 @@
     notation: 'compact', minimumFractionDigits: 1, maximumFractionDigits: 1 })
   const quantity = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 3 })
   let now = Date.now()
-  const markets = [...samples, ...mine].map((coin, index) => new SlipMarket(coin, index, now))
+  const markets = demoCoins().map((coin, index) => new SlipMarket(coin, index, now))
   let current = markets[0]
   let interval = 5
   let mode = 'line'
@@ -363,6 +363,7 @@
   observer.observe(terminal)
 
   document.addEventListener('newCoin', event => {
+    if (isPump(event.detail)) return
     const market = new SlipMarket(event.detail, markets.length, now)
     markets.unshift(market)
     search.value = ''

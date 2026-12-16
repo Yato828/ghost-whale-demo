@@ -72,6 +72,8 @@ const key='slip.studio.launches.v3'
 let mine=[]
 try{mine=JSON.parse(localStorage.getItem(key)||'[]');if(!Array.isArray(mine))mine=[]}catch{}
 const allCoins=()=>[...mine,...samples]
+const isPump=c=>c.net==='Pump.fun'
+const demoCoins=()=>[...samples,...mine.filter(c=>!isPump(c))]
 const artwork=c=>/^(assets\/token-[0-5]\.webp|data:image\/(jpeg|png|webp);base64,)/.test(c.art)?c.art:'assets/coins.svg'
 let listing=[]
 function render(){
@@ -81,13 +83,21 @@ function render(){
   if(['share','rate'].includes(s))listing.sort((a,b)=>b[s]-a[s])
   $('#rows').innerHTML=listing.map((c,i)=>{
     const image=artwork(c)
-    return '<button class="columns" data-coin="'+i+'"><span class="token"><img alt="" class="'+(image.startsWith('data:')?'custom':'')+'" src="'+esc(image)+'">$'+esc(c.symbol)+'</span><span>'+num(c.supply)+'</span><span>'+num(c.share)+'%</span><span>'+num(c.rate)+'%</span><span>'+esc(c.net)+'</span><img src="assets/caret-right.svg" alt=""></button>'
+    return '<button class="columns" data-coin="'+i+'"><span class="token"><img alt="" class="'+(image.startsWith('data:')?'custom':'')+'" src="'+esc(image)+'">$'+esc(c.symbol)+'</span><span>'+num(c.supply)+'</span><span>'+(isPump(c)?'—':num(c.share)+'%')+'</span><span>'+(isPump(c)?'—':num(c.rate)+'%')+'</span><span>'+esc(c.net)+'</span><img src="assets/caret-right.svg" alt=""></button>'
   }).join('')||'<p>'+(s==='mine'&&!mine.length?'No launches yet · <a style="text-decoration:underline" href="#launch">Create a coin</a>':'No coins found · <button id="clear" style="text-decoration:underline">Reset search</button>')+'</p>'
 }
 $('#query').oninput=render;$('#sort').onchange=render
 const detail=$('#detail')
-const explorer=c=>c.mint?safeLink('https://explorer.solana.com/address/'+encodeURIComponent(c.mint)+'?cluster=devnet','View mint'):''
+const pumpLink=c=>'https://pump.fun/coin/'+encodeURIComponent(c.mint)
+const txLink=c=>safeLink('https://explorer.solana.com/tx/'+encodeURIComponent(c.signature),'View transaction')
+const explorer=c=>isPump(c)?safeLink(pumpLink(c),'View on Pump.fun')+txLink(c):c.mint?safeLink('https://explorer.solana.com/address/'+encodeURIComponent(c.mint)+'?cluster=devnet','View mint'):''
 function openCoin(c){
+  if(isPump(c)){
+    $('#inside').innerHTML='<div class="micro">Pump.fun · Solana Mainnet</div><h2 id="coinTitle">$'+esc(c.symbol)+'</h2><p>'+esc(c.name)+'</p>'+
+      prop('Supply',num(c.supply))+prop('Mint',c.mint)+prop('Creator',c.creator)+'<div class="links">'+explorer(c)+safeLink(c.uri,'Metadata')+'</div>'
+    detail.showModal()
+    return
+  }
   $('#inside').innerHTML='<div class="micro">'+esc(c.net)+'</div><h2 id="coinTitle">$'+esc(c.symbol)+'</h2><p>'+esc(c.name)+'</p>'+(c.desc?'<p>'+esc(c.desc)+'</p>':'')+prop('Fixed supply',num(c.supply))+prop('Proposed fee share',c.share+'%')+prop('Proposed cashback',c.rate+'%')+prop('Example on 1 SOL',sol(c.rate/100))+'<div class="links">'+explorer(c)+safeLink(c.website,'Website')+safeLink(c.twitter,'X profile')+'</div><small>Estimates only · No active reward pool</small><button class="cta" id="try">Calculate cashback</button>'
   $('#try').onclick=()=>{
     detail.close()
@@ -97,7 +107,7 @@ function openCoin(c){
   }
   detail.showModal()
 }
-$('.hide').onclick=()=>detail.close()
+$('#detail .hide').onclick=()=>detail.close()
 detail.onclick=e=>{if(e.target===detail){const r=detail.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)detail.close()}}
 $('#rows').onclick=e=>{
   const item=e.target.closest('[data-coin]')
@@ -105,97 +115,213 @@ $('#rows').onclick=e=>{
   if(e.target.id==='clear'){$('#query').value='';$('#sort').value='latest';render()}
 }
 render()
-let stage=0,art='',uploading=false,pending=false,finished=false
-const form=$('#create')
+let stage=0,art='',uploading=false,pending=false,finished=false,plan=null,reviewedOwner=''
+const form=$('#create'), wallet=window.slipWallet
 const val=q=>$('#'+q).value.trim()
+const pendingKey='slip.pump.unconfirmed'
+let sent=null
+try{sent=JSON.parse(localStorage.getItem(pendingKey))}catch{}
+function recordLaunch(entry){
+  sent=entry
+  try{
+    if(entry)localStorage.setItem(pendingKey,JSON.stringify(entry))
+    else localStorage.removeItem(pendingKey)
+  }catch{
+    // Preserve the transaction ID even when the thumbnail exceeds local storage.
+    if(entry)try{localStorage.setItem(pendingKey,JSON.stringify({...entry,art:''}))}catch{}
+  }
+}
 function coin(){
-  return {name:val('name'),symbol:val('symbol').toUpperCase(),supply:Number(val('supply')),rate:Number(val('reward')),share:Number(val('share')),net:val('net'),art,desc:val('desc'),website:val('website'),twitter:val('twitter')}
+  const c={name:val('name'),symbol:val('symbol').toUpperCase(),net:val('net'),art,desc:val('desc'),website:val('website'),twitter:val('twitter')}
+  if(isPump(c))return {...c,supply:plan?.supply||null}
+  return {...c,supply:Number(val('supply')),rate:Number(val('reward')),share:Number(val('share'))}
 }
 function refresh(){
-  const c=coin()
-  out('#shareText',c.share+'%')
-  $('#preview').dispatchEvent(new CustomEvent('updateSlip',{detail:{...c,amount:1,total:c.rate/100,launch:true}}))
-  show('#walletLabel',c.net==='Devnet')
-  out('#netInfo',c.net==='Local'?'Save a listing in this browser without a wallet or an on-chain mint':'Connect a wallet in the next step to mint a Token-2022 test token using Devnet SOL')
+  const c=coin(),pump=isPump(c)
+  show('#supplyLabel',!pump)
+  $('#supply').disabled=pump
+  show('#demoSplit',!pump)
+  $('#reward').disabled=pump
+  show('#chooseWallet',c.net!=='Local')
+  out('#settingsTitle',pump?'Your wallet':'Set your split')
+  out('#shareText',val('share')+'%')
+  out('#netInfo',pump?'This wallet will be the creator on Pump.fun. You’ll pay Solana Mainnet fees and account rent. Slip will not buy any tokens or enable cashback.':
+    c.net==='Local'?'Save a listing in this browser without a wallet or an on-chain mint.':'Mint a Token-2022 test token using Devnet SOL.')
+  $('#preview').dispatchEvent(new CustomEvent('updateSlip',{detail:{...c,amount:1,total:(c.rate||0)/100,launch:true}}))
 }
-form.oninput=()=>{out('#error','');refresh()}
+form.oninput=e=>{
+  if(e.target.id==='consent')return
+  if(!stage)plan=null
+  out('#error','')
+  refresh()
+}
 $('#file').onchange=async e=>{
   const f=e.target.files[0]
   if(!f)return
-  uploading=true;$('#next').disabled=true
+  uploading=true
+  $('#next').disabled=true
   try{
-    if(!['image/jpeg','image/webp','image/png'].includes(f.type)||f.size>3145728)throw Error()
+    if(!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>3145728)throw Error()
     const image=await createImageBitmap(f),n=Math.min(image.width,image.height)
-    const canvas=document.createElement('canvas');canvas.width=canvas.height=256
-    canvas.getContext('2d').drawImage(image,(image.width-n)/2,(image.height-n)/2,n,n,0,0,256,256);image.close()
-    art=canvas.toDataURL('image/webp',.88)
-    $('#avatar').src=art;$('#avatar').classList.add('has-art')
+    const canvas=document.createElement('canvas')
+    canvas.width=canvas.height=512
+    canvas.getContext('2d').drawImage(image,(image.width-n)/2,(image.height-n)/2,n,n,0,0,512,512)
+    image.close()
+    let quality=.9
+    do{
+      art=canvas.toDataURL('image/webp',quality)
+      quality-=.12
+    }while(art.length>131072&&quality>.15)
+    if(art.length>131072)throw Error()
+    $('#avatar').src=art
+    $('#avatar').classList.add('has-art')
     out('.upload b','Change artwork')
-  }catch{out('#error','Choose a PNG, JPG or WebP under 3 MB');e.target.value=''}
-  finally{uploading=false;$('#next').disabled=false}
+  }catch{
+    art='';e.target.value=''
+    $('#avatar').src='assets/upload-simple.svg'
+    $('#avatar').classList.remove('has-art')
+    out('.upload b','Upload artwork')
+    out('#error','Choose a PNG, JPG or WebP up to 3 MB that can be compressed for storage.')
+  }finally{uploading=false;$('#next').disabled=false}
+}
+function review(c){
+  const pump=isPump(c)
+  reviewedOwner=wallet.address
+  $('#review').innerHTML=prop('Coin',c.name+' · $'+c.symbol)+prop('Supply',num(c.supply))+
+    prop('Network',pump?'Pump.fun · Solana Mainnet':c.net)+
+    (pump?prop('Initial purchase','0 SOL')+prop('Balance',num(plan.balance)+' SOL'):
+      prop('Proposed fee share',c.share+'%')+prop('Proposed cashback',c.rate+'%'))+
+    (c.net==='Local'?'':prop(wallet.name,wallet.address))+
+    (pump?[['Description',c.desc],['Website',c.website],['X profile',c.twitter]].filter(x=>x[1]).map(([k,v])=>prop(k,v)).join(''):'')
+  out('#terms',pump?'Signing creates a public Pump.fun coin. Your wallet pays real SOL for account rent and network fees. Check the amounts in your wallet before signing. Slip cashback is not enabled.':
+    c.net==='Devnet'?'Mint the full supply to your wallet on Devnet and revoke mint authority. Test SOL covers fees and rent.':
+    'Save this listing in your browser without a transaction, fee lock or payout.')
+  $('#consent').checked=false
+  $('#consent').required=pump
+  show('#consentLabel',pump)
 }
 function step(n){
-  stage=n;out('#error','')
+  stage=n
+  const c=coin(),pump=isPump(c)
+  out('#error','')
   out('#step','0'+(n+1)+' / 03')
-  out('#phase',['Coin details','Fee settings','Review'][n])
-  all('fieldset').forEach((el,i)=>el.disabled=el.hidden=i!==n)
+  out('#phase',['Coin details',pump?'Wallet':'Fee settings','Review'][n])
+  all('#create fieldset').forEach((el,i)=>el.disabled=el.hidden=i!==n)
   show('#back',n>0)
-  const c=coin()
-  out('#next',n<2?'Continue':c.net==='Local'?'Launch locally':'Connect & mint on Devnet')
-  if(n===2){
-    $('#review').innerHTML=prop('Coin',c.name+' · $'+c.symbol)+prop('Supply',num(c.supply))+prop('Proposed fee share',c.share+'%')+prop('Proposed cashback',c.rate+'%')+prop('Network',c.net)+(c.net==='Devnet'?prop('Wallet',val('wallet')):'')
-    out('#terms',c.net==='Devnet'?'Devnet mints the full supply to your wallet with 6 decimals, name and ticker, then revokes mint authority\n\nTest SOL covers fees and rent\n\nArtwork, links and fee settings stay in this browser · No liquidity or payouts':'Save this listing in your browser without a blockchain transaction, fee lock or payout')
-  }
+  out('#next',n<2?'Continue':pump?'Launch on Pump.fun':c.net==='Local'?'Launch locally':'Mint on Devnet')
+  if(n===2)review(c)
   refresh()
   if(n===2)issue($('#preview'))
   if(!$('#app').hidden)window.scrollTo({top:0,behavior:'instant'})
 }
-$('#back').onclick=()=>step(stage-1)
+$('#back').onclick=()=>{if(!pending&&!sent)step(stage-1)}
+document.addEventListener('walletChange',()=>{
+  if(!pending&&!finished&&!sent&&stage===2&&val('net')!=='Local'){
+    plan=null;step(1);out('#error','Wallet changed. Review the launch again.')
+  }
+})
 function resetForm(){
-  finished=false;form.reset();art=''
+  finished=false;form.reset();art='';plan=null
   $('#avatar').src='assets/upload-simple.svg';$('#avatar').classList.remove('has-art')
-  out('.upload b','Upload artwork');show('#success',false);show('#create',true);step(0)
+  out('.upload b','Upload artwork')
+  show('#success',false);show('#create',true);step(0)
 }
 function complete(c){
-  mine.unshift(c);document.dispatchEvent(new CustomEvent('newCoin',{detail:c}))
+  const pump=isPump(c)
+  if(!pump||!mine.some(x=>x.mint===c.mint))mine.unshift(c)
+  document.dispatchEvent(new CustomEvent('newCoin',{detail:c}))
   let saved=true
   try{localStorage.setItem(key,JSON.stringify(mine))}catch{saved=false}
   finished=true;$('#sort').value='latest';$('#query').value='';render()
   show('#create',false);show('#success',true);out('#step','03 / 03');out('#phase','Complete')
-  $('#success').innerHTML='<h1>$'+esc(c.symbol)+(c.mint?' minted':' listed')+'</h1><p>'+(c.mint?'Solana Devnet · '+esc(c.mint)+'<br>'+explorer(c):'Local listing saved · No token minted')+'</p>'+(saved?'':'<p>Storage unavailable · This listing will disappear when you refresh</p>')+'<a class="cta" href="#terminal">View in terminal</a><button class="cta ghost" id="again">Create another</button>'
-  $('#again').onclick=resetForm;issue($('#preview'))
+  const link=pump?'<a class="cta" target="_blank" rel="noopener noreferrer" href="'+esc(pumpLink(c))+'">View on Pump.fun</a>':'<a class="cta" href="#terminal">View in terminal</a>'
+  $('#success').innerHTML='<h1>$'+esc(c.symbol)+(pump?' launched':c.mint?' minted':' listed')+'</h1><p>'+
+    (pump?'Solana Mainnet · '+esc(c.mint)+'<br>'+txLink(c):c.mint?'Solana Devnet · '+esc(c.mint)+'<br>'+explorer(c):'Local listing saved · No token minted')+'</p>'+
+    (saved?'':'<p>Storage unavailable. Your local launch history could not be saved.</p>')+link+'<button class="cta ghost" id="again">Create another</button>'
+  $('#again').onclick=resetForm
+  if(pump)$('#preview').dispatchEvent(new CustomEvent('updateSlip',{detail:{...c,launch:true}}))
+  issue($('#preview'))
+}
+function showPending(){
+  show('#pendingTx',!!sent)
+  if(!sent)return
+  all('#create fieldset').forEach(el=>el.disabled=el.hidden=true)
+  show('#back',false)
+  out('#phase','Confirmation');out('#step','03 / 03')
+  $('#pendingTx').innerHTML='<h1>Awaiting confirmation</h1><p>$'+esc(sent.symbol)+' · '+esc(sent.mint)+'</p><p>Check the existing transaction before launching again.</p>'+txLink(sent)
+  $('#preview').dispatchEvent(new CustomEvent('updateSlip',{detail:{...sent,mint:null,launch:true}}))
+  out('#next','Check status')
+}
+function settle(result){
+  if(result==='pending')return showPending()
+  const entry=sent
+  recordLaunch(null);showPending()
+  if(result==='confirmed')complete(entry)
+  else {
+    step(0)
+    $('#error').innerHTML='Transaction '+esc(result)+'. Check the details before retrying. '+txLink(entry)
+  }
+}
+function lock(busy){
+  pending=busy
+  for(const el of all('#next,#back,#chooseWallet,#walletButton,#consent'))el.disabled=busy
 }
 form.onsubmit=async e=>{
   e.preventDefault()
   if(uploading||pending)return
-  const c=coin()
-  if(stage===0){
-    if(!c.name||new TextEncoder().encode(c.name).length>32)return out('#error','Enter a name up to 32 bytes long')
-    if(allCoins().some(x=>x.symbol===c.symbol))return out('#error','Choose a different ticker, this one is already listed')
-    if([c.website,c.twitter].some(x=>x&&!/^https:\/\//i.test(x)))return out('#error','Use https:// for links')
+  const c=coin(),pump=isPump(c)
+  const status=text=>out('#next',text)
+  out('#error','')
+  if(stage===0&&!sent){
+    if(!c.name||new TextEncoder().encode(c.name).length>32)return out('#error','Enter a name up to 32 bytes long.')
+    if(pump&&!art)return out('#error','Add artwork for your Pump.fun coin.')
+    if(!pump&&demoCoins().some(x=>x.symbol===c.symbol))return out('#error','Choose a different ticker for this demo.')
+    if([c.website,c.twitter].some(x=>x&&!/^https:\/\//i.test(x)))return out('#error','Use https:// for links.')
+    return step(1)
   }
-  if(stage<2)return step(stage+1)
-  if(c.net==='Local')return complete(c)
-  pending=true
-  $('#back').disabled=$('#next').disabled=true
+  if(!sent&&c.net!=='Local'&&!wallet.address)return wallet.open()
+  if(!sent&&stage===1&&!pump)return step(2)
+  if(!sent&&stage===2&&c.net==='Local')return complete(c)
+  if(!sent&&stage===2&&wallet.address!==reviewedOwner)return step(1)
+  lock(true)
   try{
-    const provider={Phantom:window.phantom?.solana,Solflare:window.solflare,Backpack:window.backpack?.solana||window.backpack}[val('wallet')]
-    if(!provider?.signTransaction||!provider?.connect)throw Error('Open Slip in a browser with '+val('wallet')+' installed, or go back and choose Local')
-    out('#next','Preparing mint')
+    if(sent){
+      status('Checking status')
+      const api=await import('./pump.js')
+      return settle(await api.confirmation(sent))
+    }
+    if(pump){
+      const owner=wallet.address
+      status('Preparing launch')
+      const api=await import('./pump.js')
+      if(stage===1){
+        plan=await api.prepare(owner)
+        if(owner!==wallet.address)throw Error('Wallet changed. Please continue again.')
+        return step(2)
+      }
+      if(!$('#consent').checked||!plan||owner!==plan.payer.toBase58())return step(1)
+      return settle(await api.launch(c,plan,wallet,status,recordLaunch))
+    }
+    const owner=wallet.address
     const {mint}=await import('./devnet.js')
-    c.mint=await mint(provider,c,msg=>out('#next',msg))
+    c.mint=await mint({connect:async()=>({publicKey:owner}),signTransaction:tx=>wallet.signTransaction(tx,'solana:devnet')},c,status)
     complete(c)
   }catch(err){
-    out('#error',(err.message||'Mint cancelled').replace(/[.]+$/,'').replace(/[—–]/g,' '))
-    if(err.mint)$('#error').innerHTML+=' '+explorer(err)
-  }finally{pending=false;$('#back').disabled=$('#next').disabled=false;out('#next','Connect & mint on Devnet')}
+    if(sent)showPending()
+    else if(stage===2&&reviewedOwner!==wallet.address)step(1)
+    out('#error',err.code===4001?'Signature cancelled.':err.message||'Could not finish the launch.')
+    if(err.mint)$('#error').innerHTML+=' '+explorer({mint:err.mint})
+  }finally{
+    lock(false)
+    if(!finished)status(sent?'Check status':stage<2?'Continue':pump?'Launch on Pump.fun':'Mint on Devnet')
+  }
 }
 $('#quickStart').onsubmit=e=>{
   e.preventDefault()
-  const symbol=val('startTicker').toUpperCase()
-  if(symbol&&!pending){
+  if(!pending&&!sent){
     if(finished)resetForm()
-    $('#symbol').value=symbol
+    $('#net').value='Pump.fun';plan=null
+    if(val('startTicker'))$('#symbol').value=val('startTicker').toUpperCase()
     step(0)
   }
   location.hash='launch'
@@ -215,4 +341,4 @@ function route(){
   scrollEffect()
 }
 addEventListener('hashchange',route)
-step(0);route()
+step(0);showPending();route()

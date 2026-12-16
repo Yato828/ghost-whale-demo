@@ -33,15 +33,15 @@
     line('$'+(data.symbol||'COIN'),300,302,115,820)
     if(data.launch){
       line((data.name||'Your coin').toUpperCase(),300,367,41,650)
-      line('SUPPLY  '+num(data.supply),300,426,35,670)
-      line('LOCK '+num(data.share)+'%   /   BACK '+num(data.rate)+'%',300,483,37,740)
+      line(data.supply?'SUPPLY  '+num(data.supply):'SOLANA MAINNET',300,426,35,670)
+      line(isPump(data)?'CREATOR BUY   0 SOL':'LOCK '+num(data.share)+'%   /   BACK '+num(data.rate)+'%',300,483,37,740)
     }else{
       line(valid?sol(data.amount):'CHECK AMOUNT',300,398,58,715)
       line(valid?'CASHBACK '+num(data.rate)+'%':'INVALID INPUT',300,471,44,745)
     }
-    line(valid?'+'+sol(data.total):'N/A',300,623,112,800)
+    line(isPump(data)?'Pump.fun':valid?'+'+sol(data.total):'N/A',300,623,112,800)
     if(barcode.naturalWidth)ink.drawImage(barcode,47,685,506,75)
-    line(data.launch?'PER 1 SOL BUY':data.total<data.amount*data.rate/100?'POOL LIMIT':data.demo?'DEMO BUY':'ESTIMATE ONLY',300,815,28,600)
+    line(isPump(data)?(data.mint?'LAUNCHED':'LAUNCH PREVIEW'):data.launch?'PER 1 SOL BUY':data.total<data.amount*data.rate/100?'POOL LIMIT':data.demo?'DEMO BUY':'ESTIMATE ONLY',300,815,28,600)
     return sheet
   }
   // Sample a curved strip as it moves through the fixed slot. Feed distance
@@ -97,7 +97,7 @@
       this.stop()
       this.data=data
       this.sheet=makePaper(data,this.id)
-      this.status.textContent=data.valid===false?'Check your inputs':'$'+(data.symbol||'COIN')+' · '+sol(data.amount)+' · '+num(data.rate)+'% · estimated cashback '+sol(data.total)
+      this.status.textContent=isPump(data)?'$'+(data.symbol||'COIN')+' · Pump.fun · '+(data.mint?'Launched':'Preview'):data.valid===false?'Check your inputs':'$'+(data.symbol||'COIN')+' · '+sol(data.amount)+' · '+num(data.rate)+'% · estimated cashback '+sol(data.total)
       drawPaper(this.ctx,this.sheet,1,0)
     }
     print(data=this.data){
@@ -130,6 +130,16 @@
   const main=new Printer($('#heroPress'))
   const sample=new Printer($('#sample'))
   const preview=new Printer($('#preview'))
+  const closing=new Printer($('#closingPress'))
+  const ticker=$('#startTicker')
+  ticker.oninput=()=>closing.set({net:'Pump.fun',launch:true,symbol:ticker.value.toUpperCase(),name:'New launch'})
+  ticker.oninput()
+  const firstPrint=new IntersectionObserver(([entry])=>{
+    if(!entry.isIntersecting)return
+    firstPrint.disconnect()
+    closing.print()
+  },{threshold:.32})
+  firstPrint.observe(closing.el)
   function repaint(){deviceById.forEach(printer=>{if(!printer.frame)printer.set(printer.data)})}
   barcode.addEventListener('load',repaint)
   Promise.all([document.fonts.load('italic 900 82px Inter'),document.fonts.load('820 115px Inter')]).then(repaint).catch(()=>{})
@@ -137,11 +147,11 @@
   function listCoins(){
     for(const choice of [$('#pickCoin'),$('#estimateCoin')]){
       const selected=choice.value||'MOTH'
-      choice.replaceChildren(...allCoins().map(c=>new Option('$'+c.symbol+'  ·  '+c.name,c.symbol)))
+      choice.replaceChildren(...demoCoins().map(c=>new Option('$'+c.symbol+'  ·  '+c.name,c.symbol)))
       choice.value=selected
     }
   }
-  function lookup(selector){return allCoins().find(c=>c.symbol===$(selector).value)||samples[0]}
+  function lookup(selector){return demoCoins().find(c=>c.symbol===$(selector).value)||samples[0]}
   function pick(){
     const c=lookup('#pickCoin')
     const field=$('#pickAmount')
@@ -171,7 +181,7 @@
   main.button.onclick=()=>{
     if(main.frame)return
     followFeed=false
-    const coins=allCoins(),i=coins.findIndex(c=>c.symbol===main.data.symbol)
+    const coins=demoCoins(),i=coins.findIndex(c=>c.symbol===main.data.symbol)
     const next=coins[(i+1)%coins.length]
     sync(next,main.data.amount)
     main.print(sample.data)
@@ -204,6 +214,7 @@
     if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.currentTarget.close()
   }
   document.addEventListener('newCoin',e=>{
+    if(isPump(e.detail))return
     listCoins()
     const c=e.detail;sync(c,1);main.set(sample.data)
   })

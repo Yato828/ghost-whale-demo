@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Slip | Solana launchpad</title>
-<meta name="description" content="Create a Solana test token, explore launches and see how creator fees could fund buyer cashback">
+<meta name="description" content="Launch a coin on Pump.fun with a Solana wallet or explore Slip’s local terminal and cashback estimates">
 <link rel="icon" href="assets/receipt-fill.svg">
 <link rel="preload" href="assets/thermal.webp" as="image">
 <link rel="preload" href="assets/inter.woff2" as="font" type="font/woff2" crossorigin>
@@ -13,21 +13,23 @@
 <link rel="stylesheet" href="press.css">
 <link rel="stylesheet" href="terminal.css?v=2">
 <link rel="stylesheet" href="fees.css?v=2">
-<link rel="stylesheet" href="ending.css">
+<link rel="stylesheet" href="ending.css?v=2">
 <link rel="preload" href="assets/code.svg" as="image">
-<script defer src="studio.js?v=6"></script>
-<script defer src="printer.js?v=5"></script>
+<script defer src="wallet.js"></script>
+<script defer src="studio.js?v=7"></script>
+<script defer src="printer.js?v=6"></script>
 <script defer src="market.js"></script>
 <script defer src="chart.js?v=2"></script>
-<script defer src="terminal.js?v=2"></script>
+<script defer src="terminal.js?v=3"></script>
 <script defer src="fees.js?v=2"></script>
-<script defer src="ending.js"></script>
+<script defer src="ending.js?v=2"></script>
 </head>
 <body>
 <header id="top">
   <a class="brand" href="#home" aria-label="Slip home">Slip</a>
   <div class="top-actions">
     <button class="menu" aria-label="Menu" aria-expanded="false" aria-controls="navigation"><img src="assets/list.svg" alt=""></button>
+    <button class="cta ghost" type="button" id="walletButton" aria-haspopup="dialog">Connect wallet</button>
     <a class="cta" id="start" href="#launch">Launch app</a>
   </div>
   <nav id="navigation" hidden>
@@ -55,7 +57,7 @@
     </div>
     <h1><span>Buy a coin</span> <span>Get SOL back</span></h1>
     <div class="hero-copy">
-      <p>A Solana launchpad where creators share trading fees with buyers</p>
+      <p>Launch on Pump.fun and explore how sharing creator fees could reward buyers</p>
       <div class="hero-buttons">
         <a class="cta" href="#terminal">Open terminal</a>
         <button class="cta ghost" id="customize">Print a receipt</button>
@@ -204,37 +206,38 @@
     </div>
     <div class="columns micro"><span>Coin</span><span>Supply</span><span>Fee share</span><span>Cashback</span><span>Network</span></div>
     <div id="rows" aria-live="polite"></div>
-    <small>Rates are illustrative · Your launches are saved in this browser</small>
+    <small>Sample rates are illustrative · Your launch history is saved in this browser</small>
   </section>
   <section class="pad" id="faq">
     <div class="question-art">
       <h2>Questions</h2>
-      <canvas id="coil" width="640" height="640" aria-hidden="true"></canvas>
+      <img id="questionCoin" src="assets/sol0.webp" alt="" loading="lazy">
     </div>
     <div class="answers">
-      <details><summary>Can I launch a token now?</summary><p>You can create a local listing without a wallet or mint a test token on Solana Devnet with a wallet and test SOL<br><br>Neither option opens a trading market or handles real funds</p></details>
+      <details><summary>How do I launch on Pump.fun?</summary><p>Choose Pump.fun, add your coin details and connect a Solana wallet. Review the launch and sign in your wallet. Mainnet fees and account rent are paid in SOL.<br><br>To try the flow without spending SOL, choose Local or use test SOL on Devnet.</p></details>
       <details><summary>Where would the cashback come from?</summary><p>Each creator would share a percentage of the fees their coin generates and keep the rest<br><br>The buyer’s purchase amount would stay separate from the reward pool</p></details>
       <details><summary>How would a purchase qualify?</summary><p>Each confirmed buy on a supported market would count once, based on the SOL spent before network fees<br><br>Transfers, sells, self-trades and duplicate claims would be excluded</p></details>
       <details><summary>What if the pool runs low?</summary><p>A 1 SOL purchase at 2% would return up to 0.02 SOL<br><br>If the pool held only 0.01 SOL, you’d get 0.01 SOL and rewards would pause until more fees arrive</p></details>
-      <details><summary>Are fees locked or rewards paid today?</summary><p>No, Slip only saves your settings in this browser<br><br>Fee collection, locking, purchase verification and payouts are not active</p></details>
+      <details><summary>Does Slip pay cashback today?</summary><p>No. The calculator and terminal show examples. Creating a coin on Pump.fun does not lock fees or enable Slip payouts.</p></details>
     </div>
   </section>
   <section id="close" aria-labelledby="launchTitle">
-    <div class="launch-slip">
-      <canvas class="engraving left" aria-hidden="true"></canvas>
-      <canvas class="engraving right" aria-hidden="true"></canvas>
+    <div class="last-print">
       <div class="launch-copy">
-        <h2 id="launchTitle">Launch your <em>coin</em></h2>
+        <h2 id="launchTitle">Launch<br><span>your coin</span></h2>
         <form id="quickStart" action="#launch">
           <label for="startTicker"><span aria-hidden="true">$</span>
             <input id="startTicker" aria-label="Coin ticker (optional)" placeholder="Ticker (optional)" pattern="[A-Za-z0-9]{2,8}" minlength="2" maxlength="8" title="Use 2 to 8 letters or numbers, or leave blank" autocomplete="off" spellcheck="false" autocapitalize="characters">
           </label>
           <button class="cta" type="submit">Get started <svg class="icon" aria-hidden="true"><use href="assets/terminal-icons.svg#ArrowUpRight"/></svg></button>
         </form>
-        <div class="serial" aria-hidden="true">
-          <canvas width="600" height="84"></canvas>
-          <span class="micro">SLIP</span>
-        </div>
+      </div>
+      <div class="device" id="closingPress">
+        <button type="button" class="printer" aria-label="Reprint ticker preview">
+          <img class="chassis" src="assets/thermal.webp" width="1254" height="1254" alt="" loading="lazy">
+          <canvas width="1420" height="1720" aria-hidden="true"></canvas>
+        </button>
+        <span class="sr" role="status"></span>
       </div>
     </div>
     <footer>
@@ -251,30 +254,34 @@
       <form id="create">
         <fieldset>
           <h1>Create a coin</h1>
+          <label>Launch on<select id="net"><option value="Pump.fun">Pump.fun · Solana Mainnet</option><option value="Local">Local · This browser only</option><option value="Devnet">Solana Devnet · Test SOL</option></select></label>
           <label class="upload"><img id="avatar" src="assets/upload-simple.svg" alt=""><span><b>Upload artwork</b><small>PNG, JPG or WebP up to 3 MB</small></span><input type="file" id="file" accept="image/png,image/jpeg,image/webp"></label>
           <div class="pair">
             <label>Coin name<input id="name" required maxlength="32" placeholder="Moth" autocomplete="off"></label>
             <label>Ticker<input id="symbol" required minlength="2" maxlength="8" pattern="[a-zA-Z0-9]{2,8}" placeholder="MOTH" autocomplete="off"></label>
           </div>
-          <label>Supply<input type="number" id="supply" min="1" max="1000000000000" step="1" required value="1000000000"></label>
+          <label id="supplyLabel" hidden>Supply<input type="number" id="supply" min="1" max="1000000000000" step="1" required value="1000000000"></label>
           <label>Description <span>Optional</span><textarea rows="2" id="desc" maxlength="240" placeholder="What makes your coin yours?"></textarea></label>
-          <details class="social"><summary>Social links</summary><label>Website<input type="url" id="website" placeholder="https://"></label><label>X profile<input type="url" id="twitter" placeholder="https://x.com/"></label></details>
+          <details class="social"><summary>Social links</summary><label>Website<input type="url" id="website" maxlength="300" placeholder="https://"></label><label>X profile<input type="url" id="twitter" maxlength="300" placeholder="https://x.com/"></label></details>
         </fieldset>
         <fieldset hidden disabled>
-          <h1>Set your split</h1>
-          <p>Plan your buyer pool without moving any funds</p>
-          <label class="slider">Share of creator fees <output id="shareText">60%</output><input type="range" min="1" max="100" value="60" id="share"></label>
-          <div class="pair"><label>Cashback (%)<input type="number" step=".1" min="0.1" max="10" value="2" id="reward" required></label>
-          <label>Network<select id="net"><option value="Local">Local</option><option value="Devnet">Solana Devnet</option></select></label></div>
+          <h1 id="settingsTitle">Connect a wallet</h1>
+          <div id="demoSplit">
+            <p>Preview how the fees could be split. These settings stay in this browser.</p>
+            <label class="slider">Share of creator fees <output id="shareText">60%</output><input type="range" min="1" max="100" value="60" id="share"></label>
+            <label>Cashback (%)<input type="number" step=".1" min="0.1" max="10" value="2" id="reward" required></label>
+          </div>
           <p id="netInfo"></p>
-          <label id="walletLabel" hidden>Wallet<select id="wallet"><option>Phantom</option><option>Solflare</option><option>Backpack</option></select></label>
+          <button class="cta ghost" type="button" id="chooseWallet" aria-haspopup="dialog">Connect wallet</button>
         </fieldset>
         <fieldset hidden disabled>
           <h1>Review launch</h1>
           <div id="review"></div>
           <p id="terms"></p>
+          <label id="consentLabel" hidden><input id="consent" type="checkbox">I understand that my artwork, links and coin details will be published permanently to Arweave before I sign, even if I cancel the transaction.</label>
         </fieldset>
         <div id="error" role="alert"></div>
+        <div id="pendingTx" hidden></div>
         <div class="form-actions"><button type="button" class="cta ghost" id="back" hidden>Back</button><button type="submit" class="cta" id="next">Continue</button></div>
       </form>
       <div id="success" hidden></div>
@@ -290,6 +297,15 @@
     </div>
   </section>
 </main>
+<dialog id="walletDialog" aria-labelledby="walletTitle">
+  <button type="button" class="hide" id="walletDismiss" aria-label="Close wallet menu"><img src="assets/x.svg" alt=""></button>
+  <div class="micro">Solana</div>
+  <h2 id="walletTitle">Wallet</h2>
+  <div id="walletAccount" hidden></div>
+  <div id="walletList"></div>
+  <p role="status" id="walletMessage"></p>
+  <button class="cta ghost" type="button" id="walletDisconnect" hidden>Disconnect</button>
+</dialog>
 <dialog id="detail" aria-labelledby="coinTitle"><button class="hide" aria-label="Close"><img src="assets/x.svg" alt=""></button><div id="inside"></div></dialog>
 <dialog id="tradeSlip" aria-labelledby="tradeTitle">
   <button class="hide" aria-label="Close receipt"><img src="assets/x.svg" alt=""></button>
