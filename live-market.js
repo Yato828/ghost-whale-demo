@@ -193,5 +193,5 @@
     }
   }
 
-  window.SlipMarketData = { start }
+  window.InCentMarketData = { start }
 })()

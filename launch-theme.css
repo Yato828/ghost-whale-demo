@@ -49,7 +49,7 @@
 #app .cta,dialog .cta {white-space:normal;overflow-wrap:anywhere}
 
 /* Wallet, coin details and printable receipts */
-dialog,dialog#tradeSlip {
+dialog,dialog#tradeReview {
   color:var(--ink);
   background:var(--surface);
   border:1px solid var(--line);
@@ -61,11 +61,11 @@ dialog,dialog#tradeSlip {
 dialog::backdrop {background:#01030abd;backdrop-filter:blur(10px)}
 dialog .micro {padding-right:34px}
 dialog h2 {letter-spacing:-.055em}
-#review .prop,dialog .prop,#tradeSlip .prop {border-color:var(--line);overflow-wrap:anywhere}
+#review .prop,dialog .prop,#tradeReview .prop {border-color:var(--line);overflow-wrap:anywhere}
 #review .prop span,dialog .prop span {color:var(--muted)}
 dialog .prop b {max-width:62%}
-#tradeSlip .prop {border-bottom-style:dashed}
-#tradeSlip .barcode {filter:brightness(0) invert(1);opacity:.72;margin:26px auto 6px}
+#tradeReview .prop {border-bottom-style:dashed}
+#tradeReview .barcode {filter:brightness(0) invert(1);opacity:.72;margin:26px auto 6px}
 #tradeDetails .prop:last-child b,#pickTotal {color:var(--positive)}
 #walletList button {gap:14px;text-align:left;overflow-wrap:anywhere}
 #walletList button span+span {flex:none;text-align:right}

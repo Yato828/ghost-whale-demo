@@ -2,7 +2,7 @@
 
 ;(() => {
   const $ = id => document.getElementById(id)
-  const {read, isAddress, short} = window.SlipCA
+  const {read, isAddress, short} = window.InCentCA
   const local = location.hostname === '127.0.0.1' && document.documentElement.dataset.publisher === 'local'
   let session = ''
   if (local) {
@@ -69,7 +69,7 @@
   }
   async function load() {
     if (local && !session) {
-      notify('Для новой сессии откройте Slip Admin.command на Mac.', 'error')
+      notify('Для новой сессии откройте In cent Admin.command на Mac.', 'error')
       return
     }
     $('refresh').disabled = true

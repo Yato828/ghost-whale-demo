@@ -47,7 +47,7 @@
 
   function isAddress(value) {
     if (typeof value !== 'string' || !/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(value)) return false
-    if (window.SlipCA) return window.SlipCA.isAddress(value)
+    if (window.InCentCA) return window.InCentCA.isAddress(value)
     let n = 0n
     for (const c of value) n = n * 58n + BigInt('123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz'.indexOf(c))
     return n > 0n && value.match(/^1*/)[0].length + Math.ceil(n.toString(2).length / 8) === 32
@@ -244,5 +244,5 @@
     return lookup(query, exact, false, signal)
   }
 
-  window.SlipTokens = Object.freeze({ search, popular, reserveBuild })
+  window.InCentTokens = Object.freeze({ search, popular, reserveBuild })
 })()

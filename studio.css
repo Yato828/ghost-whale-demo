@@ -36,7 +36,7 @@ button img,.learn img,.search img{width:21px;height:21px}
 :focus-visible{outline:2px solid var(--accent);outline-offset:4px}
 header{position:fixed;inset:0 0 auto;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:clamp(18px,2.1vw,38px) var(--edge);transition:padding .35s,background .35s}
 header.compact{border-bottom:1px solid #ffffff12}
-.brand{font-size:clamp(42px,3.68vw,78px);font-style:italic;font-weight:910;letter-spacing:-.085em;line-height:1;transform:skewX(-6deg);padding:0 .13em .14em 0}
+.brand{white-space:nowrap;word-spacing:.05em;font-size:clamp(39px,3.68vw,78px);font-style:italic;font-weight:910;letter-spacing:-.075em;line-height:1;transform:skewX(-6deg);padding:0 .13em .14em 0}
 .top-actions{display:flex;gap:5px}
 .menu,.hide{display:grid;place-items:center;width:clamp(47px,3.55vw,68px);border-radius:8px;background:#ffffff08}
 .menu img,.hide img{filter:brightness(0) invert(1)}
@@ -56,7 +56,7 @@ nav a+a{border-top:1px solid var(--line)}
   gap:clamp(26px,4vw,70px);
   transition:background .22s,color .22s;
 }
-#top .brand { font-size:40px }
+#top .brand { font-size:36px }
 #top .top-actions { margin-left:auto;align-items:center;gap:10px }
 #top .cta {font-size:13px;min-height:37px;padding-inline:17px}
 #top { color:#fafbff;background:#090b11e8;backdrop-filter:blur(24px) }
@@ -79,7 +79,7 @@ nav a+a{border-top:1px solid var(--line)}
 #top .menu:hover {background:#ffffff14}
 @media(max-width:919px){
   #top {gap:12px}
-  #top .brand {font-size:36px}
+  #top .brand {font-size:33px}
 }
 @media(max-width:620px){
   #top .top-actions {gap:5px}
@@ -89,7 +89,7 @@ nav a+a{border-top:1px solid var(--line)}
   #top #walletButton {font-size:0;width:36px;height:36px;min-height:36px;padding:0;filter:invert(1);background-color:transparent}
   #top #walletButton.connected:after {background:#df2960}
 }
-@media(max-width:380px){#top .brand{font-size:33px}}
+@media(max-width:440px){#top .brand{font-size:clamp(23px,7.2vw,31px)}}
 #contractBadge {
   display:flex;align-items:center;gap:9px;height:36px;padding:0 11px;
   border:1px solid #91acff35;border-radius:8px;background:#789bff0e;
@@ -121,9 +121,13 @@ nav a+a{border-top:1px solid var(--line)}
   #contractBadge {gap:5px;padding:0 6px}
   #contractBadge .ca-value {padding-left:5px}
 }
+@media(max-width:390px){
+  #contractBadge:enabled .icon {display:none}
+}
 @media(max-width:365px){
   #top .menu,#top #walletButton {width:31px}
-  #contractBadge:enabled .icon {display:none}
+  header#top #start {padding-inline:8px}
+  #contractBadge {padding-inline:4px}
 }
 #home{position:relative;isolation:isolate;padding-top:var(--mast)}
 .stage{position:absolute;inset:0;pointer-events:none;perspective:1200px;z-index:-1}

@@ -56,7 +56,7 @@ function calculate(){
   const valid=fields.every(f=>f.value!==''&&f.validity.valid)
   const v=valid?cashback(a,r,p):0
   out('#estimate',!valid?'Enter 0 to 1,000,000 SOL and a rate between 0 and 10%':a*r/100>p?'The estimate is limited to the locked fees in this example. No payment is made.':'Estimate only · No funds are locked or paid out')
-  $('#sample').dispatchEvent(new CustomEvent('updateSlip',{detail:{symbol:$('#estimateCoin').value||samples[0].symbol,amount:a,rate:r,total:v,valid}}))
+  $('#sample').dispatchEvent(new CustomEvent('updateReceipt',{detail:{symbol:$('#estimateCoin').value||samples[0].symbol,amount:a,rate:r,total:v,valid}}))
 }
 all('.numbers input').forEach(el=>el.oninput=calculate)
 // Project icons identify the examples. Rates, splits and market activity are simulated.
@@ -132,7 +132,7 @@ $('#rows').onclick=e=>{
 }
 render()
 let stage=0,art='',uploading=false,pending=false,finished=false,plan=null,reviewedOwner=''
-const form=$('#create'), wallet=window.slipWallet
+const form=$('#create'), wallet=window.inCentWallet
 const val=q=>$('#'+q).value.trim()
 const pendingKey='slip.pump.unconfirmed'
 let sent=null
@@ -163,7 +163,7 @@ function refresh(){
   out('#shareText',val('share')+'%')
   out('#netInfo',pump?'This wallet will be the creator on Pump.fun. You’ll pay Mainnet fees and account rent. Launching does not lock creator fees or pay buyers.':
     c.net==='Local'?'Save a listing in this browser without a wallet or an on-chain mint.':'Mint a Token-2022 test token using Devnet SOL.')
-  $('#preview').dispatchEvent(new CustomEvent('updateSlip',{detail:{...c,amount:1,total:(c.rate||0)/100,launch:true}}))
+  $('#preview').dispatchEvent(new CustomEvent('updateReceipt',{detail:{...c,amount:1,total:(c.rate||0)/100,launch:true}}))
 }
 form.oninput=e=>{
   if(e.target.id==='consent')return
@@ -209,7 +209,7 @@ function review(c){
       prop('Creator fees to lock (demo)',c.share+'%')+prop('Buyer reward per purchase',c.rate+'%'))+
     (c.net==='Local'?'':prop(esc(wallet.name),wallet.address))+
     (pump?[['Description',c.desc],['Website',c.website],['X profile',c.twitter]].filter(x=>x[1]).map(([k,v])=>prop(k,v)).join(''):'')
-  out('#terms',pump?'Signing creates a public Pump.fun coin. Your wallet pays real SOL for account rent and network fees. Check the amounts in your wallet before signing. This launch does not lock your creator fees, pay buyers or charge sellers a Slip fee.':
+  out('#terms',pump?'Signing creates a public Pump.fun coin. Your wallet pays real SOL for account rent and network fees. Check the amounts in your wallet before signing. This launch does not lock your creator fees, pay buyers or charge sellers an In cent fee.':
     c.net==='Devnet'?'Mint the full supply to your wallet on Devnet and revoke mint authority. Test SOL covers fees and rent. The fee lock and buyer rewards are examples only.':
     'Save this listing in your browser without a transaction, fee lock or payout.')
   $('#consent').checked=false
@@ -256,7 +256,7 @@ function complete(c){
     (saved?'':'<p>Storage unavailable. Your local launch history could not be saved.</p>')+link+'<button class="cta ghost" id="again">Create another</button>'
   if(pump)$('#launchMarket').onclick=()=>document.dispatchEvent(new CustomEvent('tradeMint',{detail:c.mint}))
   $('#again').onclick=resetForm
-  if(pump)$('#preview').dispatchEvent(new CustomEvent('updateSlip',{detail:{...c,launch:true}}))
+  if(pump)$('#preview').dispatchEvent(new CustomEvent('updateReceipt',{detail:{...c,launch:true}}))
   issue($('#preview'))
 }
 function showPending(){
@@ -266,7 +266,7 @@ function showPending(){
   show('#back',false)
   out('#phase','Confirmation');out('#step','03 / 03')
   $('#pendingTx').innerHTML='<h1>Awaiting confirmation</h1><p>$'+esc(sent.symbol)+' · '+esc(sent.mint)+'</p><p>Check the existing transaction before launching again.</p>'+txLink(sent)
-  $('#preview').dispatchEvent(new CustomEvent('updateSlip',{detail:{...sent,mint:null,launch:true}}))
+  $('#preview').dispatchEvent(new CustomEvent('updateReceipt',{detail:{...sent,mint:null,launch:true}}))
   out('#next','Check status')
 }
 function settle(result){
@@ -304,13 +304,13 @@ form.onsubmit=async e=>{
   try{
     if(sent){
       status('Checking status')
-      const api=await import('./pump.js')
+      const api=await import('./pump.js?v=incent1')
       return settle(await api.confirmation(sent))
     }
     if(pump){
       const owner=wallet.address
       status('Preparing launch')
-      const api=await import('./pump.js')
+      const api=await import('./pump.js?v=incent1')
       if(stage===1){
         plan=await api.prepare(owner)
         if(owner!==wallet.address)throw Error('Wallet changed. Please continue again.')

@@ -1,5 +1,5 @@
-Slip demo market artwork
-The logos identify the sample tokens. Prices, volume, rewards and trading activity are simulated by Slip.
+In cent sample receipt artwork
+The logos identify the sample tokens. The reward amounts on In cent sample receipts are illustrative.
 
 PEPE · Pepe
 https://www.coingecko.com/en/coins/pepe

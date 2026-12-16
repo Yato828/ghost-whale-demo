@@ -18,7 +18,7 @@
     if (motion.matches) return
     played = true
     settle()
-    // Feed the intact slip, pull the left edge apart, then let the two pieces settle.
+    // Feed the intact receipt, pull the left edge apart, then let the two pieces settle.
     pieces.forEach((piece, i) => {
       const end = getComputedStyle(piece).transform
       const pull = i ? 'translate(3%, 5%) rotate(-5deg)' : 'translate(-2%, -5%) rotate(5deg)'

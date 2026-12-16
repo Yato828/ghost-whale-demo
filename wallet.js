@@ -7,7 +7,7 @@
   const header = id('walletButton'), choose = id('chooseWallet'), disconnect = id('walletDisconnect')
   const sign = 'solana:signTransaction'
   const registered = new Set()
-  const missing = 'Open Slip in your wallet browser or install a Solana wallet extension.'
+  const missing = 'Open In cent in your wallet browser or install a Solana wallet extension.'
   const solana = x => x.chains?.some(c => c.startsWith('solana:'))
   const shorten = address => address.slice(0, 4) + '…' + address.slice(-4)
   let session = null, unsubscribe, busy = false, attempt = 0
@@ -137,7 +137,7 @@
     try {
       if (standard) await provider.features['standard:disconnect']?.disconnect()
       else await provider.disconnect?.()
-    } catch { message.textContent = 'Disconnected from Slip. Check permissions in your wallet.' }
+    } catch { message.textContent = 'Disconnected from In cent. Check permissions in your wallet.' }
     finally { busy = false; render() }
   }
   function open() {
@@ -197,7 +197,7 @@
     }
     return signed
   }
-  window.slipWallet = Object.freeze({
+  window.inCentWallet = Object.freeze({
     get address() { return session?.address || '' },
     get name() { return session?.name || '' },
     open, signTransaction

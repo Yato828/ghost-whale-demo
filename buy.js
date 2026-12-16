@@ -1,8 +1,8 @@
 'use strict'
 
 ;(() => {
-  const adapter = window.slipWallet
-  const amount = $('#size'), buy = $('#buy'), modal = $('#tradeSlip'), confirm = $('#issueBuy')
+  const adapter = window.inCentWallet
+  const amount = $('#size'), buy = $('#buy'), modal = $('#tradeReview'), confirm = $('#issueBuy')
   const storageKey = 'slip.mainnet.buys.v1'
   const polling = new Set()
   const history = []
@@ -183,7 +183,7 @@
       prop('Slippage / impact',p.slippageBps/100+'% / '+percent(r.impact))+
       prop('Route',route)+prop('Network fee',payment(r.fee))+prop('Account deposits',payment(r.deposit))+
       prop('Total SOL debit',payment(r.debit))+
-      '<p>Real SOL · No Slip rewards. Check the amounts in your wallet before signing.</p>'+
+      '<p>Real SOL · No In cent rewards. Check the amounts in your wallet before signing.</p>'+
       (warnings?'<label class="risk"><input type="checkbox" id="riskConsent"> '+esc(warnings)+' I have checked this order.</label>':'')
     const consent=$('#riskConsent')
     const tick=()=>{
@@ -255,7 +255,7 @@
     setButton()
     confirm.disabled=true
     confirm.textContent='Waiting for wallet…'
-    $('#tradeSlip .hide').disabled=true
+    $('#tradeReview .hide').disabled=true
     out('#tradeStatus','Approve or cancel in your wallet.')
     let record
     try {
@@ -271,7 +271,7 @@
       // A lost RPC response can still mean a landed swap. Never resubmit automatically.
     } finally {
       signing=false
-      $('#tradeSlip .hide').disabled=false
+      $('#tradeReview .hide').disabled=false
       if (record) {
         recordChange()
         result(record)
@@ -281,7 +281,7 @@
     }
   }
   $('#order').onsubmit=e=>{e.preventDefault();prepare()}
-  $('#tradeSlip .hide').onclick=()=>modal.close()
+  $('#tradeReview .hide').onclick=()=>modal.close()
   modal.oncancel=e=>{if (signing) e.preventDefault()}
   function abandon() {
     preparing?.abort()
@@ -306,12 +306,12 @@
   document.addEventListener('visibilitychange',()=>{
     if (!modal.open && !document.hidden) {refresh();updateBalance();resume()}
   })
-  import('./swap.js?v=live1').then(module=>{
+  import('./swap.js?v=incent1').then(module=>{
     api=module
     try {
       const stored=JSON.parse(localStorage.getItem(storageKey)||'[]')
       for (const r of stored.slice(0,100)) {
-        if (SlipCA.isAddress(r?.owner) && SlipCA.isAddress(r.mint) && /^[1-9A-HJ-NP-Za-km-z]{64,88}$/.test(r.signature) &&
+        if (InCentCA.isAddress(r?.owner) && InCentCA.isAddress(r.mint) && /^[1-9A-HJ-NP-Za-km-z]{64,88}$/.test(r.signature) &&
            /^\d{1,20}$/.test(r.lamports) && Number.isSafeInteger(r.time) && r.time>0 && r.time<=now()+60000 &&
            Number.isSafeInteger(r.lastHeight) && ['pending','confirmed','failed','rejected','unconfirmed'].includes(r.state)) history.push(r)
       }

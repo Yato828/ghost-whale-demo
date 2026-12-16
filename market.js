@@ -12,7 +12,7 @@ const demoScale = {
   PENGU: [340.4e6, -.032, .19], POPCAT: [45.3e6, .045, .2]
 }
 
-class SlipMarket {
+class InCentMarket {
   constructor(coin, index, now) {
     this.coin = coin
     this.frames = [5, 15, 30, 60].map(seconds => ({

@@ -17,7 +17,7 @@
   container-type: inline-size;
   color: #102fae;
 }
-.split-slip {
+.split-receipt {
   position: relative;
   height: 90cqw;
   perspective: 150cqw;
@@ -65,7 +65,7 @@
   justify-content: space-between;
 }
 .stub-heading { border-bottom: .24cqw dashed; padding-bottom: 1.4cqw; margin-bottom: 3.4cqw }
-.stub-heading .brand { font: italic 910 7.2cqw/1 Inter, sans-serif; text-transform: none }
+.stub-heading .brand { font: italic 910 6.5cqw/1 Inter, sans-serif; text-transform: none }
 .stub-share { font-size: 1.12em }
 .stub-share span { font-size: 1.06em }
 .paper strong {
@@ -125,7 +125,7 @@
   .fee-intro h2 { margin: .38em 0 .3em; font-size: clamp(42px, 11vw, 60px) }
   .fee-stage { width: min(110%, 460px); align-self: center; margin: 22px 0 0 }
   .paper { font-size: 2.92cqw }
-  .stub-heading { margin-bottom: 2.8cqw }
+  .stub-heading { margin-bottom: 2.8cqw; font-size: 2.56cqw }
   .fee-controls { max-width: none; margin-top: 22px }
   .fee-controls .cta { margin-top: 12px }
 }

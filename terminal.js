@@ -3,9 +3,9 @@
 ;(() => {
   const terminal = $('#terminal'), markets = $('#markets'), tape = $('#buys')
   const picker = $('#tokenDialog'), search = $('#marketSearch'), results = $('#tokenResults')
-  const chart = new SlipChart($('#candles'))
+  const chart = new InCentChart($('#candles'))
   const view = {interval:60, mode:'candles', showBuys:true}
-  const short = SlipCA.short
+  const short = InCentCA.short
   const compact = new Intl.NumberFormat('en-US',{notation:'compact',maximumSignificantDigits:4})
   const money = n => Number.isFinite(n) ? '$'+compact.format(n) : '—'
   const price = n => n > 0 ? '$'+n.toLocaleString('en-US',{maximumSignificantDigits:n>=1?6:4}) : '—'
@@ -32,7 +32,7 @@
     if (busy || document.hidden) return
     busy = true
     try {
-      popular = await SlipTokens.popular()
+      popular = await InCentTokens.popular()
       if (!selected && popular.length) choose(popular[0])
       else strip()
     } catch {
@@ -73,7 +73,7 @@
     out('#searchStatus','Searching Solana…')
     timer = setTimeout(async()=>{
       try {
-        const list = await SlipTokens.search(q,signal)
+        const list = await InCentTokens.search(q,signal)
         if (!signal.aborted) showResults(list,q)
       } catch {
         if (!signal.aborted) out('#searchStatus','Search unavailable. Try again shortly.')
@@ -90,12 +90,12 @@
   document.addEventListener('searchNetwork',e=>openSearch(e.detail))
   document.addEventListener('tradeMint',async e=>{
     const mint = e.detail
-    if (!SlipCA.isAddress(mint)) return
+    if (!InCentCA.isAddress(mint)) return
     openSearch(mint)
     clearTimeout(timer)
     const {signal} = request
     try {
-      const found = await SlipTokens.search(mint,signal)
+      const found = await InCentTokens.search(mint,signal)
       if (signal.aborted || !picker.open) return
       const exact = found.find(t=>t.mint===mint)
       if (!exact) return showResults([],mint)
@@ -156,7 +156,7 @@
     showStats()
     tape.scrollTop = 0
     document.dispatchEvent(new CustomEvent('tradeToken',{detail:selected}))
-    feed = SlipMarketData.start({
+    feed = InCentMarketData.start({
       token:selected, chart,...view,
       onStats(stats) {
         for (const [k,v] of Object.entries(stats)) if (Number.isFinite(v)) selected[k]=v
@@ -186,7 +186,7 @@
   const clock = new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit'})
   function renderTape() {
     const filter = $('#feedFilter').value, mine = filter==='mine'
-    const address=slipWallet.address
+    const address=inCentWallet.address
     const list = mine ? history.filter(t=>t.mint===selected?.mint && t.owner===address) :
       rows.filter(t=>filter==='all'||filter===t.side)
     const pos = tape.scrollTop
@@ -196,7 +196,7 @@
     const labels = $('.tape-labels')
     labels.innerHTML = mine?'<span>My buys</span><span>Order (SOL)</span><span>Status</span>':'<span>Wallet</span><span>Size (USD)</span><span>Price</span>'
     $('.tape .signal').classList.toggle('idle',!list.length||mine)
-    const noRows = mine ? address?'No Slip buys for this token in this browser.':'Connect to see your Slip buys.' : empty || 'No recent '+filter+'s.'
+    const noRows = mine ? address?'No In cent buys for this token in this browser.':'Connect to see your In cent buys.' : empty || 'No recent '+filter+'s.'
     tape.innerHTML = list.map(t=>{
       const up = t.side==='buy', cls = up?'gain':'loss'
       const personal = mine || t.wallet===address

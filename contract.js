@@ -27,7 +27,7 @@
     if (value !== 'TBA' && !isAddress(value)) throw Error('Проверьте содержимое contract.txt на GitHub.')
     return value
   }
-  window.SlipCA = Object.freeze({ read, short, isAddress })
+  window.InCentCA = Object.freeze({ read, short, isAddress })
 
   const badge = document.getElementById('contractBadge')
   if (!badge) return

@@ -15,7 +15,7 @@
     image.src=coin.art
   }
   const barcode=$('#barImage')||new Image()
-  barcode.src='assets/code.svg'
+  barcode.src='assets/code.svg?v=incent1'
   const reading=(symbol=samples[0].symbol,rate=samples[0].rate,amount=1)=>({symbol,rate,amount,total:amount*rate/100})
   let serial=128
   const idText=n=>'#'+String(n).padStart(5,'0')
@@ -37,7 +37,7 @@
       ink.letterSpacing=(-size*.045)+'px'
       ink.fillText(text,x,y,width)
     }
-    line('Slip',40,131,82,900,'left',190,'italic')
+    line('In cent',40,131,76,900,'left',249,'italic')
     line(data.launch?data.net.toUpperCase():idText(id),555,130,45,695,'right',300)
     ink.setLineDash([17,12]);ink.lineWidth=4;ink.strokeStyle='#1f3a99'
     ink.beginPath();ink.moveTo(40,171);ink.lineTo(560,171);ink.stroke()
@@ -105,7 +105,7 @@
       this.data=reading();this.sheet=null;this.frame=0
       this.status=el.querySelector('.sr')
       el.addEventListener('feed',()=>this.print())
-      el.addEventListener('updateSlip',ev=>this.set(ev.detail))
+      el.addEventListener('updateReceipt',ev=>this.set(ev.detail))
       this.set(this.data)
       deviceById.set(el.id,this)
     }
@@ -153,7 +153,7 @@
   const preview=new Printer($('#preview'))
   function repaint(){deviceById.forEach(printer=>{if(!printer.frame)printer.set(printer.data)})}
   barcode.addEventListener('load',repaint)
-  Promise.all([document.fonts.load('italic 900 82px Inter'),document.fonts.load('820 115px Inter')]).then(repaint).catch(()=>{})
+  Promise.all([document.fonts.load('italic 900 76px Inter'),document.fonts.load('820 115px Inter')]).then(repaint).catch(()=>{})
   motion.addEventListener('change',()=>{
     if(motion.matches)deviceById.forEach(p=>{if(p.frame)p.set(p.data)})
   })
