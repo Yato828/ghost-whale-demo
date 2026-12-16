@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Slip | Solana launchpad</title>
+<meta name="description" content="Create a Solana test token, explore launches and see how creator fees could fund buyer cashback">
+<link rel="icon" href="assets/receipt-fill.svg">
+<link rel="preload" href="assets/thermal.webp" as="image">
+<link rel="preload" href="assets/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="studio.css?v=4">
+<link rel="stylesheet" href="form.css?v=4">
+<link rel="stylesheet" href="press.css">
+<link rel="preload" href="assets/code.svg" as="image">
+<script defer src="studio.js?v=4"></script>
+<script defer src="printer.js"></script>
+</head>
+<body>
+<header id="top">
+  <a class="brand" href="#home" aria-label="Slip home">Slip</a>
+  <div class="top-actions">
+    <button class="menu" aria-label="Menu" aria-expanded="false" aria-controls="navigation"><img src="assets/list.svg" alt=""></button>
+    <a class="cta" id="start" href="#launch">Launch app</a>
+  </div>
+  <nav id="navigation" hidden>
+    <a href="#home">Home</a><a href="#about">About Slip</a>
+    <a href="#fees">Creator fees</a><a href="#cashback">Cashback calculator</a>
+    <a href="#coins">Explore coins</a><a href="#faq">Questions</a>
+  </nav>
+</header>
+<main id="landing">
+  <section id="home">
+    <div class="stage">
+      <div class="float a"><img src="assets/sol0.webp" alt=""></div>
+      <div class="float b"><img src="assets/sol2.webp" alt=""></div>
+      <div class="float c"><img src="assets/sol1.webp" alt=""></div>
+      <div class="float d"><img src="assets/sol3.webp" alt=""></div>
+      <div class="float e"><img src="assets/sol2.webp" alt=""></div>
+      <div class="float f"><img src="assets/sol0.webp" alt=""></div>
+    </div>
+    <div class="device" id="heroPress">
+          <button type="button" class="printer" aria-label="Print the next sample receipt" title="Print the next sample receipt">
+            <img class="chassis" src="assets/thermal.webp" width="1254" height="1254" alt="" fetchpriority="high">
+            <canvas width="1420" height="1720" aria-hidden="true"></canvas>
+          </button>
+          <span class="sr" role="status"></span>
+        </div>
+    <h1><span>Buy a coin</span> <span>Get SOL back</span></h1>
+    <div class="hero-copy"><p>A Solana launchpad where creators share trading fees with buyers</p>
+      <div class="hero-buttons"><button class="cta" id="customize">Print a receipt</button><a href="#coins" class="cta ghost">Explore coins</a></div>
+    </div>
+    <button class="motion micro"><img src="assets/pause.svg" alt=""><span>Pause motion</span></button>
+    <a class="micro learn" href="#about">How it works<img src="assets/caret-down.svg" alt=""></a>
+  </section>
+  <section id="about" class="statement">
+    <div class="reveal"><h2>Launch a coin and choose how much of your <em>creator fees</em> goes back to buyers</h2>
+    <a class="cta" href="#launch">Launch app</a></div>
+  </section>
+  <section id="fees" class="split">
+    <div class="art"><img src="assets/locked.webp" alt="A cobalt glass lock holding silver Solana coins" loading="lazy"></div>
+    <div class="copy reveal"><div class="micro">Proposed fee model</div>
+      <h2>Lock a share<br>of your fees</h2>
+      <p>Choose a share of your creator fees to set aside for buyers each time your coin trades</p>
+      <p>With a 60% lock on 10 SOL in creator fees, buyers would share 6 SOL and you’d keep 4 SOL</p>
+      <a href="#cashback" class="cta ghost">Try the numbers</a>
+    </div>
+  </section>
+  <section id="cashback" class="split">
+    <div class="copy reveal"><div class="micro">Cashback calculator</div>
+      <h2>What would<br>I get back?</h2>
+      <p>Try different amounts to see how the pool limits your cashback</p>
+      <div class="numbers">
+        <label>Coin<select id="estimateCoin" aria-label="Coin for estimate"></select></label>
+        <label>Purchase <span><input id="purchase" aria-label="Purchase in SOL" type="number" step="any" min="0" max="1000000" value="1"> SOL</span></label>
+        <label>Cashback rate <span><input id="percent" aria-label="Cashback rate" type="number" min="0" max="10" step=".1" value="2"> %</span></label>
+        <label>Available pool <span><input id="pool" aria-label="Available pool in SOL" type="number" min="0" max="1000000" step="any" value="6"> SOL</span></label>
+      </div>
+      <small id="estimate" aria-live="polite">Estimate only · No funds are locked or paid out</small>
+    </div>
+    <div class="printplace">
+      <div class="device" id="sample">
+          <button type="button" class="printer" aria-label="Print this estimate again" title="Print this estimate again">
+            <img class="chassis" src="assets/thermal.webp" width="1254" height="1254" alt="" fetchpriority="high">
+            <canvas width="1420" height="1720" aria-hidden="true"></canvas>
+          </button>
+          <span class="sr" role="status"></span>
+        </div>
+      <button id="print" class="micro"><img src="assets/arrows-clockwise.svg" alt="">Print again</button>
+    </div>
+  </section>
+  <section id="coins" class="pad">
+    <div class="index-head"><h2>Coin launches</h2>
+      <div class="tools">
+        <label class="search"><img src="assets/magnifying-glass.svg" alt=""><input id="query" type="search" aria-label="Search coins" placeholder="Search coins"></label>
+        <select id="sort" aria-label="Sort launches"><option value="latest">Latest</option><option value="rate">Highest cashback</option><option value="share">Highest fee share</option><option value="mine">My launches</option></select>
+      </div>
+    </div>
+    <div class="columns micro"><span>Coin</span><span>Supply</span><span>Fee share</span><span>Cashback</span><span>Network</span></div>
+    <div id="rows" aria-live="polite"></div>
+    <small>Rates are illustrative · Your launches are saved in this browser</small>
+  </section>
+  <section class="pad" id="faq">
+    <h2>Questions</h2>
+    <div class="answers">
+      <details><summary>Can I launch a token now?</summary><p>You can create a local listing without a wallet or mint a test token on Solana Devnet with a wallet and test SOL<br><br>Neither option opens a trading market or handles real funds</p></details>
+      <details><summary>Where would the cashback come from?</summary><p>Each creator would share a percentage of the fees their coin generates and keep the rest<br><br>The buyer’s purchase amount would stay separate from the reward pool</p></details>
+      <details><summary>How would a purchase qualify?</summary><p>Each confirmed buy on a supported market would count once, based on the SOL spent before network fees<br><br>Transfers, sells, self-trades and duplicate claims would be excluded</p></details>
+      <details><summary>What if the pool runs low?</summary><p>A 1 SOL purchase at 2% would return up to 0.02 SOL<br><br>If the pool held only 0.01 SOL, you’d get 0.01 SOL and rewards would pause until more fees arrive</p></details>
+      <details><summary>Are fees locked or rewards paid today?</summary><p>No, Slip only saves your settings in this browser<br><br>Fee collection, locking, purchase verification and payouts are not active</p></details>
+    </div>
+  </section>
+  <section id="close">
+    <a href="#launch">Launch app</a>
+    <footer><span class="brand">Slip</span><span class="micro">Solana launchpad</span><a class="micro" href="#home">Back to top</a></footer>
+  </section>
+</main>
+<main id="app" hidden>
+  <section class="build">
+    <div class="work">
+      <div class="progress micro"><span id="step">01 / 03</span><span id="phase">Coin details</span></div>
+      <form id="create">
+        <fieldset>
+          <h1>Create a coin</h1>
+          <label class="upload"><img id="avatar" src="assets/upload-simple.svg" alt=""><span><b>Upload artwork</b><small>PNG, JPG or WebP up to 3 MB</small></span><input type="file" id="file" accept="image/png,image/jpeg,image/webp"></label>
+          <div class="pair">
+            <label>Coin name<input id="name" required maxlength="32" placeholder="Moth" autocomplete="off"></label>
+            <label>Ticker<input id="symbol" required minlength="2" maxlength="8" pattern="[a-zA-Z0-9]{2,8}" placeholder="MOTH" autocomplete="off"></label>
+          </div>
+          <label>Supply<input type="number" id="supply" min="1" max="1000000000000" step="1" required value="1000000000"></label>
+          <label>Description <span>Optional</span><textarea rows="2" id="desc" maxlength="240" placeholder="What makes your coin yours?"></textarea></label>
+          <details class="social"><summary>Social links</summary><label>Website<input type="url" id="website" placeholder="https://"></label><label>X profile<input type="url" id="twitter" placeholder="https://x.com/"></label></details>
+        </fieldset>
+        <fieldset hidden disabled>
+          <h1>Set your split</h1>
+          <p>Plan your buyer pool without moving any funds</p>
+          <label class="slider">Share of creator fees <output id="shareText">60%</output><input type="range" min="1" max="100" value="60" id="share"></label>
+          <div class="pair"><label>Cashback (%)<input type="number" step=".1" min="0.1" max="10" value="2" id="reward" required></label>
+          <label>Network<select id="net"><option value="Local">Local</option><option value="Devnet">Solana Devnet</option></select></label></div>
+          <p id="netInfo"></p>
+          <label id="walletLabel" hidden>Wallet<select id="wallet"><option>Phantom</option><option>Solflare</option><option>Backpack</option></select></label>
+        </fieldset>
+        <fieldset hidden disabled>
+          <h1>Review launch</h1>
+          <div id="review"></div>
+          <p id="terms"></p>
+        </fieldset>
+        <div id="error" role="alert"></div>
+        <div class="form-actions"><button type="button" class="cta ghost" id="back" hidden>Back</button><button type="submit" class="cta" id="next">Continue</button></div>
+      </form>
+      <div id="success" hidden></div>
+    </div>
+    <div class="proof">
+      <div class="device" id="preview">
+          <button type="button" class="printer" aria-label="Print current launch settings" title="Print current launch settings">
+            <img class="chassis" src="assets/thermal.webp" width="1254" height="1254" alt="" fetchpriority="high">
+            <canvas width="1420" height="1720" aria-hidden="true"></canvas>
+          </button>
+          <span class="sr" role="status"></span>
+        </div>
+    </div>
+  </section>
+</main>
+<dialog id="detail" aria-labelledby="coinTitle"><button class="hide" aria-label="Close"><img src="assets/x.svg" alt=""></button><div id="inside"></div></dialog>
+<dialog id="pick" aria-labelledby="pickTitle">
+  <button class="hide" aria-label="Close" type="button"><img src="assets/x.svg" alt=""></button>
+  <div class="micro">Cashback estimate</div>
+  <h2 id="pickTitle">Print a receipt</h2>
+  <form id="pickForm">
+    <label>Coin<select id="pickCoin" aria-label="Select coin"></select></label>
+    <label>Purchase in SOL<input type="number" step="any" min="0.000001" max="1000000" id="pickAmount" inputmode="decimal" value="1" required></label>
+    <div class="prop"><span>Cashback rate</span><b id="pickRate"></b></div>
+    <div class="prop"><span>Estimated return</span><b id="pickTotal"></b></div>
+    <small id="poolNote">Estimated pool of 6 SOL from 10 SOL in creator fees</small>
+    <button class="cta" type="submit">Print receipt</button>
+  </form>
+</dialog>
+</body></html>
