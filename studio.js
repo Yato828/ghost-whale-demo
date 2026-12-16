@@ -316,16 +316,6 @@ form.onsubmit=async e=>{
     if(!finished)status(sent?'Check status':stage<2?'Continue':pump?'Launch on Pump.fun':'Mint on Devnet')
   }
 }
-$('#quickStart').onsubmit=e=>{
-  e.preventDefault()
-  if(!pending&&!sent){
-    if(finished)resetForm()
-    $('#net').value='Pump.fun';plan=null
-    if(val('startTicker'))$('#symbol').value=val('startTicker').toUpperCase()
-    step(0)
-  }
-  location.hash='launch'
-}
 function route(){
   const app=location.hash==='#launch'
   document.body.classList.toggle('working',app);show('#landing',!app);show('#app',app)

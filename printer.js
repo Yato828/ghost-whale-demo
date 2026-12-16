@@ -130,16 +130,6 @@
   const main=new Printer($('#heroPress'))
   const sample=new Printer($('#sample'))
   const preview=new Printer($('#preview'))
-  const closing=new Printer($('#closingPress'))
-  const ticker=$('#startTicker')
-  ticker.oninput=()=>closing.set({net:'Pump.fun',launch:true,symbol:ticker.value.toUpperCase(),name:'New launch'})
-  ticker.oninput()
-  const firstPrint=new IntersectionObserver(([entry])=>{
-    if(!entry.isIntersecting)return
-    firstPrint.disconnect()
-    closing.print()
-  },{threshold:.32})
-  firstPrint.observe(closing.el)
   function repaint(){deviceById.forEach(printer=>{if(!printer.frame)printer.set(printer.data)})}
   barcode.addEventListener('load',repaint)
   Promise.all([document.fonts.load('italic 900 82px Inter'),document.fonts.load('820 115px Inter')]).then(repaint).catch(()=>{})
