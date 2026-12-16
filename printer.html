@@ -12,12 +12,14 @@
 <link rel="stylesheet" href="form.css?v=4">
 <link rel="stylesheet" href="press.css">
 <link rel="stylesheet" href="terminal.css">
+<link rel="stylesheet" href="fees.css">
 <link rel="preload" href="assets/code.svg" as="image">
 <script defer src="studio.js?v=5"></script>
 <script defer src="printer.js?v=5"></script>
 <script defer src="market.js"></script>
 <script defer src="chart.js"></script>
 <script defer src="terminal.js"></script>
+<script defer src="fees.js"></script>
 </head>
 <body>
 <header id="top">
@@ -128,12 +130,37 @@
     <a class="cta" href="#launch">Launch app</a></div>
   </section>
   <section id="fees" class="split">
-    <div class="art"><img src="assets/locked.webp" alt="A cobalt glass lock holding silver Solana coins" loading="lazy"></div>
-    <div class="copy reveal"><div class="micro">Proposed fee model</div>
-      <h2>Lock a share<br>of your fees</h2>
-      <p>Choose a share of your creator fees to set aside for buyers each time your coin trades</p>
-      <p>With a 60% lock on 10 SOL in creator fees, buyers would share 6 SOL and you’d keep 4 SOL</p>
-      <a href="#cashback" class="cta ghost">Try the numbers</a>
+    <div class="fee-illustration">
+      <figure class="fee-stage" aria-label="Example split of 10 SOL in creator fees">
+        <canvas id="feeCoins" width="1280" height="1240" aria-hidden="true"></canvas>
+        <div class="fee-slot">
+          <div class="fee-paper">
+            <div><span class="brand">Slip</span><img src="assets/code.svg" alt=""></div>
+            <span>Creator fees</span>
+            <strong>10 SOL</strong>
+          </div>
+        </div>
+        <figcaption>
+          <div>Buyer pool<strong id="buyerTotal">6 SOL</strong></div>
+          <div>You keep<strong id="creatorTotal">4 SOL</strong></div>
+        </figcaption>
+        <button type="button" id="replaySplit" aria-label="Replay fee split" title="Replay fee split">
+          <img src="assets/arrows-clockwise.svg" alt="">
+        </button>
+      </figure>
+    </div>
+    <div class="copy">
+      <div class="fee-intro">
+        <div class="micro">Proposed fee model</div>
+        <h2>Lock a share <br>of your fees</h2>
+        <p>Choose how much of your creator fee goes to buyer cashback on each trade. You keep the rest</p>
+      </div>
+      <div class="fee-controls">
+        <label for="feeShare">Buyer share <output id="feePercent" for="feeShare">60%</output></label>
+        <input type="range" id="feeShare" min="1" max="100" value="60" aria-describedby="splitSummary">
+        <p id="splitSummary" class="sr">Of 10 SOL in fees, 6 SOL goes to the buyer pool and you keep 4 SOL</p>
+        <a href="#cashback" class="cta ghost">Try the numbers</a>
+      </div>
     </div>
   </section>
   <section id="cashback" class="split">

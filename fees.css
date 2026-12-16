@@ -1,0 +1,183 @@
+#fees {
+  --paper-ink: #102fcf;
+  background: #f3f6fc;
+}
+.fee-illustration {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  background:
+    radial-gradient(circle, #173f9124 .75px, transparent 1px) center / 17px 17px,
+    radial-gradient(ellipse at 48% 36%, #f0f6ff, #dae6fc 83%);
+}
+.fee-stage {
+  position: relative;
+  margin: 0;
+  width: min(100%, 1040px);
+  aspect-ratio: 640 / 620;
+  container-type: inline-size;
+  isolation: isolate;
+}
+#feeCoins { position: absolute; width: 100%; height: 100%; inset: 0 }
+.fee-slot {
+  position: absolute;
+  top: 7.5%;
+  width: 46%;
+  left: 27%;
+  overflow: hidden;
+  padding: 0 3% 5%;
+}
+.fee-slot::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1.65cqw;
+  background: #101938;
+  box-shadow: inset 0 .45cqw .5cqw #050b22, 0 .2cqw .12cqw #fff;
+  border-radius: 3cqw;
+}
+.fee-slot::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1.05cqw;
+  border-radius: 3cqw 3cqw 0 0;
+  background: linear-gradient(#0a1130, #1b2345);
+}
+.fee-paper {
+  position: relative;
+  background: linear-gradient(#aaaeb8, #fffef7 13%, #fffdf7 76%, #fdfaf0);
+  padding: 3cqw 3.1cqw 3.6cqw;
+  text-align: center;
+  font: 400 2.15cqw/1.2 Mono, monospace;
+  text-transform: uppercase;
+  color: var(--paper-ink);
+  letter-spacing: .015em;
+  box-shadow: 0 1.7cqw 2.1cqw -.85cqw #19296833, 0 .5cqw .8cqw #14245f1a;
+}
+.fee-paper::after {
+  content: "";
+  position: absolute;
+  inset: 100% 0 auto;
+  height: .94cqw;
+  margin-top: -.06cqw;
+  background: conic-gradient(from -45deg at 50% 100%, #fdfaf0 90deg, transparent 0) 0 0 / 5% 100%;
+}
+.fee-paper > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: .19cqw dashed currentColor;
+  margin-bottom: 1.95cqw;
+  padding-bottom: 1.4cqw;
+}
+.fee-paper .brand {
+  text-transform: none;
+  font-family: Inter, sans-serif;
+  font-size: 5.6cqw;
+}
+.fee-paper img { width: 47%; height: auto }
+.fee-paper strong {
+  display: block;
+  font: 680 6.65cqw/1.04 Inter, sans-serif;
+  letter-spacing: -.066em;
+  margin-top: .34cqw;
+}
+.fee-stage figcaption {
+  position: absolute;
+  top: 84.5%;
+  inset-inline: 2.5%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  text-align: center;
+  font-size: max(13px, 2.7cqw);
+  font-weight: 500;
+  letter-spacing: -.035em;
+  color: #344260;
+}
+.fee-stage figcaption strong {
+  display: block;
+  color: var(--ink);
+  font-size: 6.4cqw;
+  font-weight: 600;
+  letter-spacing: -.067em;
+  line-height: 1.13;
+}
+#buyerTotal { color: var(--blue) }
+#replaySplit {
+  position: absolute;
+  top: 6%;
+  right: 6%;
+  width: clamp(36px, 6.4cqw, 54px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border: 1px solid #1e37604d;
+  border-radius: 50%;
+  background: #f4f8ff5c;
+}
+#replaySplit img { width: 48%; height: auto }
+#replaySplit:hover { background: #fff; transform: rotate(30deg) }
+.still #replaySplit { display: none }
+#fees .copy { padding-block: clamp(48px, 6vw, 125px) }
+.fee-intro p { max-width: 28em; color: #353d51; text-wrap: pretty }
+.fee-controls { width: 100%; max-width: 27em; margin-top: 2em }
+.fee-controls label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: .94em;
+  font-weight: 510;
+}
+#feePercent {
+  color: var(--blue);
+  font-size: 1.9em;
+  line-height: 1;
+  font-weight: 560;
+  letter-spacing: -.056em;
+  font-variant-numeric: tabular-nums;
+}
+#feeShare {
+  --handle: 24px;
+  --fill: 60%;
+  display: block;
+  appearance: none;
+  border-radius: 4px;
+  margin: 6px 0 0;
+  width: 100%;
+  height: 44px;
+  cursor: pointer;
+  background:
+    linear-gradient(to right, var(--blue) var(--fill), #cbd4e9 var(--fill)) center / 100% 5px no-repeat,
+    repeating-linear-gradient(to right, #a6b2cc 0 1px, transparent 1px 5%) center bottom 3px / calc(100% - var(--handle)) 5px no-repeat;
+}
+#feeShare::-webkit-slider-thumb {
+  appearance: none;
+  width: var(--handle);
+  height: var(--handle);
+  background: white;
+  border: 6px solid var(--blue);
+  border-radius: 50%;
+  box-shadow: 0 3px 8px #101f6833;
+}
+#feeShare::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  background: white;
+  border: 6px solid var(--blue);
+  border-radius: 50%;
+  box-shadow: 0 3px 8px #101f6833;
+}
+.fee-controls .cta { margin-top: 1.9em }
+@media (max-width: 760px) {
+  #fees .copy { display: contents }
+  .fee-intro { order: -1; padding: 48px 6vw 24px }
+  .fee-intro h2 { margin: .38em 0 .3em; font-size: clamp(40px, 10.5vw, 60px) }
+  .fee-illustration { background-color: #e4edff }
+  .fee-stage { max-width: 460px }
+  .fee-controls { max-width: none; padding: 0 6vw 44px; margin-top: 25px }
+  .fee-controls .cta { margin-top: 18px }
+}
+@media (prefers-reduced-motion: reduce) {
+  #replaySplit { display: none }
+}
