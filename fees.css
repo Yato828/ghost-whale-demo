@@ -1,183 +1,145 @@
+/* The two torn edges share the pitch and phase of one perforation. */
 #fees {
-  --paper-ink: #102fcf;
-  background: #f3f6fc;
-}
-.fee-illustration {
-  display: grid;
-  place-items: center;
-  min-width: 0;
-  background:
-    radial-gradient(circle, #173f9124 .75px, transparent 1px) center / 17px 17px,
-    radial-gradient(ellipse at 48% 36%, #f0f6ff, #dae6fc 83%);
-}
-.fee-stage {
-  position: relative;
-  margin: 0;
-  width: min(100%, 1040px);
-  aspect-ratio: 640 / 620;
-  container-type: inline-size;
-  isolation: isolate;
-}
-#feeCoins { position: absolute; width: 100%; height: 100%; inset: 0 }
-.fee-slot {
-  position: absolute;
-  top: 7.5%;
-  width: 46%;
-  left: 27%;
-  overflow: hidden;
-  padding: 0 3% 5%;
-}
-.fee-slot::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  height: 1.65cqw;
-  background: #101938;
-  box-shadow: inset 0 .45cqw .5cqw #050b22, 0 .2cqw .12cqw #fff;
-  border-radius: 3cqw;
-}
-.fee-slot::after {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  height: 1.05cqw;
-  border-radius: 3cqw 3cqw 0 0;
-  background: linear-gradient(#0a1130, #1b2345);
-}
-.fee-paper {
-  position: relative;
-  background: linear-gradient(#aaaeb8, #fffef7 13%, #fffdf7 76%, #fdfaf0);
-  padding: 3cqw 3.1cqw 3.6cqw;
-  text-align: center;
-  font: 400 2.15cqw/1.2 Mono, monospace;
-  text-transform: uppercase;
-  color: var(--paper-ink);
-  letter-spacing: .015em;
-  box-shadow: 0 1.7cqw 2.1cqw -.85cqw #19296833, 0 .5cqw .8cqw #14245f1a;
-}
-.fee-paper::after {
-  content: "";
-  position: absolute;
-  inset: 100% 0 auto;
-  height: .94cqw;
-  margin-top: -.06cqw;
-  background: conic-gradient(from -45deg at 50% 100%, #fdfaf0 90deg, transparent 0) 0 0 / 5% 100%;
-}
-.fee-paper > div {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border-bottom: .19cqw dashed currentColor;
-  margin-bottom: 1.95cqw;
-  padding-bottom: 1.4cqw;
-}
-.fee-paper .brand {
-  text-transform: none;
-  font-family: Inter, sans-serif;
-  font-size: 5.6cqw;
-}
-.fee-paper img { width: 47%; height: auto }
-.fee-paper strong {
-  display: block;
-  font: 680 6.65cqw/1.04 Inter, sans-serif;
-  letter-spacing: -.066em;
-  margin-top: .34cqw;
-}
-.fee-stage figcaption {
-  position: absolute;
-  top: 84.5%;
-  inset-inline: 2.5%;
-  display: grid;
+  background: inherit;
   grid-template-columns: 1fr 1fr;
+  align-items: center;
+  padding: clamp(40px, 5.5vw, 128px) var(--outer) clamp(65px, 8vw, 168px);
+  min-height: 0;
+}
+#fees .copy { padding: 0 0 0 5vw }
+.fee-stage {
+  margin: 0;
+  width: 100%;
+  max-width: 814px;
+  justify-self: center;
   text-align: center;
-  font-size: max(13px, 2.7cqw);
-  font-weight: 500;
-  letter-spacing: -.035em;
-  color: #344260;
+  container-type: inline-size;
+  color: #102fae;
 }
-.fee-stage figcaption strong {
-  display: block;
-  color: var(--ink);
-  font-size: 6.4cqw;
-  font-weight: 600;
-  letter-spacing: -.067em;
-  line-height: 1.13;
+.split-slip {
+  position: relative;
+  height: 90cqw;
+  perspective: 150cqw;
 }
-#buyerTotal { color: var(--blue) }
-#replaySplit {
+.fee-stage.folded .stub { transform: none }
+.stub {
   position: absolute;
-  top: 6%;
-  right: 6%;
-  width: clamp(36px, 6.4cqw, 54px);
-  aspect-ratio: 1;
-  display: grid;
-  place-items: center;
-  border: 1px solid #1e37604d;
-  border-radius: 50%;
-  background: #f4f8ff5c;
+  left: 23%;
+  width: 54%;
+  filter: drop-shadow(0 1.3cqw 1.4cqw #1324531c) drop-shadow(1.2cqw 4.2cqw 3.2cqw #14265918);
+  transform-origin: 50% 50%;
 }
-#replaySplit img { width: 48%; height: auto }
-#replaySplit:hover { background: #fff; transform: rotate(30deg) }
-.still #replaySplit { display: none }
-#fees .copy { padding-block: clamp(48px, 6vw, 125px) }
-.fee-intro p { max-width: 28em; color: #353d51; text-wrap: pretty }
-.fee-controls { width: 100%; max-width: 27em; margin-top: 2em }
-.fee-controls label {
+.stub.buyers {
+  bottom: calc(50% - .1cqw);
+  transform: translate(calc(-13% - var(--offset, 0%)), -8%) rotate(-10deg) rotateX(6deg);
+}
+.stub.creator {
+  top: calc(50% - .1cqw);
+  transform: translate(calc(16% + var(--offset, 0%)), 10%) rotate(7deg) rotateX(-6deg);
+}
+.paper {
+  position: relative;
+  padding: 4.4cqw 4.2cqw 5cqw;
+  font: 400 2.55cqw/1.15 Mono, monospace;
+  letter-spacing: .01em;
+  text-transform: uppercase;
+  background: #fffcf5;
+  mask: linear-gradient(black, black) center / 100% calc(100% - 1.9cqw) no-repeat,
+        conic-gradient(from 135deg at 50% 0, black 90deg, transparent 0) top left / 4% 1.1cqw repeat-x,
+        conic-gradient(from -45deg at 50% 100%, black 90deg, transparent 0) bottom left / 4% 1.1cqw repeat-x;
+}
+.paper::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(96deg, #44332513, transparent 17%, #fff2 38%, #191e4310 61%, #fff1 73%, transparent),
+    linear-gradient(175deg, #211a3709, transparent 34%, #9f89691a 73%, #fff2 84%, transparent),
+    repeating-linear-gradient(0deg, #51493705, #51493705 .5px, transparent .5px, transparent 2px);
+}
+.stub-heading, .stub-share, .fee-controls label {
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  align-items: baseline;
-  font-size: .94em;
-  font-weight: 510;
 }
+.stub-heading { border-bottom: .24cqw dashed; padding-bottom: 1.4cqw; margin-bottom: 3.4cqw }
+.stub-heading .brand { font: italic 910 7.2cqw/1 Inter, sans-serif; text-transform: none }
+.stub-share { font-size: 1.12em }
+.stub-share span { font-size: 1.06em }
+.paper strong {
+  display: block;
+  font: 720 12.2cqw/1.05 Inter, sans-serif;
+  letter-spacing: -.073em;
+  word-spacing: .08em;
+  margin-top: 1.95cqw;
+  white-space: nowrap;
+}
+.creator .paper {
+  padding-block: 4.7cqw;
+  background: var(--blue) url(assets/engraving.webp) left bottom / auto 100%;
+  color: white;
+  mask-position: center, 2.0833% top, bottom left;
+}
+.creator .paper strong { margin: 1.35cqw 0 2.7cqw }
+.creator .barcode {
+  width: 100%;
+  height: auto;
+  filter: brightness(0) invert(1);
+  border-top: .24cqw dashed;
+  padding-top: 2.5cqw;
+}
+#replaySplit {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink);
+  margin-top: 2.5cqw;
+  padding: 12px;
+}
+#replaySplit img { width: 17px; height: 17px }
+#replaySplit:hover { color: var(--blue) }
+.fee-intro p { max-width: 27em; text-wrap: pretty }
+.fee-controls { width: 100%; max-width: 26em; margin-top: 2.3em }
+.fee-controls label { align-items: baseline }
 #feePercent {
   color: var(--blue);
-  font-size: 1.9em;
+  font-size: 1.75em;
   line-height: 1;
-  font-weight: 560;
-  letter-spacing: -.056em;
+  font-weight: 525;
+  letter-spacing: -.055em;
   font-variant-numeric: tabular-nums;
 }
 #feeShare {
-  --handle: 24px;
   --fill: 60%;
   display: block;
   appearance: none;
-  border-radius: 4px;
-  margin: 6px 0 0;
+  margin: 2px 0 0;
   width: 100%;
   height: 44px;
   cursor: pointer;
-  background:
-    linear-gradient(to right, var(--blue) var(--fill), #cbd4e9 var(--fill)) center / 100% 5px no-repeat,
-    repeating-linear-gradient(to right, #a6b2cc 0 1px, transparent 1px 5%) center bottom 3px / calc(100% - var(--handle)) 5px no-repeat;
+  background: linear-gradient(to right, var(--blue) var(--fill), var(--line) var(--fill)) center / 100% 3px no-repeat;
 }
-#feeShare::-webkit-slider-thumb {
-  appearance: none;
-  width: var(--handle);
-  height: var(--handle);
-  background: white;
-  border: 6px solid var(--blue);
-  border-radius: 50%;
-  box-shadow: 0 3px 8px #101f6833;
+#feeShare::-webkit-slider-thumb { appearance: none; height: 20px; width: 20px; background: var(--blue); border-radius: 50% }
+#feeShare::-moz-range-thumb { height: 20px; width: 20px; background: var(--blue); border: 0; border-radius: 50% }
+.fee-controls .cta { margin-top: 1.6em }
+@media (max-width: 1050px) {
+  #fees { padding-inline: 5vw }
+  #fees .copy { padding-left: 3vw }
 }
-#feeShare::-moz-range-thumb {
-  width: 12px;
-  height: 12px;
-  background: white;
-  border: 6px solid var(--blue);
-  border-radius: 50%;
-  box-shadow: 0 3px 8px #101f6833;
-}
-.fee-controls .cta { margin-top: 1.9em }
 @media (max-width: 760px) {
+  #fees { align-items: stretch; padding: 48px 6vw 64px }
   #fees .copy { display: contents }
-  .fee-intro { order: -1; padding: 48px 6vw 24px }
-  .fee-intro h2 { margin: .38em 0 .3em; font-size: clamp(40px, 10.5vw, 60px) }
-  .fee-illustration { background-color: #e4edff }
-  .fee-stage { max-width: 460px }
-  .fee-controls { max-width: none; padding: 0 6vw 44px; margin-top: 25px }
-  .fee-controls .cta { margin-top: 18px }
+  .fee-intro { order: -1 }
+  .fee-intro h2 { margin: .38em 0 .3em; font-size: clamp(42px, 11vw, 60px) }
+  .fee-stage { width: min(110%, 460px); align-self: center; margin: 22px 0 0 }
+  .paper { font-size: 2.92cqw }
+  .stub-heading { margin-bottom: 2.8cqw }
+  #replaySplit { margin-top: 10px }
+  .fee-controls { max-width: none; margin-top: 22px }
+  .fee-controls .cta { margin-top: 12px }
 }
+.still #replaySplit { display: none }
 @media (prefers-reduced-motion: reduce) {
   #replaySplit { display: none }
 }

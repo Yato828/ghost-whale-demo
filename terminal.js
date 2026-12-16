@@ -10,7 +10,6 @@
   const size = $('#size')
   const receipt = $('#tradeSlip')
   const buys = []
-  const colors = ['#beb5ff', '#ffd19f', '#ff99ab', '#8cedbc', '#9dcfff', '#ffde76']
   const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD',
     notation: 'compact', minimumFractionDigits: 1, maximumFractionDigits: 1 })
   const quantity = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 3 })
@@ -18,6 +17,7 @@
   const markets = [...samples, ...mine].map((coin, index) => new SlipMarket(coin, index, now))
   let current = markets[0]
   let interval = 5
+  let mode = 'line'
   let showBuys = true
   let running = !paused
   let visible = false
@@ -26,8 +26,7 @@
 
   function avatar(coin) {
     const image = artwork(coin)
-    const tint = colors[samples.indexOf(coin)] || '#b0caff'
-    return '<span class="avatar" style="--tint:' + tint + '"><img alt="" class="' +
+    return '<span class="avatar"><img alt="" class="' +
       (image.startsWith('data:') ? 'uploaded' : '') + '" src="' + esc(image) + '"></span>'
   }
 
@@ -42,7 +41,7 @@
     const prices = market.spark
     const min = Math.min(...prices)
     const range = Math.max(.001, Math.max(...prices) - min)
-    const color = market.change < 0 ? '#ff5980' : '#30e6ae'
+    const color = market.change < 0 ? '#57607a' : '#102ff1'
     ctx.clearRect(0, 0, 120, 60)
     ctx.beginPath()
     prices.forEach((price, i) => {
@@ -56,7 +55,7 @@
     ctx.lineTo(120, 60)
     ctx.lineTo(0, 60)
     const fill = ctx.createLinearGradient(0, 0, 0, 60)
-    fill.addColorStop(0, color + '44')
+    fill.addColorStop(0, color + '23')
     fill.addColorStop(1, color + '00')
     ctx.fillStyle = fill
     ctx.fill()
@@ -70,10 +69,9 @@
     for (const button of marketList.querySelectorAll('.market')) {
       const market = markets[button.dataset.index]
       button.setAttribute('aria-pressed', market === current)
-      const numbers = button.querySelector('.market-numbers')
-      numbers.className = 'market-numbers ' + (market.change < 0 ? 'loss' : 'gain')
-      numbers.firstElementChild.textContent = money.format(market.cap)
-      numbers.lastElementChild.textContent = changeLabel(market)
+      const change = button.querySelector('.coin-id span')
+      change.className = market.change < 0 ? 'loss' : 'gain'
+      change.textContent = changeLabel(market)
       sparkline(button.querySelector('canvas'), market)
     }
   }
@@ -83,16 +81,15 @@
     marketList.innerHTML = markets.map(({ coin }, index) => {
       if (!(coin.symbol + ' ' + coin.name).toLowerCase().includes(query)) return ''
       return '<button class="market" data-index="' + index + '" title="' + esc(coin.name) + '">' +
-        avatar(coin) + '<span class="coin-id"><b>' + esc(coin.symbol) + '</b><span>' + esc(coin.name) +
-        '</span></span><canvas width="120" height="60" aria-hidden="true"></canvas>' +
-        '<span class="market-numbers" title="Market cap and 1h change"><b></b><span></span></span></button>'
+        avatar(coin) + '<span class="coin-id"><b>' + esc(coin.symbol) + '</b><span title="1h change"></span></span>' +
+        '<canvas width="120" height="60" aria-hidden="true"></canvas></button>'
     }).join('') || '<p class="empty-feed">No coins found</p>'
     updateMarketRows()
   }
 
   function draw(animate = false) {
     const bars = current.bars(interval)
-    chart.update(bars, { symbol: current.coin.symbol, interval, animate, showBuys })
+    chart.update(bars, { symbol: current.coin.symbol, interval, animate, showBuys, mode })
     out('#marketCap', money.format(current.cap))
     out('#marketVolume', current.volume.toFixed(1) + ' SOL')
     out('#pairInfo .coin-id span', changeLabel(current))
@@ -113,7 +110,6 @@
 
   function toggleSearch(open) {
     search.hidden = !open
-    $('.launches h2').hidden = open
     $('#findMarket').setAttribute('aria-expanded', open)
     if (open) {
       setIcon($('#findMarket'), 'X', 'Close search')
@@ -140,8 +136,9 @@
       toggleSearch(false)
       const selected = marketList.querySelector('[aria-pressed=true]')
       selected.focus({ preventScroll: true })
-      selected.scrollIntoView({ block: 'nearest', inline: 'nearest' })
     }
+    marketList.querySelector('[aria-pressed=true]').scrollIntoView({ block: 'nearest', inline: 'nearest' })
+    if ($('.stats').getBoundingClientRect().bottom > innerHeight) terminal.scrollIntoView()
   }
   $('#pairInfo').onclick = () => openCoin(current.coin)
   $('#timeframes').onclick = e => {
@@ -153,6 +150,11 @@
   $('#markers').onclick = e => {
     showBuys = !showBuys
     e.currentTarget.setAttribute('aria-pressed', showBuys)
+    draw()
+  }
+  $('#chartMode').onclick = e => {
+    mode = mode === 'line' ? 'candles' : 'line'
+    e.currentTarget.setAttribute('aria-pressed', mode === 'candles')
     draw()
   }
 
@@ -209,11 +211,11 @@
     const row = document.createElement('button')
     row.className = 'trade-grid trade' + (fresh ? ' fresh' : '') + (buy.mine ? ' personal' : '')
     row.title = 'Open purchase receipt'
-    row.innerHTML = '<span class="trade-ident">' + avatar(buy.coin) + '<span class="coin-id"><b>' +
-      esc(buy.coin.symbol) + '</b><span>' + esc(buy.wallet) + '</span></span></span><span>' +
+    row.innerHTML = '<span class="coin-id"><b>$' +
+      esc(buy.coin.symbol) + '</b><span>' + esc(buy.wallet) + '</span></span><span>' +
       quantity.format(buy.amount) +
       '<time data-time="' + buy.time + '">' + age(buy.time) + '</time></span><span class="gain">+' +
-      num(buy.total) + '</span><svg class="icon" aria-hidden="true"><use href="assets/terminal-icons.svg#ReceiptText"/></svg>'
+      num(buy.total) + '</span>'
     row.onclick = () => showReceipt(buy)
     return row
   }
@@ -310,7 +312,7 @@
     out('.demo-buy span', 'Bought')
     clearTimeout(resetLabel)
     resetLabel = setTimeout(() => {
-      setIcon(button, 'Zap', 'Demo buy')
+      setIcon(button, 'Printer', 'Demo buy')
       out('.demo-buy span', 'Demo buy')
     }, 1600)
   }
@@ -347,10 +349,18 @@
   })
   document.addEventListener('visibilitychange', schedule)
   receipt.addEventListener('close', schedule)
-  new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting
+  // Both views use the same demo trades, including the hero printer.
+  const activeViews = new Set()
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) activeViews.add(entry.target)
+      else activeViews.delete(entry.target)
+    }
+    visible = activeViews.size > 0
     schedule()
-  }).observe(terminal)
+  })
+  observer.observe($('#home'))
+  observer.observe(terminal)
 
   document.addEventListener('newCoin', event => {
     const market = new SlipMarket(event.detail, markets.length, now)
