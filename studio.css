@@ -163,7 +163,7 @@ nav a+a{border-top:1px solid var(--line)}
 }
 @keyframes open{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
 h2,.work h1{font-size:clamp(44px,5.4vw,114px);font-weight:490;line-height:1.02;letter-spacing:-.074em}
-.statement{display:grid;place-items:center;text-align:center;padding:clamp(88px,5.3vw + 32px,128px) var(--edge) clamp(100px,10vw,180px)}
+.statement{display:grid;place-items:center;text-align:center;padding:clamp(176px,5.3vw + 120px,216px) var(--edge) clamp(100px,10vw,180px)}
 .statement h2{max-width:17em;font-size:clamp(38px,4.35vw,94px);line-height:1.11;text-wrap:balance;margin:auto}
 em{font-style:normal;color:var(--accent)}
 .statement .cta{margin-top:2.4rem}

@@ -73,7 +73,7 @@ dialog small{margin-top:15px}
   .art{aspect-ratio:1.23}
   .copy,.pad{padding:72px 6vw}
   .copy h2{font-size:clamp(45px,10.2vw,70px)}
-  .statement{padding:68px 6vw 80px}
+  .statement{padding:140px 6vw 80px}
   .statement h2{font-size:clamp(32px,8.15vw,52px)}
   .statement .cta{margin-top:30px}
   #cashback{background-size:auto 100%}
