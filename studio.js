@@ -16,11 +16,12 @@ function scrollEffect(){
   if(!paused&&scrollY<innerHeight*1.6) $('.stage').style.setProperty('--scroll',scrollY+'px')
 }
 addEventListener('scroll',()=>{if(!tick)tick=requestAnimationFrame(scrollEffect)},{passive:true})
-$('#home').onpointermove=e=>{
+$('.hero-intro').onpointermove=e=>{
   if(paused||e.pointerType!=='mouse')return
   const scene=$('.stage')
+  const box=scene.getBoundingClientRect()
   scene.style.setProperty('--mx',((e.clientX/innerWidth)-.5)*22+'px')
-  scene.style.setProperty('--my',((e.clientY/innerHeight)-.5)*18+'px')
+  scene.style.setProperty('--my',(((e.clientY-box.top)/box.height)-.5)*12+'px')
 }
 function setMotionPaused(value){
   paused=value

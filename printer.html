@@ -10,20 +10,20 @@
 <link rel="icon" href="assets/receipt-fill.svg">
 <link rel="preload" href="assets/thermal.webp" as="image">
 <link rel="preload" href="assets/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="studio.css?v=slip2">
-<link rel="stylesheet" href="form.css?v=slip2">
-<link rel="stylesheet" href="press.css?v=slip2">
-<link rel="stylesheet" href="terminal.css?v=slip2">
-<link rel="stylesheet" href="fees.css?v=slip2">
-<link rel="stylesheet" href="ending.css?v=slip2">
-<link rel="stylesheet" href="launch-theme.css?v=slip2">
+<link rel="stylesheet" href="studio.css?v=hero3">
+<link rel="stylesheet" href="form.css?v=hero3">
+<link rel="stylesheet" href="press.css?v=hero3">
+<link rel="stylesheet" href="terminal.css?v=hero3">
+<link rel="stylesheet" href="fees.css?v=hero3">
+<link rel="stylesheet" href="ending.css?v=hero3">
+<link rel="stylesheet" href="launch-theme.css?v=hero3">
 <link rel="preload" href="assets/code.svg" as="image">
 <script defer src="wallet.js"></script>
-<script defer src="studio.js?v=slip2"></script>
-<script defer src="printer.js?v=slip2"></script>
-<script defer src="market.js?v=slip2"></script>
-<script defer src="chart.js?v=slip2"></script>
-<script defer src="terminal.js?v=slip2"></script>
+<script defer src="studio.js?v=hero3"></script>
+<script defer src="printer.js?v=hero3"></script>
+<script defer src="market.js?v=hero3"></script>
+<script defer src="chart.js?v=hero3"></script>
+<script defer src="terminal.js?v=hero3"></script>
 <script defer src="fees.js?v=3"></script>
 <script defer src="ending.js?v=3"></script>
 </head>
@@ -46,106 +46,109 @@
 </header>
 <main id="landing">
   <section id="home">
-    <div class="stage" aria-hidden="true">
-      <div class="float a"><div class="medallion"><span><img src="assets/projects/pepe.jpg" alt=""></span></div></div>
-      <div class="float b"><div class="medallion"><span><img src="assets/projects/btc.png" alt=""></span></div></div>
-      <div class="float c"><div class="medallion"><span><img src="assets/projects/doge.png" alt=""></span></div></div>
-      <div class="float d"><div class="medallion"><span><img src="assets/projects/ansem.png" alt=""></span></div></div>
-      <div class="float e ether"><div class="medallion"><span><img src="assets/projects/eth.png" alt=""></span></div></div>
-      <div class="float f"><div class="medallion"><span><img src="assets/projects/bonk.jpg" alt=""></span></div></div>
-    </div>
-    <div class="device" id="heroPress">
-      <button type="button" class="printer" aria-label="Print the next sample receipt" title="Print the next sample receipt">
-        <img class="chassis" src="assets/thermal.webp" width="1254" height="1254" alt="" fetchpriority="high">
-        <canvas width="1420" height="1720" aria-hidden="true"></canvas>
-      </button>
-      <span class="sr" role="status"></span>
-    </div>
-    <h1><span>Buy a coin</span> <span>Get paid</span></h1>
-    <div class="hero-copy">
-      <p>Creators would lock a share of their trading fees to pay you for buying their coin.</p>
-      <div class="hero-buttons">
-        <a class="cta" href="#terminal">Try demo terminal</a>
-        <button class="cta ghost" id="customize">Print a receipt</button>
+    <div class="hero-intro">
+      <div class="stage" aria-hidden="true">
+        <div class="float a"><div class="medallion"><span><img src="assets/projects/pepe.jpg" alt=""></span></div></div>
+        <div class="float b"><div class="medallion"><span><img src="assets/projects/btc.png" alt=""></span></div></div>
+        <div class="float c"><div class="medallion"><span><img src="assets/projects/doge.png" alt=""></span></div></div>
+        <div class="float d"><div class="medallion"><span><img src="assets/projects/ansem.png" alt=""></span></div></div>
+        <div class="float e ether"><div class="medallion"><span><img src="assets/projects/eth.png" alt=""></span></div></div>
+        <div class="float f"><div class="medallion"><span><img src="assets/projects/bonk.jpg" alt=""></span></div></div>
       </div>
-    </div>
-    <button class="motion"><img src="assets/pause.svg" alt=""><span>Pause motion</span></button>
-    <a class="learn" href="#about">How it works<img src="assets/caret-down.svg" alt=""></a>
-  </section>
-  <section id="terminal" aria-label="Slip demo terminal">
-    <div class="launches" aria-label="Demo markets">
-      <h2 class="sr">Top coins</h2>
-      <input type="search" id="marketSearch" aria-label="Search coins" placeholder="Search coins" hidden>
-      <div id="markets"></div>
-      <div class="market-tools">
-        <button class="icon-key" id="nextMarkets" aria-label="More coins" aria-controls="markets"><svg class="icon" aria-hidden="true"><use href="assets/terminal-icons.svg#ChevronDown"/></svg></button>
-        <button class="icon-key" id="findMarket" aria-label="Search coins" aria-expanded="false" aria-controls="marketSearch"><svg class="icon" aria-hidden="true"><use href="assets/terminal-icons.svg#Search"/></svg></button>
+      <div class="device" id="heroPress">
+        <button type="button" class="printer" aria-label="Print the next sample receipt" title="Print the next sample receipt">
+          <img class="chassis" src="assets/thermal.webp" width="1254" height="1254" alt="" fetchpriority="high">
+          <canvas width="1420" height="1720" aria-hidden="true"></canvas>
+        </button>
+        <span class="sr" role="status"></span>
       </div>
+      <h1><span>Buy a coin</span> <span>Get paid</span></h1>
+      <p class="hero-copy">Creators would lock a share of their trading fees to pay you for buying their coin.</p>
     </div>
-    <div class="desk-head">
-      <h2>Terminal<span class="micro">Demo</span></h2>
-      <a class="create-coin cta ghost" href="#launch"><img src="assets/plus.svg" alt="">Launch coin</a>
-    </div>
-    <div class="desk">
-      <section class="trading" aria-label="Market chart">
-        <div class="stats">
-          <button id="pairInfo" title="Coin details"></button>
-          <div>Market cap<strong id="marketCap"></strong></div>
-          <div>Volume 1h<strong id="marketVolume"></strong></div>
-        </div>
-        <div class="chart-tools">
-          <div role="group" aria-label="Chart interval" id="timeframes">
-            <button data-seconds="5" aria-pressed="true">5s</button>
-            <button data-seconds="15" aria-pressed="false">15s</button>
-            <button data-seconds="30" aria-pressed="false">30s</button>
-            <button data-seconds="60" aria-pressed="false">1m</button>
+    <section id="terminal" aria-label="Slip demo terminal">
+      <div class="terminal-frame">
+        <div class="launches" aria-label="Demo markets">
+          <h2 class="sr">Demo terminal</h2>
+          <input type="search" id="marketSearch" aria-label="Search coins" placeholder="Search coins" hidden>
+          <div id="markets"></div>
+          <div class="market-tools">
+            <button class="icon-key" id="nextMarkets" aria-label="More coins" aria-controls="markets"><svg class="icon" aria-hidden="true"><use href="assets/terminal-icons.svg#ChevronDown"/></svg></button>
+            <button class="icon-key" id="findMarket" aria-label="Search coins" aria-expanded="false" aria-controls="marketSearch"><svg class="icon" aria-hidden="true"><use href="assets/terminal-icons.svg#Search"/></svg></button>
           </div>
-          <button id="markers" aria-label="Show buy markers" aria-pressed="true">Buys</button>
-          <button class="icon-key" id="chartMode" aria-pressed="true" title="Candlestick chart" aria-label="Candlestick chart"><svg class="icon" aria-hidden="true"><use href="assets/terminal-icons.svg#ChartCandlestick"/></svg></button>
-          <button id="expandChart" class="icon-key" aria-label="Expand chart" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="assets/terminal-icons.svg#Maximize"/></svg></button>
+          <a class="create-coin cta ghost" href="#launch"><img src="assets/plus.svg" alt="">Launch coin</a>
         </div>
-        <div class="plot"><canvas id="candles" role="img" aria-label="Simulated market cap and volume"></canvas></div>
-      </section>
-      <form id="order">
-        <h3><label for="size">Buy <span id="orderSymbol"></span></label></h3>
-        <div class="order-controls">
-          <label class="sol-input">
-            <input id="size" type="number" aria-label="Demo purchase in SOL" required min="0.001" max="100" step="0.001" value="1" inputmode="decimal"> SOL
-          </label>
-          <div id="presets" role="group" aria-label="SOL presets">
-            <button type="button">0.1</button><button type="button">0.5</button><button type="button">1</button><button type="button">5</button>
-          </div>
+        <div class="desk">
+          <section class="trading" aria-label="Market chart">
+            <div class="stats">
+              <button id="pairInfo" title="Coin details"></button>
+              <div>Market cap<strong id="marketCap"></strong></div>
+              <div>Volume 1h<strong id="marketVolume"></strong></div>
+            </div>
+            <div class="chart-tools">
+              <div role="group" aria-label="Chart interval" id="timeframes">
+                <button data-seconds="5" aria-pressed="true">5s</button>
+                <button data-seconds="15" aria-pressed="false">15s</button>
+                <button data-seconds="30" aria-pressed="false">30s</button>
+                <button data-seconds="60" aria-pressed="false">1m</button>
+              </div>
+              <button id="markers" aria-label="Show buy markers" aria-pressed="true">Buys</button>
+              <button class="icon-key" id="chartMode" aria-pressed="true" title="Candlestick chart" aria-label="Candlestick chart"><svg class="icon" aria-hidden="true"><use href="assets/terminal-icons.svg#ChartCandlestick"/></svg></button>
+              <button id="expandChart" class="icon-key" aria-label="Expand chart" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="assets/terminal-icons.svg#Maximize"/></svg></button>
+            </div>
+            <div class="plot"><canvas id="candles" role="img" aria-label="Simulated market cap and volume"></canvas></div>
+          </section>
+          <form id="order">
+            <h3><label for="size">Buy <span id="orderSymbol"></span></label><span class="demo-label">Demo</span></h3>
+            <div class="order-controls">
+              <label class="sol-input">
+                <input id="size" type="number" aria-label="Demo purchase in SOL" required min="0.001" max="100" step="0.001" value="1" inputmode="decimal"> SOL
+              </label>
+              <div id="presets" role="group" aria-label="SOL presets">
+                <button type="button">0.1</button><button type="button">0.5</button><button type="button">1</button><button type="button">5</button>
+              </div>
+            </div>
+            <div class="lock-details">
+              <div class="lock-title">
+                Creator fee lock<strong id="marketLock"></strong>
+                <button type="button" id="lockToggle" aria-label="Creator fee breakdown" aria-controls="lockBreakdown" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="assets/terminal-icons.svg#ChevronDown"/></svg></button>
+              </div>
+              <div id="lockBreakdown">
+                <div class="lock-strip" aria-hidden="true"></div>
+                <p>From 10 SOL in creator fees</p>
+                <div>Locked for buyers<strong id="buyerPool"></strong></div>
+                <div>Creator keeps<strong id="creatorPool"></strong></div>
+              </div>
+            </div>
+            <div class="order-summary">
+              <div class="reward-rate">Reward rate<strong id="marketRate"></strong></div>
+              <output id="quote" for="size"></output>
+              <button class="demo-buy cta" type="submit"><svg class="icon" aria-hidden="true"><use href="assets/terminal-icons.svg#Printer"/></svg><span>Demo buy</span></button>
+            </div>
+          </form>
+          <section class="tape" aria-label="Simulated purchases">
+            <div class="tape-controls">
+              <h2><span class="signal"></span>Purchases</h2>
+              <label class="filter-wrap">
+                <select id="feedFilter" aria-label="Filter purchases">
+                  <option value="all">All coins</option><option value="pair">BTC</option><option value="mine">My buys</option>
+                </select>
+                <svg class="icon" aria-hidden="true"><use href="assets/terminal-icons.svg#ChevronDown"/></svg>
+              </label>
+              <button id="feedPause" class="icon-key" aria-label="Pause terminal"><svg class="icon" aria-hidden="true"><use href="assets/terminal-icons.svg#Pause"/></svg></button>
+            </div>
+            <div class="trade-grid tape-labels"><span>Coin / Buyer</span><span>Buy (SOL)</span><span>Reward (SOL)</span></div>
+            <div id="buys" role="region" aria-label="Purchase receipts" tabindex="0"></div>
+            <button id="jumpLatest" hidden>Latest buys ↑</button>
+          </section>
         </div>
-        <div class="lock-details">
-          <div>Creator fee lock<strong id="marketLock"></strong></div>
-          <div class="lock-strip" aria-hidden="true"></div>
-          <p>From 10 SOL in creator fees</p>
-          <div>Locked for buyers<strong id="buyerPool"></strong></div>
-          <div>Creator keeps<strong id="creatorPool"></strong></div>
-        </div>
-        <div class="order-summary">
-          <div>Reward rate<strong id="marketRate"></strong></div>
-          <output id="quote" for="size"></output>
-          <button class="demo-buy cta" type="submit"><svg class="icon" aria-hidden="true"><use href="assets/terminal-icons.svg#Printer"/></svg><span>Demo buy</span></button>
-        </div>
-      </form>
-      <section class="tape" aria-label="Simulated purchases">
-        <div class="tape-controls">
-          <h2><span class="signal"></span>Purchases</h2>
-          <label class="filter-wrap">
-            <select id="feedFilter" aria-label="Filter purchases">
-              <option value="all">All coins</option><option value="pair">BTC</option><option value="mine">My buys</option>
-            </select>
-            <svg class="icon" aria-hidden="true"><use href="assets/terminal-icons.svg#ChevronDown"/></svg>
-          </label>
-          <button id="feedPause" class="icon-key" aria-label="Pause terminal"><svg class="icon" aria-hidden="true"><use href="assets/terminal-icons.svg#Pause"/></svg></button>
-        </div>
-        <div class="trade-grid tape-labels"><span>Coin / Buyer</span><span>Buy (SOL)</span><span>Reward (SOL)</span></div>
-        <div id="buys" role="region" aria-label="Purchase receipts" tabindex="0"></div>
-        <button id="jumpLatest" hidden>Latest buys ↑</button>
-      </section>
-    </div>
-    <p class="terminal-caption">Market data, trades and rewards are simulated.</p>
+      </div>
+      <div class="terminal-caption">
+        <p>Market data, trades and rewards are simulated.</p>
+        <button id="customize" type="button"><svg class="icon" aria-hidden="true"><use href="assets/terminal-icons.svg#Printer"/></svg>Print a receipt</button>
+        <button class="motion"><img src="assets/pause.svg" alt=""><span>Pause motion</span></button>
+        <a class="learn" href="#about">How it works<img src="assets/caret-down.svg" alt=""></a>
+      </div>
+    </section>
   </section>
   <section id="about" class="statement">
     <div class="reveal"><h2>Lock a share of your <em>creator fees</em> to pay people for buying your coin</h2>

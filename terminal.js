@@ -174,7 +174,6 @@
       selected.focus({ preventScroll: true })
     }
     revealSelection()
-    if ($('.plot').getBoundingClientRect().bottom > innerHeight) terminal.scrollIntoView()
   }
   document.addEventListener('selectMarket', ({detail}) => {
     const target = markets.find(item => item.coin === detail)
@@ -221,6 +220,11 @@
     const label = reward < amount * rate / 100 ? 'Locked fee limit' : 'Est. reward'
     $('#quote').innerHTML = size.validity.valid ? label + ' <b>+' + sol(reward) + '</b>' : '0.001 to 100 SOL'
     all('#presets button').forEach(button => button.setAttribute('aria-pressed', Number(button.textContent) === amount))
+  }
+  const lockToggle = $('#lockToggle')
+  lockToggle.onclick = () => {
+    const expanded = lockToggle.getAttribute('aria-expanded') === 'true'
+    lockToggle.setAttribute('aria-expanded', String(!expanded))
   }
   size.oninput = quote
   $('#presets').onclick = e => {

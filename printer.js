@@ -225,6 +225,7 @@
     e.preventDefault()
     const c=lookup('#pickCoin'),a=+$('#pickAmount').value
     $('#pick').close()
+    if(main.el.getBoundingClientRect().top < $('#top').offsetHeight) $('#home').scrollIntoView({block:'start'})
     selectMarket(c)
     sync(c,a)
     main.print(sample.data)

@@ -90,7 +90,7 @@ nav a+a{border-top:1px solid var(--line)}
   #top #walletButton.connected:after {background:#df2960}
 }
 @media(max-width:380px){#top .brand{font-size:33px}}
-#home{height:100svh;min-height:620px;position:relative;overflow:hidden;isolation:isolate}
+#home{position:relative;isolation:isolate;padding-top:var(--mast)}
 .stage{position:absolute;inset:0;pointer-events:none;perspective:1200px;z-index:-1}
 .float{position:absolute;top:var(--t);left:var(--l);width:var(--w);translate:-50% -50%;transform:translate3d(calc(var(--mx,0px) * var(--depth,1)),calc(var(--my,0px) * var(--depth,1) + var(--scroll,0px) * var(--speed,.1)),0);transition:transform .65s ease-out;}
 /* The angle of the metal rim is independent of the artwork on its face. */
@@ -126,27 +126,7 @@ nav a+a{border-top:1px solid var(--line)}
   background:linear-gradient(calc(127deg - var(--axis)),#ffffff78,transparent 34%,#fff2 50%,transparent 60%,#131e4629);
   box-shadow:inset 0 2px 3px #04143454,inset 0 -1px 1px #ffffffbd;
 }
-.a{--w:min(11.4vw,16svh);--l:22%;--t:21%;--speed:-.12;--axis:122deg;--face:0.84;--edge-depth:8%;--angle:-13deg}
-.b{--w:min(7vw,13svh);--l:34%;--t:68%;--depth:1.5;--speed:.25;--axis:61deg;--face:0.59;--edge-depth:16%;--angle:16deg}
-.c{--w:min(6.6vw,11svh);--l:69%;--t:20%;--speed:-.17;--axis:154deg;--face:0.65;--edge-depth:14%;--angle:-9deg}
-.d{--w:min(13vw,20svh);--l:83%;--t:72%;--depth:1.6;--speed:.28;--axis:34deg;--face:0.87;--edge-depth:8%;--angle:10deg}
-.e{--w:min(17vw,24svh);--l:1%;--t:74%;--depth:2.2;--speed:.37;filter:blur(3px);--axis:55deg;--face:0.62;--edge-depth:15%;--angle:-24deg}
-.f{--w:min(14vw,22svh);--l:99.5%;--t:22%;--depth:2.2;filter:blur(4px);--axis:135deg;--face:0.79;--edge-depth:11%;--angle:22deg}
-#home h1{position:absolute;top:44%;translate:0 -50%;width:100%;font-size:min(4.6vw,9.5svh);line-height:1.1;letter-spacing:-.082em;font-weight:510}
-#home h1 span{display:block;position:absolute;top:50%;translate:-50% -50%;white-space:nowrap;left:17.2%;animation:up 1s .25s var(--curve) backwards}
-#home h1 span+span{left:82%;animation-delay:.38s;color:var(--accent)}
-.hero-copy{position:absolute;bottom:6%;left:50%;width:min(90%,31em);translate:-50% 0;text-align:center;font-size:clamp(16px,min(1.33vw,2.26svh),28px);animation:up .96s .49s var(--curve) backwards}
-.hero-copy p{max-width:22em;text-wrap:balance;margin:auto;line-height:1.35;letter-spacing:-.033em}
-.hero-copy .cta{margin-top:clamp(16px,2.75svh,34px);min-height:clamp(44px,5.7svh,70px)}
-.motion,.learn,#print{display:flex;align-items:center;gap:9px}
-.motion,.learn{position:absolute;bottom:clamp(18px,3vw,48px);padding:6px 0;color:var(--muted);font-size:13px;letter-spacing:-.02em}
-.motion{left:var(--edge)}
-.learn{right:var(--edge)}
-.motion img,.learn img{width:16px;height:16px;filter:invert(1);opacity:.8}
-:is(.motion,.learn):hover{color:white}
-@keyframes arrive{from{opacity:0;scale:.55;rotate:-20deg}to{opacity:1;scale:1;rotate:0deg}}
-@keyframes drift{from{translate:0 -2%;transform:rotate(-2deg)}to{translate:0 3%;transform:rotate(2deg)}}
-@keyframes up{from{opacity:0;transform:translateY(38px);clip-path:inset(0 -20% 100%)}to{opacity:1;transform:none;clip-path:inset(-20%)}}
+#print{display:flex;align-items:center;gap:9px}
 @keyframes open{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
 .still .float{transition:none}
 h2,.work h1{font-size:clamp(44px,5.4vw,114px);font-weight:490;line-height:1.02;letter-spacing:-.074em}

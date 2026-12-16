@@ -43,14 +43,6 @@ dialog h2{padding-right:12px;overflow-wrap:anywhere;font-size:2.5rem;margin:18px
 dialog .cta{width:100%;margin-top:22px}
 dialog .links{display:flex;gap:12px;margin:12px 0;flex-wrap:wrap}
 dialog small{margin-top:15px}
-@media(min-aspect-ratio:2/1){
-  .machine{--w:min(46svh,31vw)}
-  #home h1{font-size:min(4.5vw,9.3svh)}
-  #home h1 span{left:20%}
-  #home h1 span+span{left:80%}
-  .hero-copy{bottom:4.7%}
-  .a{--l:26%}.d{--l:78%}
-}
 @media(max-width:1050px){
   .build{grid-template-columns:55% 45%}
   .work{padding-inline:5vw}
@@ -66,26 +58,15 @@ dialog small{margin-top:15px}
   .index-head{align-items:flex-start;flex-direction:column;gap:25px}
   .columns{grid-template-columns:30% 23% 23% 1fr 16px}
   .columns span:nth-child(2){display:none}
-  .hero-copy{bottom:8%}
   .build{display:flex;flex-direction:column}
   .work{width:100%;padding:110px 7vw 46px}
   .proof{position:static;height:auto;min-height:0;padding:58px 0 26px}
   .proof .reader{width:min(86%,390px);margin:0}
 }
 @media(max-width:760px) and (orientation:portrait),(max-width:620px){
-  #home{min-height:680px}
   .brand{font-size:38px}
   .top-actions .cta{min-height:42px;padding-inline:1.35em}
   .menu{width:42px}
-  .machine{--w:min(63vw,32svh);--t:32%}
-  .a{--w:14vw;--l:15%;--t:19%}.b{--w:12vw;--l:19%;--t:44%}
-  .c{--w:9vw;--l:82%;--t:17%}.d{--w:18vw;--l:86%;--t:45%}
-  .e,.f{display:none}
-  #home h1{position:absolute;top:61%;font-size:min(12.6vw,6.6svh);line-height:1.01;text-align:center;letter-spacing:-.07em}
-  #home h1 span,#home h1 span+span{position:static;translate:none}
-  .hero-copy{bottom:auto;top:71%;font-size:1rem;max-width:340px}
-  .hero-copy .cta{margin-top:18px}
-  .motion,.learn{bottom:14px;font-size:11px}
 }
 @media(max-width:760px){
   .split{display:flex;flex-direction:column}
@@ -119,7 +100,6 @@ dialog small{margin-top:15px}
   .columns.micro{font-size:10px}
   .token img{width:23px;height:23px}
   .token{font-size:13px}
-  .motion,.learn{font-size:10px}
   .work .cta{padding-inline:1.3em}
 }
 @media(prefers-reduced-motion:reduce){
@@ -128,10 +108,3 @@ dialog small{margin-top:15px}
   .reveal.wait{opacity:1;transform:none}
 }
 .still *{animation:none!important;transition:none!important}
-
-
-@media(min-width:761px){.b{--l:27.5%}.c{--l:72%}}
-@media(min-aspect-ratio:2/1){.b{--l:32%}}
-@media(max-width:760px) and (orientation:portrait){.b{--l:14%}.c{--l:86%}}
-@media(min-width:841px) and (max-height:780px){.machine{--w:min(30vw,42svh);--t:40%}.hero-copy{bottom:4.5%}}
-@media(min-width:841px) and (max-height:800px){.proof .reader{width:min(69%,44svh,510px)}}
