@@ -77,7 +77,7 @@ em{font-family:Bodoni,serif;font-weight:400;letter-spacing:-.07em;color:var(--bl
 .copy .cta{margin-top:2.3em}
 #fees{background:#f2f2ef}
 #fees .micro{color:var(--blue)}
-#cashback,.proof,#close{background:var(--blue) url(assets/engraving.webp) center/100% 100% no-repeat;color:#fff}
+#cashback,.proof{background:var(--blue) url(assets/engraving.webp) center/100% 100% no-repeat;color:#fff}
 .numbers{margin:1.7em 0 1em;width:100%}
 .numbers label,.line,.ticket-head,.progress,.form-actions,.index-head,.tools,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .numbers label{border-bottom:1px solid #ffffff50;padding:.7em 0}
@@ -126,17 +126,11 @@ button.columns{font-size:clamp(16px,1.22vw,26px);font-weight:510}
 .columns span:nth-child(4):not(.label){color:var(--blue)}
 #coins small{margin-top:24px}
 #rows p{padding:40px 0}
-#faq{display:grid;grid-template-columns:42% 1fr;background:#f1f3f7}
 details{border-bottom:1px solid #c6c9d1}
 summary{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:clamp(19px,1.7vw,34px);letter-spacing:-.04em;padding:1em 0;cursor:pointer;list-style:none}
 summary::-webkit-details-marker{display:none}
 summary:after{content:'';flex:none;width:1em;height:1em;background:url(assets/plus.svg) center/contain}
 details[open] summary:after{background-image:url(assets/minus.svg)}
-details p{font-size:clamp(16px,1.22vw,22px);max-width:38em;margin-bottom:1.6em;animation:open .3s var(--curve)}
-#close{padding:0 var(--edge);text-align:center}
-#close>a{font-size:16.5vw;font-weight:520;letter-spacing:-.092em;line-height:1.14;display:block;padding:8vw 0 11vw}
-#close>a:hover{letter-spacing:-.083em;transition:letter-spacing .45s}
-footer{padding:26px 0;border-top:1px solid #ffffff55}
 .reveal.wait{opacity:0;transform:translateY(28px)}
 .reveal{transition:transform .8s var(--curve),opacity .7s}
 

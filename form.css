@@ -93,7 +93,7 @@ dialog small{margin-top:15px}
   .motion,.learn{bottom:14px;font-size:11px}
 }
 @media(max-width:760px){
-  .split,#faq{display:flex;flex-direction:column}
+  .split{display:flex;flex-direction:column}
   .art{aspect-ratio:1.23}
   .copy,.pad{padding:72px 6vw}
   .copy h2{font-size:clamp(45px,10.2vw,70px)}
@@ -114,10 +114,8 @@ dialog small{margin-top:15px}
   button.columns{font-size:14px}
   .token{gap:7px;letter-spacing:-.045em}
   .token img{width:30px;height:30px}
-  #faq h2{margin-bottom:25px}
   .work{padding-inline:6vw}
   footer .micro{font-size:11px}
-  #close>a{padding:18vw 0}
   dialog{padding:26px}
   .work .upload small{font-size:13px}
 }

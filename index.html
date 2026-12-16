@@ -8,18 +8,20 @@
 <link rel="icon" href="assets/receipt-fill.svg">
 <link rel="preload" href="assets/thermal.webp" as="image">
 <link rel="preload" href="assets/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="studio.css?v=4">
-<link rel="stylesheet" href="form.css?v=4">
+<link rel="stylesheet" href="studio.css?v=5">
+<link rel="stylesheet" href="form.css?v=5">
 <link rel="stylesheet" href="press.css">
 <link rel="stylesheet" href="terminal.css?v=2">
 <link rel="stylesheet" href="fees.css?v=2">
+<link rel="stylesheet" href="ending.css">
 <link rel="preload" href="assets/code.svg" as="image">
-<script defer src="studio.js?v=5"></script>
+<script defer src="studio.js?v=6"></script>
 <script defer src="printer.js?v=5"></script>
 <script defer src="market.js"></script>
 <script defer src="chart.js?v=2"></script>
 <script defer src="terminal.js?v=2"></script>
 <script defer src="fees.js?v=2"></script>
+<script defer src="ending.js"></script>
 </head>
 <body>
 <header id="top">
@@ -205,7 +207,10 @@
     <small>Rates are illustrative · Your launches are saved in this browser</small>
   </section>
   <section class="pad" id="faq">
-    <h2>Questions</h2>
+    <div class="question-art">
+      <h2>Questions</h2>
+      <canvas id="coil" width="640" height="640" aria-hidden="true"></canvas>
+    </div>
     <div class="answers">
       <details><summary>Can I launch a token now?</summary><p>You can create a local listing without a wallet or mint a test token on Solana Devnet with a wallet and test SOL<br><br>Neither option opens a trading market or handles real funds</p></details>
       <details><summary>Where would the cashback come from?</summary><p>Each creator would share a percentage of the fees their coin generates and keep the rest<br><br>The buyer’s purchase amount would stay separate from the reward pool</p></details>
@@ -214,9 +219,29 @@
       <details><summary>Are fees locked or rewards paid today?</summary><p>No, Slip only saves your settings in this browser<br><br>Fee collection, locking, purchase verification and payouts are not active</p></details>
     </div>
   </section>
-  <section id="close">
-    <a href="#launch">Launch app</a>
-    <footer><span class="brand">Slip</span><span class="micro">Solana launchpad</span><a class="micro" href="#home">Back to top</a></footer>
+  <section id="close" aria-labelledby="launchTitle">
+    <div class="launch-slip">
+      <canvas class="engraving left" aria-hidden="true"></canvas>
+      <canvas class="engraving right" aria-hidden="true"></canvas>
+      <div class="launch-copy">
+        <h2 id="launchTitle">Launch your <em>coin</em></h2>
+        <form id="quickStart" action="#launch">
+          <label for="startTicker"><span aria-hidden="true">$</span>
+            <input id="startTicker" aria-label="Coin ticker (optional)" placeholder="Ticker (optional)" pattern="[A-Za-z0-9]{2,8}" minlength="2" maxlength="8" title="Use 2 to 8 letters or numbers, or leave blank" autocomplete="off" spellcheck="false" autocapitalize="characters">
+          </label>
+          <button class="cta" type="submit">Get started <svg class="icon" aria-hidden="true"><use href="assets/terminal-icons.svg#ArrowUpRight"/></svg></button>
+        </form>
+        <div class="serial" aria-hidden="true">
+          <canvas width="600" height="84"></canvas>
+          <span class="micro">SLIP</span>
+        </div>
+      </div>
+    </div>
+    <footer>
+      <a class="brand" href="#home" aria-label="Slip home">Slip</a>
+      <span class="micro">Solana launchpad</span>
+      <a class="micro" href="#home">Back to top <svg class="icon" aria-hidden="true"><use href="assets/terminal-icons.svg#ArrowUpRight"/></svg></a>
+    </footer>
   </section>
 </main>
 <main id="app" hidden>

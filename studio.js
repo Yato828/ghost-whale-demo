@@ -190,6 +190,16 @@ form.onsubmit=async e=>{
     if(err.mint)$('#error').innerHTML+=' '+explorer(err)
   }finally{pending=false;$('#back').disabled=$('#next').disabled=false;out('#next','Connect & mint on Devnet')}
 }
+$('#quickStart').onsubmit=e=>{
+  e.preventDefault()
+  const symbol=val('startTicker').toUpperCase()
+  if(symbol&&!pending){
+    if(finished)resetForm()
+    $('#symbol').value=symbol
+    step(0)
+  }
+  location.hash='launch'
+}
 function route(){
   const app=location.hash==='#launch'
   document.body.classList.toggle('working',app);show('#landing',!app);show('#app',app)
