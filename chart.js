@@ -4,7 +4,9 @@ class SlipChart {
   constructor(canvas) {
     this.canvas = canvas
     this.ctx = canvas.getContext('2d')
-    this.blue = getComputedStyle(canvas).getPropertyValue('--blue').trim() || '#102ff1'
+    this.blue = '#638aff'
+    this.up = '#29d6a2'
+    this.down = '#fa607d'
     this.reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
     this.bars = []
     this.resize = new ResizeObserver(() => this.draw())
@@ -22,7 +24,7 @@ class SlipChart {
     canvas.addEventListener('pointercancel', clear)
   }
 
-  update(bars, { symbol, interval, animate, showBuys, mode = 'line' }) {
+  update(bars, { symbol, interval, animate, showBuys, mode = 'candles' }) {
     cancelAnimationFrame(this.frame)
     const last = bars.at(-1)
     const sameMarket = symbol === this.symbol && interval === this.interval
@@ -54,16 +56,17 @@ class SlipChart {
   layout(w, h) {
     const { transition } = this
     const mobile = w < 480
-    const axis = mobile ? 10 : 12
-    const right = w - (mobile ? 58 : 72)
+    const axis = mobile ? 10 : 11
+    const right = w - (mobile ? 61 : 74)
     const floor = h - 24
-    const volumeHeight = Math.round(h * 0.14)
+    const volumeHeight = Math.round(h * 0.13)
     const bottom = floor - volumeHeight - 26
-    const slots = Math.min(94, Math.round((right - 18) / (mobile ? 5.9 : 6.8)))
-    const step = (right - 18) / Math.max(1, slots)
-    const width = Math.max(2, Math.round(step * 0.71))
+    const gutter = mobile ? 16 : 28
+    const slots = Math.min(94, Math.max(1, Math.round((right - gutter) / (mobile ? 6.3 : 7.8))))
+    const step = (right - gutter) / slots
+    const width = Math.max(3, 2 * Math.floor(step * .34) + 1)
     const elapsed = transition ? performance.now() - transition.start : 640
-    const remaining = Math.max(0, 1 - elapsed / 280) ** 3
+    const remaining = Math.max(0, 1 - elapsed / 430) ** 3
     const slide = (transition?.shift || 0) * remaining
     const bars = this.bars.slice(-slots - Math.ceil(slide))
     const last = { ...bars.at(-1) }
@@ -79,11 +82,11 @@ class SlipChart {
     this.limits = { high, low, volume: maxVol }
     const range = Math.max(high - low, high * 0.003, 0.001)
     const scale = (bottom - 16) / range
-    const x = i => Math.round(right - 13 - (bars.length - 1 - i - slide) * step) + 0.5
+    const x = i => Math.round(right - gutter - (bars.length - 1 - i - slide) * step) + 0.5
     const y = price => 16 + (high - price) * scale
-    const unit = high >= 1e9 ? 1e9 : high >= 1e6 ? 1e6 : high >= 1000 ? 1000 : 1
-    const suffix = { 1: '', 1000: 'K', 1000000: 'M', 1000000000: 'B' }[unit]
-    const precision = range < unit ? 3 : range < unit * 10 ? 2 : 1
+    const unit = high >= 1e12 ? 1e12 : high >= 1e9 ? 1e9 : high >= 1e6 ? 1e6 : high >= 1e3 ? 1e3 : 1
+    const suffix = { 1: '', 1e3: 'K', 1e6: 'M', 1e9: 'B', 1e12: 'T' }[unit]
+    const precision = range < unit * .02 ? 4 : range < unit ? 3 : range < unit * 10 ? 2 : 1
     const cap = price => '$' + Number((price / unit).toFixed(precision)) + suffix
     return { mobile, axis, right, floor, volumeHeight, bottom, step, width, elapsed, bars,
       last, high, scale, maxVol, x, y, cap }
@@ -117,12 +120,11 @@ class SlipChart {
     const { mobile, right, floor, bottom, step, bars, last, high, scale, x, y, cap } = layout
     const ctx = this.ctx
     const w = this.canvas.clientWidth
-    const grid = '#d5dcea'
-    const label = '#47516d'
-    const rawStep = 43 / scale
+    const grid = '#20242d'
+    const label = '#8c97aa'
+    const rawStep = (mobile ? 33 : 42) / scale
     const base = 10 ** Math.floor(Math.log10(rawStep))
     const unit = [1, 2, 2.5, 5, 10].find(n => n * base >= rawStep) * base
-    ctx.setLineDash([3, 5])
     for (let price = Math.floor((high + 8 / scale) / unit) * unit; y(price) < bottom + 24; price -= unit) {
       const row = Math.round(y(price)) + 0.5
       this.line(0, row, right, row, grid)
@@ -138,59 +140,48 @@ class SlipChart {
     bars.forEach((bar, i) => {
       const cx = x(i)
       if (Math.floor(bar.time / (this.interval * 1000)) % spacing || cx < 31 || cx > right - 10) return
-      this.line(cx, 0, cx, floor, '#e0e5ef')
+      this.line(cx, 0, cx, floor, grid)
       if (Math.abs(cursorX - cx) < 66) return
       ctx.fillStyle = label
       ctx.fillText(this.clock(bar), cx, floor + 13)
     })
-    ctx.setLineDash([])
-    this.line(0, floor + 0.5, right, floor + 0.5, '#bdc7da')
+    this.line(0, floor + 0.5, right, floor + 0.5, '#292e39')
   }
 
   volume({ bars, width, floor, maxVol, volumeHeight, x }) {
     const ctx = this.ctx
     bars.forEach((bar, i) => {
       const height = Math.max(1, Math.round(Math.min(1, bar.volume / maxVol) * volumeHeight))
-      ctx.fillStyle = bar.close >= bar.open ? '#a8b7ec' : '#ccd3e3'
+      ctx.fillStyle = (bar.close >= bar.open ? this.up : this.down) + '68'
       ctx.fillRect(Math.round(x(i) - width / 2), floor - height, width, height)
     })
   }
 
-  trace({ bars, mobile, right, floor, volumeHeight, x, y }) {
+  trace({ bars, mobile, floor, volumeHeight, x, y }) {
     const ctx = this.ctx
     const end = bars.length - 1
     const baseline = floor - volumeHeight
     const path = new Path2D()
     bars.forEach((bar, i) => path.lineTo(x(i), y(bar.close)))
 
-    // Clip a single sheet of diagonal engraving to the price trace.
     const area = new Path2D(path)
     area.lineTo(x(end), baseline)
     area.lineTo(x(0), baseline)
     area.closePath()
-    ctx.save()
-    ctx.clip(area)
-    const hatch = ctx.createLinearGradient(0, 0, 0, baseline)
-    hatch.addColorStop(0, '#102ff15c')
-    hatch.addColorStop(.75, '#102ff126')
-    hatch.addColorStop(1, '#102ff100')
-    ctx.strokeStyle = hatch
-    ctx.lineWidth = .85
-    ctx.beginPath()
-    for (let i = 0; i < right + baseline; i += 5) {
-      ctx.moveTo(i, 0)
-      ctx.lineTo(i - baseline, baseline)
-    }
-    ctx.stroke()
-    ctx.restore()
+    const fill = ctx.createLinearGradient(0, 0, 0, baseline)
+    fill.addColorStop(0, '#416cff60')
+    fill.addColorStop(.66, '#395cf41e')
+    fill.addColorStop(1, '#3159f300')
+    ctx.fillStyle = fill
+    ctx.fill(area)
 
-    ctx.lineWidth = mobile ? 1.9 : 2.3
+    ctx.lineWidth = mobile ? 1.6 : 2
     ctx.lineJoin = 'round'
     ctx.strokeStyle = this.blue
     ctx.stroke(path)
     ctx.fillStyle = this.blue
     ctx.beginPath()
-    ctx.arc(x(end), y(bars[end].close), 4.5, 0, Math.PI * 2)
+    ctx.arc(x(end), y(bars[end].close), 3.5, 0, Math.PI * 2)
     ctx.fill()
   }
 
@@ -198,15 +189,13 @@ class SlipChart {
     const ctx = this.ctx
     bars.forEach((bar, i) => {
       const cx = x(i)
-      const rising = bar.close >= bar.open
-      const ink = rising ? this.blue : '#283961'
+      const ink = bar.close >= bar.open ? this.up : this.down
       const top = Math.round(y(Math.max(bar.open, bar.close)))
       const height = Math.max(2, Math.round(Math.abs(bar.open - bar.close) * scale))
       const left = Math.round(cx - width / 2)
       this.line(cx, Math.min(y(bar.high), top), cx, Math.max(y(bar.low), top + height), ink)
-      ctx.fillStyle = rising ? ink : '#fcfcfc'
+      ctx.fillStyle = ink
       ctx.fillRect(left, top, width, height)
-      if (!rising) ctx.strokeRect(left + .5, top + .5, width - 1, height - 1)
     })
   }
 
@@ -221,15 +210,15 @@ class SlipChart {
       if (!bars[i].buyer || cx < 12 || cx > right - 10 || nextMarker - cx < gap) continue
       const nearby = bars.slice(Math.max(0, i - 2), i + 3)
       const cy = Math.max(...nearby.map(anchor)) + 17
-      this.line(cx, anchor(bars[i]), cx, cy, '#7e8eef')
+      this.line(cx, anchor(bars[i]) + 2, cx, cy, '#668cfe99')
       ctx.beginPath()
       ctx.arc(cx, cy, 8.5, 0, Math.PI * 2)
-      ctx.fillStyle = '#fff'
+      ctx.fillStyle = '#192954'
       ctx.fill()
-      ctx.strokeStyle = this.blue
+      ctx.strokeStyle = '#6c96ff'
       ctx.stroke()
       ctx.font = '600 10px Inter, sans-serif'
-      ctx.fillStyle = this.blue
+      ctx.fillStyle = '#c3d6ff'
       ctx.fillText('B', cx, cy + 0.5)
       nextMarker = cx
       marked++
@@ -250,28 +239,32 @@ class SlipChart {
     if (!this.bars.length) return
 
     const layout = this.layout(w, h)
-    const { axis, right, floor, step, elapsed, bars, last, x, y, cap } = layout
+    const { axis, right, floor, step, elapsed, bars, last, high, scale, bottom, x, y, cap } = layout
     const cursor = this.pointer
     const hovering = cursor && cursor.x <= right && cursor.y < floor
     const index = hovering ? Math.max(0, Math.min(bars.length - 1, Math.round((cursor.x - x(0)) / step))) : -1
-    const cursorX = hovering ? Math.max(32, Math.min(right - 15, x(index))) : -100
+    const cursorX = hovering ? Math.max(33, Math.min(right - 32, x(index))) : -100
     ctx.font = axis + 'px Mono, monospace'
     ctx.textBaseline = 'middle'
     ctx.textAlign = 'center'
     this.grid(layout, cursorX)
     const priceY = y(last.close)
-    ctx.setLineDash([3, 4])
-    this.line(0, priceY, right + 5, priceY, '#102ff180')
+    const accent = this.mode === 'candles' ? (last.close >= last.open ? this.up : this.down) : this.blue
+    ctx.setLineDash([3, 3])
+    this.line(0, priceY, right + 4, priceY, accent + '9c')
     ctx.setLineDash([])
     ctx.save()
+    ctx.beginPath()
+    ctx.rect(0, 0, right, floor)
+    ctx.clip()
     this.volume(layout)
     if (this.mode === 'candles') this.candles(layout)
     else this.trace(layout)
     ctx.lineWidth = 1
     if (this.showBuys) this.markers(layout)
     ctx.restore()
-    this.tag(cap(last.close), (w + right) / 2, priceY, this.blue, '#fff', w - right - 4)
-    if (transition) {
+    this.tag(cap(last.close), (w + right) / 2, priceY, accent, '#070b14', w - right - 4)
+    if (transition && this.mode === 'line') {
       const progress = elapsed / 640
       ctx.beginPath()
       ctx.arc(x(bars.length - 1), priceY, 3 + progress * 9, 0, Math.PI * 2)
@@ -283,12 +276,16 @@ class SlipChart {
     if (!hovering) return
     const bar = bars[index]
     ctx.setLineDash([4, 4])
-    this.line(x(index), 0, x(index), floor, '#586b90')
-    this.line(0, cursor.y, right, cursor.y, '#586b90')
+    this.line(x(index), 0, x(index), floor, '#8c97aabc')
+    this.line(0, cursor.y, right, cursor.y, '#8c97aabc')
     ctx.setLineDash([])
-    this.tag(this.clock(bar), cursorX, h - 11, '#304667', '#fff', 65)
+    if (cursor.y >= 10 && cursor.y < bottom && Math.abs(priceY - cursor.y) > 21) {
+      const price = high - (cursor.y - 16) / scale
+      this.tag(cap(price), (w + right) / 2, cursor.y, '#38455e', '#fff', w - right - 4)
+    }
+    this.tag(this.clock(bar), cursorX, h - 11, '#38455e', '#fff', 65)
     const buyer = this.showBuys && bar.buyer ? '  ·  ' + bar.buyer : ''
     const readout = cap(bar.close) + '  ·  ' + bar.volume.toFixed(2) + ' SOL' + buyer
-    this.tag(readout, right / 2, cursor.y < 55 ? floor - 14 : 14, '#304667', '#fff', right - 12)
+    this.tag(readout, right / 2, cursor.y < 55 ? floor - 14 : 14, '#27334a', '#eef2ff', right - 12)
   }
 }

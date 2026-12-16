@@ -13,15 +13,10 @@ let tick=0
 function scrollEffect(){
   tick=0
   $('#top').classList.toggle('compact',scrollY>45)
-  if(!paused&&scrollY<innerHeight*1.6) $('.stage').style.setProperty('--scroll',scrollY+'px')
+  $('#top').classList.toggle('over-hero', !$('#landing').hidden && $('#home').getBoundingClientRect().bottom > 48)
 }
+addEventListener('resize',scrollEffect)
 addEventListener('scroll',()=>{if(!tick)tick=requestAnimationFrame(scrollEffect)},{passive:true})
-$('#home').onpointermove=e=>{
-  if(paused||e.pointerType!=='mouse')return
-  const scene=$('.stage')
-  scene.style.setProperty('--mx',((e.clientX/innerWidth)-.5)*22+'px')
-  scene.style.setProperty('--my',((e.clientY/innerHeight)-.5)*18+'px')
-}
 function setMotionPaused(value){
   paused=value
   document.body.classList.toggle('still',paused);document.dispatchEvent(new Event('motionChange'))
@@ -66,6 +61,12 @@ all('.numbers input').forEach(el=>el.oninput=calculate)
 $('#print').onclick=()=>issue($('#sample'))
 // Project icons identify the examples. Rates, splits and market activity are simulated.
 const samples=[
+  ['Bitcoin','BTC','btc.png',60,2,20.12e6],
+  ['Ethereum','ETH','eth.png',45,1.5,122.31e6],
+  ['Solana','SOL','sol.png',75,3,639.38e6],
+  ['Dogecoin','DOGE','doge.png',50,1,157.19e9],
+  ['BNB','BNB','bnb.png',55,2.5,131.51e6],
+  ['XRP','XRP','xrp.png',70,1.8,99.99e9],
   ['Pepe','PEPE','pepe.jpg',60,2,420690e9],
   ['The Black Bull','ANSEM','ansem.png',75,5,997.35e6],
   ['dogwifhat','WIF','wif.jpg',50,3,998.93e6],

@@ -24,3 +24,27 @@ https://coin-images.coingecko.com/coins/images/52622/large/PUDGY_PENGUINS_PENGU_
 POPCAT · Popcat
 https://www.coingecko.com/en/coins/popcat
 https://coin-images.coingecko.com/coins/images/33760/large/image.jpg?1702964227
+
+BTC · Bitcoin
+https://www.coingecko.com/en/coins/bitcoin
+https://coin-images.coingecko.com/coins/images/1/large/bitcoin.png?1696501400
+
+ETH · Ethereum
+https://www.coingecko.com/en/coins/ethereum
+https://coin-images.coingecko.com/coins/images/279/large/ethereum.png?1696501628
+
+SOL · Solana
+https://www.coingecko.com/en/coins/solana
+https://coin-images.coingecko.com/coins/images/4128/large/solana.png?1718769756
+
+BNB · BNB
+https://www.coingecko.com/en/coins/bnb
+https://coin-images.coingecko.com/coins/images/825/large/bnb-icon2_2x.png?1696501970
+
+XRP · XRP
+https://www.coingecko.com/en/coins/xrp
+https://coin-images.coingecko.com/coins/images/44/large/xrp-symbol-white-128.png?1696501442
+
+DOGE · Dogecoin
+https://www.coingecko.com/en/coins/dogecoin
+https://coin-images.coingecko.com/coins/images/5/large/dogecoin.png?1696501409

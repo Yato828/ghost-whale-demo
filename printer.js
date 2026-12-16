@@ -3,6 +3,17 @@
 ;(()=>{
   const W=600,H=880
   const deviceById=new Map()
+  const marks=new Map()
+  for(const coin of samples){
+    const image=new Image()
+    image.onload=()=>{
+      marks.set(coin.symbol,image)
+      for(const printer of deviceById.values()){
+        if(!printer.frame&&printer.data.symbol===coin.symbol)printer.set(printer.data)
+      }
+    }
+    image.src=coin.art
+  }
   const barcode=$('#barImage')||new Image()
   barcode.src='assets/code.svg'
   const reading=(symbol=samples[0].symbol,rate=samples[0].rate,amount=1)=>({symbol,rate,amount,total:amount*rate/100})
@@ -30,7 +41,19 @@
     line(data.launch?data.net.toUpperCase():idText(id),555,130,45,695,'right',300)
     ink.setLineDash([17,12]);ink.lineWidth=4;ink.strokeStyle='#1f3a99'
     ink.beginPath();ink.moveTo(40,171);ink.lineTo(560,171);ink.stroke()
-    line('$'+(data.symbol||'COIN'),300,302,115,820)
+    const mark=!data.launch&&marks.get(data.symbol)
+    if(mark){
+      ink.save()
+      ink.beginPath()
+      ink.arc(107,262,56,0,2*Math.PI)
+      ink.clip()
+      ink.fillStyle=data.symbol==='SOL'?'#07090d':'#e4eafd'
+      ink.fillRect(51,206,112,112)
+      const side=['SOL','ETH'].includes(data.symbol)?91:112
+      ink.drawImage(mark,107-side/2,262-side/2,side,side)
+      ink.restore()
+      line('$'+data.symbol,366,302,113,820,'center',372)
+    }else line('$'+(data.symbol||'COIN'),300,302,115,820)
     if(data.launch){
       line((data.name||'Your coin').toUpperCase(),300,367,41,650)
       line(data.supply?'SUPPLY  '+num(data.supply):'SOLANA MAINNET',300,426,35,670)
@@ -158,6 +181,12 @@
   listCoins();calculate();refresh()
   if(!$('#app').hidden)preview.print()
   let followFeed=true
+  document.addEventListener('previewMarket',({detail:coin})=>{
+    followFeed=true
+    sync(coin,1)
+    main.print(sample.data)
+  })
+  const selectMarket=coin=>document.dispatchEvent(new CustomEvent('selectMarket',{detail:coin}))
   document.addEventListener('demoReceipt',event=>{
     const {coin,amount,automatic}=event.detail
     if(automatic&&(!followFeed||main.frame||main.el.getBoundingClientRect().bottom<=0))return
@@ -173,6 +202,7 @@
     followFeed=false
     const coins=demoCoins(),i=coins.findIndex(c=>c.symbol===main.data.symbol)
     const next=coins[(i+1)%coins.length]
+    selectMarket(next)
     sync(next,main.data.amount)
     main.print(sample.data)
   }
@@ -195,6 +225,7 @@
     e.preventDefault()
     const c=lookup('#pickCoin'),a=+$('#pickAmount').value
     $('#pick').close()
+    selectMarket(c)
     sync(c,a)
     main.print(sample.data)
   }

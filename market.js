@@ -1,6 +1,17 @@
 'use strict'
 
 // A local simulation. Every timeframe uses the same price and volume stream.
+// Approximate demo scale, not a quotation or a live ranking.
+// Each entry sets starting cap, one-hour change and relative volatility.
+const demoScale = {
+  BTC: [881.7e9, .0218, .045], ETH: [165.8e9, -.0098, .054],
+  SOL: [31.6e9, .0379, .082], DOGE: [14.4e9, .0276, .09],
+  BNB: [74.8e9, -.0126, .058], XRP: [52.8e9, .0168, .061],
+  PEPE: [1.16e9, .064, .18], ANSEM: [2.76e6, -.069, .28],
+  WIF: [137.5e6, .037, .17], BONK: [401.2e6, .053, .18],
+  PENGU: [340.4e6, -.032, .19], POPCAT: [45.3e6, .045, .2]
+}
+
 class SlipMarket {
   constructor(coin, index, now) {
     this.coin = coin
@@ -14,9 +25,10 @@ class SlipMarket {
       return seed / 4294967296
     }
 
-    const cap = [84200, 156400, 37500, 218600, 65400, 28300][index] ?? 5000 + this.random() * 40000
+    const [cap, growth, volatility] = (coin.net === 'Sample' && demoScale[coin.symbol]) ||
+      [5000 + this.random() * 40000, this.random() * .45 - .15, .72]
+    this.volatility = volatility
     this.startCap = cap
-    const growth = [0.463, -0.128, 0.187, 0.314, -0.086, 0.227][index] ?? this.random() * 0.45 - 0.15
     this.seedHistory(now, cap, growth, index === 0)
   }
 
@@ -28,14 +40,14 @@ class SlipMarket {
       [53, .85], [45, .74], [39, .78], [35, .76], [27, .93], [23, .89],
       [20, .94], [13, .85], [8, .96], [5, .93], [2, 1.03], [1, .98]
     ] : []
-    const targets = [[720, 1 / (1 + growth)], ...turns, [0, 1]]
+    const targets = [[720, 1 / (1 + growth)], ...turns.map(([age, level]) => [age, 1 + (level - 1) * this.volatility]), [0, 1]]
     const wallets = ['5NM…mTs', '8yp…jGT', 'F3e…kK9', '9ZA…3vR', 'BuL…Er8']
     let left = 1260
     let open = cap / (1 + growth)
     for (const [age, fraction] of targets) {
       while (left > age) {
         const steps = left - age
-        const noise = steps === 1 ? 0 : (this.random() - .5) * .044 * open
+        const noise = steps === 1 ? 0 : (this.random() - .5) * .044 * this.volatility * open
         const close = open + (cap * fraction - open) / steps + noise
         const volume = .06 + 1.7 * this.random() ** 3 + 26 * Math.abs(close / open - 1)
         left--
@@ -48,8 +60,8 @@ class SlipMarket {
   }
 
   record(time, open, close, volume, buy) {
-    const high = Math.max(open, close) + open * this.random() * .012
-    const low = Math.min(open, close) - open * this.random() * .012
+    const high = Math.max(open, close) + open * this.random() * .012 * this.volatility
+    const low = Math.min(open, close) - open * this.random() * .012 * this.volatility
     for (const frame of this.frames) {
       const duration = frame.seconds * 1000
       const start = Math.floor(time / duration) * duration
@@ -75,7 +87,7 @@ class SlipMarket {
   tick(time, buy) {
     // Let idle ticks drift toward the original range during long demos.
     const drift = .006 * Math.log(this.startCap / this.cap)
-    const move = buy ? Math.min(.026, .007 * Math.sqrt(buy.amount)) : (this.random() - .58) * .017 + drift
+    const move = this.volatility * (buy ? Math.min(.026, .007 * Math.sqrt(buy.amount)) : (this.random() - .55) * .017) + drift
     const close = this.cap * (1 + move)
     this.record(time, this.cap, close, buy?.amount ?? this.random() * .24, buy)
   }

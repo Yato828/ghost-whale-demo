@@ -11,13 +11,13 @@
   const receipt = $('#tradeSlip')
   const buys = []
   const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD',
-    notation: 'compact', minimumFractionDigits: 1, maximumFractionDigits: 1 })
+    notation: 'compact', minimumFractionDigits: 2, maximumFractionDigits: 2 })
   const quantity = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 3 })
   let now = Date.now()
   const markets = demoCoins().map((coin, index) => new SlipMarket(coin, index, now))
   let current = markets[0]
   let interval = 5
-  let mode = 'line'
+  let mode = 'candles'
   let showBuys = true
   let running = !paused
   let visible = false
@@ -41,7 +41,7 @@
     const prices = market.spark
     const min = Math.min(...prices)
     const range = Math.max(.001, Math.max(...prices) - min)
-    const color = market.change < 0 ? '#57607a' : '#102ff1'
+    const color = market.change < 0 ? '#fa607d' : '#29d6a2'
     ctx.clearRect(0, 0, 120, 60)
     ctx.beginPath()
     prices.forEach((price, i) => {
@@ -69,8 +69,8 @@
     for (const button of marketList.querySelectorAll('.market')) {
       const market = markets[button.dataset.index]
       button.setAttribute('aria-pressed', market === current)
-      const change = button.querySelector('.coin-id span')
-      change.className = market.change < 0 ? 'loss' : 'gain'
+      const change = button.querySelector('.change')
+      change.className = 'change ' + (market.change < 0 ? 'loss' : 'gain')
       change.textContent = changeLabel(market)
       sparkline(button.querySelector('canvas'), market)
     }
@@ -81,8 +81,8 @@
     marketList.innerHTML = markets.map(({ coin }, index) => {
       if (!(coin.symbol + ' ' + coin.name).toLowerCase().includes(query)) return ''
       return '<button class="market" data-index="' + index + '" title="' + esc(coin.name) + '">' +
-        avatar(coin) + '<span class="coin-id"><b>' + esc(coin.symbol) + '</b><span title="1h change"></span></span>' +
-        '<canvas width="120" height="60" aria-hidden="true"></canvas></button>'
+        avatar(coin) + '<span class="coin-id"><b>' + esc(coin.symbol) + '</b><small>' + esc(coin.name) + '</small></span>' +
+        '<canvas width="120" height="60" aria-hidden="true"></canvas><span class="change" title="1h change"></span></button>'
     }).join('') || '<p class="empty-feed">No coins found</p>'
     updateMarketRows()
   }
@@ -101,6 +101,8 @@
     const { coin } = market
     $('#pairInfo').innerHTML = avatar(coin) + '<span class="coin-id"><b>' + esc(coin.symbol) + '</b><span title="1h change"></span></span>'
     out('#marketRate', num(coin.rate) + '%')
+    out('#marketLock', num(coin.share) + '%')
+    out('#orderSymbol', coin.symbol)
     filter.querySelector('[value=pair]').textContent = coin.symbol
     if (filter.value === 'pair') resetFeed()
     updateMarketRows()
@@ -110,12 +112,13 @@
 
   function toggleSearch(open) {
     search.hidden = !open
+    $('.market-head h2').hidden = open
     $('#findMarket').setAttribute('aria-expanded', open)
     if (open) {
       setIcon($('#findMarket'), 'X', 'Close search')
       search.focus()
     } else {
-      setIcon($('#findMarket'), 'Search', 'Search launchpad')
+      setIcon($('#findMarket'), 'Search', 'Search coins')
       search.value = ''
       listMarkets()
       $('#findMarket').focus()
@@ -128,18 +131,38 @@
     if (e.key === 'Escape') toggleSearch(false)
     if (e.key === 'Enter') marketList.querySelector('button')?.click()
   }
+  function revealSelection() {
+    const selected = marketList.querySelector('[aria-pressed=true]')
+    if (!selected) return
+    const box = selected.getBoundingClientRect()
+    const view = marketList.getBoundingClientRect()
+    if (box.top < view.top) marketList.scrollTop += box.top - view.top
+    else if (box.bottom > view.bottom) marketList.scrollTop += box.bottom - view.bottom
+    if (box.left < view.left) marketList.scrollLeft += box.left - view.left
+    else if (box.right > view.right) marketList.scrollLeft += box.right - view.right
+  }
   marketList.onclick = e => {
     const row = e.target.closest('.market')
     if (!row) return
     choose(markets[row.dataset.index])
+    lastPrint = now
+    document.dispatchEvent(new CustomEvent('previewMarket', {detail:current.coin}))
     if (!search.hidden) {
       toggleSearch(false)
       const selected = marketList.querySelector('[aria-pressed=true]')
       selected.focus({ preventScroll: true })
     }
-    marketList.querySelector('[aria-pressed=true]').scrollIntoView({ block: 'nearest', inline: 'nearest' })
+    revealSelection()
     if ($('.stats').getBoundingClientRect().bottom > innerHeight) terminal.scrollIntoView()
   }
+  document.addEventListener('selectMarket', ({detail}) => {
+    const target = markets.find(item => item.coin === detail)
+    if (!target) return
+    lastPrint = now
+    if (!search.hidden) toggleSearch(false)
+    choose(target)
+    revealSelection()
+  })
   $('#pairInfo').onclick = () => openCoin(current.coin)
   $('#timeframes').onclick = e => {
     if (!e.target.dataset.seconds) return
@@ -211,8 +234,8 @@
     const row = document.createElement('button')
     row.className = 'trade-grid trade' + (fresh ? ' fresh' : '') + (buy.mine ? ' personal' : '')
     row.title = 'Open purchase receipt'
-    row.innerHTML = '<span class="coin-id"><b>$' +
-      esc(buy.coin.symbol) + '</b><span>' + esc(buy.wallet) + '</span></span><span>' +
+    row.innerHTML = '<span class="trade-coin">' + avatar(buy.coin) + '<span class="coin-id"><b>' +
+      esc(buy.coin.symbol) + '</b><span>' + esc(buy.wallet) + '</span></span></span><span>' +
       quantity.format(buy.amount) +
       '<time data-time="' + buy.time + '">' + age(buy.time) + '</time></span><span class="gain">+' +
       num(buy.total) + '</span>'
@@ -292,7 +315,7 @@
     $('#issueBuy').onclick = () => {
       receipt.close()
       choose(markets.find(market => market.coin === coin))
-      $('#home').scrollIntoView()
+      $('#home').scrollIntoView({block:'start'})
       printBuy(buy)
     }
     receipt.showModal()
@@ -361,7 +384,7 @@
     visible = activeViews.size > 0
     schedule()
   })
-  observer.observe($('#home'))
+  observer.observe($('#heroPress'))
   observer.observe(terminal)
 
   document.addEventListener('newCoin', event => {
