@@ -41,7 +41,7 @@
     }
     line(valid?'+'+sol(data.total):'N/A',300,623,112,800)
     if(barcode.naturalWidth)ink.drawImage(barcode,47,685,506,75)
-    line(data.launch?'PER 1 SOL BUY':data.total<data.amount*data.rate/100?'POOL LIMIT':'ESTIMATE ONLY',300,815,28,600)
+    line(data.launch?'PER 1 SOL BUY':data.total<data.amount*data.rate/100?'POOL LIMIT':data.demo?'DEMO BUY':'ESTIMATE ONLY',300,815,28,600)
     return sheet
   }
   // Sample a curved strip as it moves through the fixed slot. Feed distance
@@ -157,8 +157,20 @@
   }
   listCoins();calculate();refresh()
   if(!$('#app').hidden)preview.print()
+  let followFeed=true
+  document.addEventListener('demoReceipt',event=>{
+    const {coin,amount,automatic}=event.detail
+    if(automatic&&(!followFeed||main.frame||main.el.getBoundingClientRect().bottom<=0))return
+    if(!automatic){
+      followFeed=false
+      sync(coin,amount)
+    }
+    const total=cashback(amount,coin.rate,coin.share/10)
+    main.print({symbol:coin.symbol,rate:coin.rate,amount,total,demo:true})
+  })
   main.button.onclick=()=>{
     if(main.frame)return
+    followFeed=false
     const coins=allCoins(),i=coins.findIndex(c=>c.symbol===main.data.symbol)
     const next=coins[(i+1)%coins.length]
     sync(next,main.data.amount)
@@ -169,10 +181,12 @@
   }
   $('#print').onclick=()=>{
     if(sample.data.valid===false)return
+    followFeed=false
     sample.print()
     main.set(sample.data)
   }
   $('#customize').onclick=()=>{
+    followFeed=false
     $('#pickCoin').value=main.data.symbol;$('#pickAmount').value=main.data.amount||1
     pick();$('#pick').showModal()
   }

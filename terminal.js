@@ -1,0 +1,372 @@
+'use strict'
+
+;(() => {
+  const terminal = $('#terminal')
+  const chart = new SlipChart($('#candles'))
+  const marketList = $('#markets')
+  const search = $('#marketSearch')
+  const feed = $('#buys')
+  const filter = $('#feedFilter')
+  const size = $('#size')
+  const receipt = $('#tradeSlip')
+  const buys = []
+  const colors = ['#beb5ff', '#ffd19f', '#ff99ab', '#8cedbc', '#9dcfff', '#ffde76']
+  const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD',
+    notation: 'compact', minimumFractionDigits: 1, maximumFractionDigits: 1 })
+  const quantity = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 3 })
+  let now = Date.now()
+  const markets = [...samples, ...mine].map((coin, index) => new SlipMarket(coin, index, now))
+  let current = markets[0]
+  let interval = 5
+  let showBuys = true
+  let running = !paused
+  let visible = false
+  let timer
+  let lastPrint = now
+
+  function avatar(coin) {
+    const image = artwork(coin)
+    const tint = colors[samples.indexOf(coin)] || '#b0caff'
+    return '<span class="avatar" style="--tint:' + tint + '"><img alt="" class="' +
+      (image.startsWith('data:') ? 'uploaded' : '') + '" src="' + esc(image) + '"></span>'
+  }
+
+  function setIcon(button, name, label) {
+    button.querySelector('use').setAttribute('href', 'assets/terminal-icons.svg#' + name)
+    button.setAttribute('aria-label', label)
+    button.title = label
+  }
+
+  function sparkline(canvas, market) {
+    const ctx = canvas.getContext('2d')
+    const prices = market.spark
+    const min = Math.min(...prices)
+    const range = Math.max(.001, Math.max(...prices) - min)
+    const color = market.change < 0 ? '#ff5980' : '#30e6ae'
+    ctx.clearRect(0, 0, 120, 60)
+    ctx.beginPath()
+    prices.forEach((price, i) => {
+      const y = 51 - (price - min) / range * 43
+      ctx.lineTo(i * 120 / (prices.length - 1), y)
+    })
+    ctx.strokeStyle = color
+    ctx.lineWidth = 2.7
+    ctx.lineJoin = 'round'
+    ctx.stroke()
+    ctx.lineTo(120, 60)
+    ctx.lineTo(0, 60)
+    const fill = ctx.createLinearGradient(0, 0, 0, 60)
+    fill.addColorStop(0, color + '44')
+    fill.addColorStop(1, color + '00')
+    ctx.fillStyle = fill
+    ctx.fill()
+  }
+
+  function changeLabel(market) {
+    return (market.change > 0 ? '+' : '') + market.change.toFixed(2) + '%'
+  }
+
+  function updateMarketRows() {
+    for (const button of marketList.querySelectorAll('.market')) {
+      const market = markets[button.dataset.index]
+      button.setAttribute('aria-pressed', market === current)
+      const numbers = button.querySelector('.market-numbers')
+      numbers.className = 'market-numbers ' + (market.change < 0 ? 'loss' : 'gain')
+      numbers.firstElementChild.textContent = money.format(market.cap)
+      numbers.lastElementChild.textContent = changeLabel(market)
+      sparkline(button.querySelector('canvas'), market)
+    }
+  }
+
+  function listMarkets() {
+    const query = search.value.trim().toLowerCase().replace(/^\$/, '')
+    marketList.innerHTML = markets.map(({ coin }, index) => {
+      if (!(coin.symbol + ' ' + coin.name).toLowerCase().includes(query)) return ''
+      return '<button class="market" data-index="' + index + '" title="' + esc(coin.name) + '">' +
+        avatar(coin) + '<span class="coin-id"><b>' + esc(coin.symbol) + '</b><span>' + esc(coin.name) +
+        '</span></span><canvas width="120" height="60" aria-hidden="true"></canvas>' +
+        '<span class="market-numbers" title="Market cap and 1h change"><b></b><span></span></span></button>'
+    }).join('') || '<p class="empty-feed">No coins found</p>'
+    updateMarketRows()
+  }
+
+  function draw(animate = false) {
+    const bars = current.bars(interval)
+    chart.update(bars, { symbol: current.coin.symbol, interval, animate, showBuys })
+    out('#marketCap', money.format(current.cap))
+    out('#marketVolume', current.volume.toFixed(1) + ' SOL')
+    out('#pairInfo .coin-id span', changeLabel(current))
+    $('#pairInfo .coin-id').className = 'coin-id ' + (current.change < 0 ? 'loss' : 'gain')
+  }
+
+  function choose(market) {
+    current = market
+    const { coin } = market
+    $('#pairInfo').innerHTML = avatar(coin) + '<span class="coin-id"><b>' + esc(coin.symbol) + '</b><span title="1h change"></span></span>'
+    out('#marketRate', num(coin.rate) + '%')
+    filter.querySelector('[value=pair]').textContent = coin.symbol
+    if (filter.value === 'pair') resetFeed()
+    updateMarketRows()
+    draw()
+    quote()
+  }
+
+  function toggleSearch(open) {
+    search.hidden = !open
+    $('.launches h2').hidden = open
+    $('#findMarket').setAttribute('aria-expanded', open)
+    if (open) {
+      setIcon($('#findMarket'), 'X', 'Close search')
+      search.focus()
+    } else {
+      setIcon($('#findMarket'), 'Search', 'Search launchpad')
+      search.value = ''
+      listMarkets()
+      $('#findMarket').focus()
+    }
+  }
+
+  $('#findMarket').onclick = () => toggleSearch(search.hidden)
+  search.oninput = listMarkets
+  search.onkeydown = e => {
+    if (e.key === 'Escape') toggleSearch(false)
+    if (e.key === 'Enter') marketList.querySelector('button')?.click()
+  }
+  marketList.onclick = e => {
+    const row = e.target.closest('.market')
+    if (!row) return
+    choose(markets[row.dataset.index])
+    if (!search.hidden) {
+      toggleSearch(false)
+      const selected = marketList.querySelector('[aria-pressed=true]')
+      selected.focus({ preventScroll: true })
+      selected.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+    }
+  }
+  $('#pairInfo').onclick = () => openCoin(current.coin)
+  $('#timeframes').onclick = e => {
+    if (!e.target.dataset.seconds) return
+    interval = Number(e.target.dataset.seconds)
+    all('#timeframes button').forEach(button => button.setAttribute('aria-pressed', button === e.target))
+    draw()
+  }
+  $('#markers').onclick = e => {
+    showBuys = !showBuys
+    e.currentTarget.setAttribute('aria-pressed', showBuys)
+    draw()
+  }
+
+  function expandChart(expand) {
+    terminal.classList.toggle('expanded', expand)
+    const button = $('#expandChart')
+    button.setAttribute('aria-expanded', expand)
+    setIcon(button, expand ? 'Minimize' : 'Maximize', expand ? 'Restore terminal' : 'Expand chart')
+    if (!$('#landing').hidden) terminal.scrollIntoView({ block: 'start' })
+  }
+  $('#expandChart').onclick = () => expandChart(!terminal.classList.contains('expanded'))
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !document.querySelector('dialog[open]') && terminal.classList.contains('expanded')) expandChart(false)
+  })
+
+  function quote() {
+    const { rate, share } = current.coin
+    const amount = size.valueAsNumber
+    const reward = cashback(amount, rate, share / 10)
+    const label = reward < amount * rate / 100 ? 'Pool limit' : 'Est. cashback'
+    $('#quote').innerHTML = size.validity.valid ? label + ' <b>+' + sol(reward) + '</b>' : '0.001 to 100 SOL'
+    all('#presets button').forEach(button => button.setAttribute('aria-pressed', Number(button.textContent) === amount))
+  }
+  size.oninput = quote
+  $('#presets').onclick = e => {
+    if (!e.target.matches('button')) return
+    size.value = e.target.textContent
+    quote()
+  }
+
+  function makeBuy(market, amount, time, personal = false) {
+    const { coin } = market
+    const part = () => Math.random().toString(36).slice(2, 5)
+    return { coin, amount, time, mine: personal, wallet: personal ? 'You' : part() + '…' + part(),
+      total: cashback(amount, coin.rate, coin.share / 10) }
+  }
+  function randomMarket() {
+    return Math.random() < .24 ? current : markets[Math.floor(Math.random() * markets.length)]
+  }
+  function randomAmount() {
+    return Math.round(3 + 480 * Math.random() ** 2.4) / 100
+  }
+  function matches(buy) {
+    if (filter.value === 'pair') return current.coin === buy.coin
+    if (filter.value === 'mine') return buy.mine
+    return true
+  }
+  function age(time) {
+    const seconds = Math.max(0, Math.floor((now - time) / 1000))
+    if (seconds < 60) return seconds + 's'
+    return seconds < 3600 ? Math.floor(seconds / 60) + 'm' : Math.floor(seconds / 3600) + 'h'
+  }
+  function tradeRow(buy, fresh = false) {
+    const row = document.createElement('button')
+    row.className = 'trade-grid trade' + (fresh ? ' fresh' : '') + (buy.mine ? ' personal' : '')
+    row.title = 'Open purchase receipt'
+    row.innerHTML = '<span class="trade-ident">' + avatar(buy.coin) + '<span class="coin-id"><b>' +
+      esc(buy.coin.symbol) + '</b><span>' + esc(buy.wallet) + '</span></span></span><span>' +
+      quantity.format(buy.amount) +
+      '<time data-time="' + buy.time + '">' + age(buy.time) + '</time></span><span class="gain">+' +
+      num(buy.total) + '</span><svg class="icon" aria-hidden="true"><use href="assets/terminal-icons.svg#ReceiptText"/></svg>'
+    row.onclick = () => showReceipt(buy)
+    return row
+  }
+
+  // Keep the entire session browsable, rendering older receipts as they approach the viewport.
+  let nextTrade = -1
+  function moreRows() {
+    const batch = document.createDocumentFragment()
+    while (nextTrade >= 0 && batch.childElementCount < 24) {
+      const buy = buys[nextTrade--]
+      if (matches(buy)) batch.append(tradeRow(buy))
+    }
+    feed.append(batch)
+  }
+  function resetFeed() {
+    feed.replaceChildren()
+    nextTrade = buys.length - 1
+    moreRows()
+    if (!feed.childElementCount) feed.innerHTML = '<p class="empty-feed">Demo buys will appear here</p>'
+    feed.scrollTop = 0
+    show('#jumpLatest', false)
+  }
+  function updateAges() {
+    const row = feed.firstElementChild
+    if (!row?.offsetHeight) return
+    const first = Math.floor(feed.scrollTop / row.offsetHeight)
+    for (let i = first; i < first + 12 && i < feed.children.length; i++) {
+      const time = feed.children[i].querySelector('time')
+      if (time) time.textContent = age(Number(time.dataset.time))
+    }
+  }
+  feed.onscroll = () => {
+    show('#jumpLatest', feed.scrollTop > 20)
+    if (nextTrade >= 0 && feed.scrollTop + feed.clientHeight >= feed.scrollHeight - 70) moreRows()
+    updateAges()
+  }
+  filter.onchange = resetFeed
+  $('#jumpLatest').onclick = resetFeed
+
+  function record(buy) {
+    buys.push(buy)
+    if (buy.mine) {
+      resetFeed()
+    } else if (matches(buy)) {
+      const reading = feed.scrollTop > 0 || feed.querySelector('button:focus-visible')
+      const top = feed.scrollTop
+      feed.querySelector('.empty-feed')?.remove()
+      feed.prepend(tradeRow(buy, true))
+      const height = feed.firstElementChild.offsetHeight
+      if (reading) feed.scrollTop = top + height
+      else if (!motion.matches && !paused) {
+        for (const row of feed.querySelectorAll('.trade:nth-child(-n+10)')) {
+          row.animate([{ transform: 'translateY(-' + height + 'px)' }, { transform: 'translateY(0)' }],
+            { duration: 380, easing: 'cubic-bezier(.18,.78,.28,1)' })
+        }
+      }
+      if (feed.childElementCount > 64 && !reading) resetFeed()
+    }
+    updateAges()
+  }
+
+  function printBuy(buy, automatic = false) {
+    document.dispatchEvent(new CustomEvent('demoReceipt', { detail: { ...buy, automatic } }))
+    lastPrint = now
+  }
+
+  function showReceipt(buy) {
+    const { coin, time, wallet, amount, total } = buy
+    out('#tradeTitle', '$' + coin.symbol)
+    $('#tradeDetails').innerHTML = prop('Buyer', wallet) + prop('Time', new Date(time).toLocaleTimeString()) +
+      prop('Size', sol(amount)) + prop('Cashback rate', num(coin.rate) + '%') + prop('Est. cashback', '+' + sol(total))
+    $('#issueBuy').onclick = () => {
+      receipt.close()
+      choose(markets.find(market => market.coin === coin))
+      $('#home').scrollIntoView()
+      printBuy(buy)
+    }
+    receipt.showModal()
+    schedule()
+  }
+  $('#tradeSlip .hide').onclick = () => receipt.close()
+
+  let resetLabel
+  $('#order').onsubmit = event => {
+    event.preventDefault()
+    const buy = makeBuy(current, size.valueAsNumber, now, true)
+    current.tick(now, buy)
+    record(buy)
+    updateMarketRows()
+    draw(!paused)
+    printBuy(buy)
+    const button = $('.demo-buy')
+    setIcon(button, 'Check', 'Demo buy')
+    out('.demo-buy span', 'Bought')
+    clearTimeout(resetLabel)
+    resetLabel = setTimeout(() => {
+      setIcon(button, 'Zap', 'Demo buy')
+      out('.demo-buy span', 'Demo buy')
+    }, 1600)
+  }
+
+  // The chart, tape and printer follow one simulation clock, which stops off screen.
+  function step() {
+    now += 1500
+    const market = randomMarket()
+    const buy = makeBuy(market, randomAmount(), now)
+    markets.forEach(item => item.tick(now, item === market ? buy : null))
+    record(buy)
+    updateMarketRows()
+    draw(!motion.matches)
+    if (market === current && now - lastPrint > 8500) printBuy(buy, true)
+  }
+  function schedule() {
+    clearInterval(timer)
+    terminal.classList.toggle('frozen', !running)
+    setIcon($('#feedPause'), running ? 'Pause' : 'Play', running ? 'Pause terminal' : 'Play terminal')
+    if (running && visible && !document.hidden && !receipt.open) timer = setInterval(step, 1500)
+  }
+  $('#feedPause').onclick = () => {
+    if (paused) setMotionPaused(false)
+    else {
+      running = !running
+      if (!running) draw()
+      schedule()
+    }
+  }
+  document.addEventListener('motionChange', () => {
+    running = !paused
+    draw()
+    schedule()
+  })
+  document.addEventListener('visibilitychange', schedule)
+  receipt.addEventListener('close', schedule)
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting
+    schedule()
+  }).observe(terminal)
+
+  document.addEventListener('newCoin', event => {
+    const market = new SlipMarket(event.detail, markets.length, now)
+    markets.unshift(market)
+    search.value = ''
+    marketList.scrollTop = marketList.scrollLeft = 0
+    expandChart(false)
+    listMarkets()
+    choose(market)
+  })
+  for (let i = 48; i > 0; i--) {
+    const market = i <= markets.length ? markets[i - 1] : randomMarket()
+    buys.push(makeBuy(market, randomAmount(), now - 1500 * i))
+  }
+  listMarkets()
+  choose(current)
+  resetFeed()
+  schedule()
+})()

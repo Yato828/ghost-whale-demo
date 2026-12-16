@@ -22,12 +22,14 @@ $('#home').onpointermove=e=>{
   scene.style.setProperty('--mx',((e.clientX/innerWidth)-.5)*22+'px')
   scene.style.setProperty('--my',((e.clientY/innerHeight)-.5)*18+'px')
 }
-$('.motion').onclick=()=>{
-  paused=!paused
+function setMotionPaused(value){
+  paused=value
   document.body.classList.toggle('still',paused);document.dispatchEvent(new Event('motionChange'))
   $('.motion img').src='assets/'+(paused?'play':'pause')+'.svg'
   out('.motion span',paused?'Play motion':'Pause motion')
 }
+$('.motion').onclick=()=>setMotionPaused(!paused)
+motion.addEventListener('change',e=>setMotionPaused(e.matches))
 function issue(el){
   el.dispatchEvent(new CustomEvent('feed'))
 }
@@ -48,11 +50,14 @@ document.addEventListener('click',e=>{
   else if(!$('nav').hidden)menu(false)
 })
 document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)})
+function cashback(amount,rate,pool){
+  return Math.min(amount*rate/100,pool)
+}
 function calculate(){
   const fields=['#purchase','#percent','#pool'].map($)
   const [a,r,p]=fields.map(f=>Number(f.value))
   const valid=fields.every(f=>f.value!==''&&f.validity.valid)
-  const v=valid?Math.min(a*r/100,p):0
+  const v=valid?cashback(a,r,p):0
   out('#estimate',!valid?'Enter 0 to 1,000,000 SOL and a rate between 0 and 10%':a*r/100>p?'Estimate capped by the available pool · No payout is made':'Estimate only · No funds are locked or paid out')
   $('#print').disabled=!valid
   $('#sample').dispatchEvent(new CustomEvent('updateSlip',{detail:{symbol:$('#estimateCoin').value||'MOTH',amount:a,rate:r,total:v,valid}}))
@@ -67,6 +72,7 @@ const key='slip.studio.launches.v3'
 let mine=[]
 try{mine=JSON.parse(localStorage.getItem(key)||'[]');if(!Array.isArray(mine))mine=[]}catch{}
 const allCoins=()=>[...mine,...samples]
+const artwork=c=>/^(assets\/token-[0-5]\.webp|data:image\/(jpeg|png|webp);base64,)/.test(c.art)?c.art:'assets/coins.svg'
 let listing=[]
 function render(){
   const query=$('#query').value.toLowerCase().trim().replace(/^\$/,'')
@@ -74,7 +80,7 @@ function render(){
   listing=(s==='mine'?mine:allCoins()).filter(c=>(c.name+' '+c.symbol).toLowerCase().includes(query))
   if(['share','rate'].includes(s))listing.sort((a,b)=>b[s]-a[s])
   $('#rows').innerHTML=listing.map((c,i)=>{
-    const image=/^(assets\/token-[0-5]\.webp|data:image\/(jpeg|png|webp);base64,)/.test(c.art)?c.art:'assets/coins.svg'
+    const image=artwork(c)
     return '<button class="columns" data-coin="'+i+'"><span class="token"><img alt="" class="'+(image.startsWith('data:')?'custom':'')+'" src="'+esc(image)+'">$'+esc(c.symbol)+'</span><span>'+num(c.supply)+'</span><span>'+num(c.share)+'%</span><span>'+num(c.rate)+'%</span><span>'+esc(c.net)+'</span><img src="assets/caret-right.svg" alt=""></button>'
   }).join('')||'<p>'+(s==='mine'&&!mine.length?'No launches yet · <a style="text-decoration:underline" href="#launch">Create a coin</a>':'No coins found · <button id="clear" style="text-decoration:underline">Reset search</button>')+'</p>'
 }
@@ -156,7 +162,7 @@ function complete(c){
   try{localStorage.setItem(key,JSON.stringify(mine))}catch{saved=false}
   finished=true;$('#sort').value='latest';$('#query').value='';render()
   show('#create',false);show('#success',true);out('#step','03 / 03');out('#phase','Complete')
-  $('#success').innerHTML='<h1>$'+esc(c.symbol)+(c.mint?' minted':' listed')+'</h1><p>'+(c.mint?'Solana Devnet · '+esc(c.mint)+'<br>'+explorer(c):'Local listing saved · No token minted')+'</p>'+(saved?'':'<p>Storage unavailable · This listing will disappear when you refresh</p>')+'<a class="cta" href="#coins">View launches</a><button class="cta ghost" id="again">Create another</button>'
+  $('#success').innerHTML='<h1>$'+esc(c.symbol)+(c.mint?' minted':' listed')+'</h1><p>'+(c.mint?'Solana Devnet · '+esc(c.mint)+'<br>'+explorer(c):'Local listing saved · No token minted')+'</p>'+(saved?'':'<p>Storage unavailable · This listing will disappear when you refresh</p>')+'<a class="cta" href="#terminal">View in terminal</a><button class="cta ghost" id="again">Create another</button>'
   $('#again').onclick=resetForm;issue($('#preview'))
 }
 form.onsubmit=async e=>{
