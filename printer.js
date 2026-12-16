@@ -5,7 +5,7 @@
   const deviceById=new Map()
   const barcode=$('#barImage')||new Image()
   barcode.src='assets/code.svg'
-  const reading=(symbol='MOTH',rate=2,amount=1)=>({symbol,rate,amount,total:amount*rate/100})
+  const reading=(symbol=samples[0].symbol,rate=samples[0].rate,amount=1)=>({symbol,rate,amount,total:amount*rate/100})
   let serial=128
   const idText=n=>'#'+String(n).padStart(5,'0')
   function makePaper(data,id){
@@ -136,7 +136,7 @@
   document.addEventListener('motionChange',()=>deviceById.forEach(p=>p.set(p.data)))
   function listCoins(){
     for(const choice of [$('#pickCoin'),$('#estimateCoin')]){
-      const selected=choice.value||'MOTH'
+      const selected=choice.value||samples[0].symbol
       choice.replaceChildren(...demoCoins().map(c=>new Option('$'+c.symbol+'  ·  '+c.name,c.symbol)))
       choice.value=selected
     }

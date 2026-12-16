@@ -60,21 +60,27 @@ function calculate(){
   const v=valid?cashback(a,r,p):0
   out('#estimate',!valid?'Enter 0 to 1,000,000 SOL and a rate between 0 and 10%':a*r/100>p?'Estimate capped by the available pool · No payout is made':'Estimate only · No funds are locked or paid out')
   $('#print').disabled=!valid
-  $('#sample').dispatchEvent(new CustomEvent('updateSlip',{detail:{symbol:$('#estimateCoin').value||'MOTH',amount:a,rate:r,total:v,valid}}))
+  $('#sample').dispatchEvent(new CustomEvent('updateSlip',{detail:{symbol:$('#estimateCoin').value||samples[0].symbol,amount:a,rate:r,total:v,valid}}))
 }
 all('.numbers input').forEach(el=>el.oninput=calculate)
 $('#print').onclick=()=>issue($('#sample'))
+// Project icons identify the examples. Rates, splits and market activity are simulated.
 const samples=[
- ['Moth','MOTH',60,2,1e9],['Woof','WOOF',75,5,1e9],['Cherry','CHRY',50,3,5e8],
- ['Frog','FROG',80,4,1e9],['Saturn','RING',40,1.5,1e8],['Puffer','PUFF',65,2.5,2e8]
-].map(([name,symbol,share,rate,supply],i)=>({name,symbol,share,rate,supply,net:'Sample',art:'assets/token-'+i+'.webp'}))
+  ['Pepe','PEPE','pepe.jpg',60,2,420690e9],
+  ['The Black Bull','ANSEM','ansem.png',75,5,997.35e6],
+  ['dogwifhat','WIF','wif.jpg',50,3,998.93e6],
+  ['Bonk','BONK','bonk.jpg',80,4,87994e9],
+  ['Pudgy Penguins','PENGU','pengu.png',40,1.5,76.72e9],
+  ['Popcat','POPCAT','popcat.jpg',65,2.5,979.98e6]
+].map(([name,symbol,file,share,rate,supply])=>({name,symbol,share,rate,supply,net:'Sample',art:'assets/projects/'+file}))
+const compactSupply=new Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigits:2})
 const key='slip.studio.launches.v3'
 let mine=[]
 try{mine=JSON.parse(localStorage.getItem(key)||'[]');if(!Array.isArray(mine))mine=[]}catch{}
 const allCoins=()=>[...mine,...samples]
 const isPump=c=>c.net==='Pump.fun'
 const demoCoins=()=>[...samples,...mine.filter(c=>!isPump(c))]
-const artwork=c=>/^(assets\/token-[0-5]\.webp|data:image\/(jpeg|png|webp);base64,)/.test(c.art)?c.art:'assets/coins.svg'
+const artwork=c=>samples.includes(c)||/^data:image\/(jpeg|png|webp);base64,/.test(c.art)?c.art:'assets/coins.svg'
 let listing=[]
 function render(){
   const query=$('#query').value.toLowerCase().trim().replace(/^\$/,'')
@@ -83,7 +89,7 @@ function render(){
   if(['share','rate'].includes(s))listing.sort((a,b)=>b[s]-a[s])
   $('#rows').innerHTML=listing.map((c,i)=>{
     const image=artwork(c)
-    return '<button class="columns" data-coin="'+i+'"><span class="token"><img alt="" class="'+(image.startsWith('data:')?'custom':'')+'" src="'+esc(image)+'">$'+esc(c.symbol)+'</span><span>'+num(c.supply)+'</span><span>'+(isPump(c)?'—':num(c.share)+'%')+'</span><span>'+(isPump(c)?'—':num(c.rate)+'%')+'</span><span>'+esc(c.net)+'</span><img src="assets/caret-right.svg" alt=""></button>'
+    return '<button class="columns" data-coin="'+i+'"><span class="token"><img alt="" class="'+(image.startsWith('data:')?'custom':'')+'" src="'+esc(image)+'">$'+esc(c.symbol)+'</span><span>'+(samples.includes(c)?compactSupply.format(c.supply):num(c.supply))+'</span><span>'+(isPump(c)?'—':num(c.share)+'%')+'</span><span>'+(isPump(c)?'—':num(c.rate)+'%')+'</span><span>'+esc(c.net)+'</span><img src="assets/caret-right.svg" alt=""></button>'
   }).join('')||'<p>'+(s==='mine'&&!mine.length?'No launches yet · <a style="text-decoration:underline" href="#launch">Create a coin</a>':'No coins found · <button id="clear" style="text-decoration:underline">Reset search</button>')+'</p>'
 }
 $('#query').oninput=render;$('#sort').onchange=render
@@ -98,7 +104,7 @@ function openCoin(c){
     detail.showModal()
     return
   }
-  $('#inside').innerHTML='<div class="micro">'+esc(c.net)+'</div><h2 id="coinTitle">$'+esc(c.symbol)+'</h2><p>'+esc(c.name)+'</p>'+(c.desc?'<p>'+esc(c.desc)+'</p>':'')+prop('Fixed supply',num(c.supply))+prop('Proposed fee share',c.share+'%')+prop('Proposed cashback',c.rate+'%')+prop('Example on 1 SOL',sol(c.rate/100))+'<div class="links">'+explorer(c)+safeLink(c.website,'Website')+safeLink(c.twitter,'X profile')+'</div><small>Estimates only · No active reward pool</small><button class="cta" id="try">Calculate cashback</button>'
+  $('#inside').innerHTML='<div class="micro">'+esc(c.net)+'</div><h2 id="coinTitle">$'+esc(c.symbol)+'</h2><p>'+esc(c.name)+'</p>'+(c.desc?'<p>'+esc(c.desc)+'</p>':'')+prop(samples.includes(c)?'Approx. supply':'Fixed supply',num(c.supply))+prop('Proposed fee share',c.share+'%')+prop('Proposed cashback',c.rate+'%')+prop('Reward on a 1 SOL buy',sol(c.rate/100))+prop('Proposed seller fee','10%')+prop('Fee on a 1 SOL sale','0.10 SOL')+'<div class="links">'+explorer(c)+safeLink(c.website,'Website')+safeLink(c.twitter,'X profile')+'</div><small>Estimates only · No active reward pool</small><button class="cta" id="try">Calculate cashback</button>'
   $('#try').onclick=()=>{
     detail.close()
     $('#estimateCoin').value=c.symbol
@@ -193,7 +199,7 @@ function review(c){
       prop('Proposed fee share',c.share+'%')+prop('Proposed cashback',c.rate+'%'))+
     (c.net==='Local'?'':prop(wallet.name,wallet.address))+
     (pump?[['Description',c.desc],['Website',c.website],['X profile',c.twitter]].filter(x=>x[1]).map(([k,v])=>prop(k,v)).join(''):'')
-  out('#terms',pump?'Signing creates a public Pump.fun coin. Your wallet pays real SOL for account rent and network fees. Check the amounts in your wallet before signing. Slip cashback is not enabled.':
+  out('#terms',pump?'Signing creates a public Pump.fun coin. Your wallet pays real SOL for account rent and network fees. Check the amounts in your wallet before signing. Slip cashback and the proposed 10% seller fee are not enabled.':
     c.net==='Devnet'?'Mint the full supply to your wallet on Devnet and revoke mint authority. Test SOL covers fees and rent.':
     'Save this listing in your browser without a transaction, fee lock or payout.')
   $('#consent').checked=false

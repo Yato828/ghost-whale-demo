@@ -134,7 +134,7 @@ dialog small{margin-top:15px}
 }
 .still *{animation:none!important;transition:none!important}
 
-.d img{clip-path:polygon(25% 0,100% 0,100% 100%,0 100%,0 19%)}
+
 @media(min-width:761px){.b{--l:27.5%}.c{--l:72%}}
 @media(min-aspect-ratio:2/1){.b{--l:32%}}
 @media(max-width:760px) and (orientation:portrait){.b{--l:14%}.c{--l:86%}}

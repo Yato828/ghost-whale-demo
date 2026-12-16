@@ -105,8 +105,7 @@
 .market:active, .trade:active { transform: none }
 .market canvas { width: clamp(38px, 3.2vw, 62px); height: 26px }
 .avatar { flex: none; width: clamp(33px, 3.2vw, 57px) }
-.avatar img { width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; mix-blend-mode: multiply }
-.avatar .uploaded { border-radius: 50%; object-fit: cover }
+.avatar img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 50% }
 .market .coin-id { min-width: 0; display: flex; flex-direction: column; width: 4.2em; gap: 2px }
 .coin-id b { font-weight: 590 }
 .market .coin-id b { font-size: clamp(15px, 1.12vw, 20px); letter-spacing: -.035em }
@@ -129,6 +128,7 @@
   justify-content: space-between;
 }
 .desk-head h2 { font-size: clamp(52px, 5vw, 90px) }
+.desk-head h2 .micro { color: var(--muted); margin-left: .9em; vertical-align: middle }
 .create-coin {
   display: inline-flex;
   align-items: center;
@@ -394,6 +394,10 @@
   .tape-paper { padding: 24px 7% 20px }
   .trade { height: 16.6667%; font-size: 13px }
   .tape-labels { font-size: 11px }
+}
+@media (max-width: 410px) {
+  .desk-head h2 { font-size: clamp(32px, 9.4vw, 39px) }
+  .desk-head h2 .micro { font-size: 10px; margin-left: .55em }
 }
 @media (max-width: 370px) {
   #timeframes { gap: 0 }

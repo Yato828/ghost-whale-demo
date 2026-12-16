@@ -4,20 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Slip | Solana launchpad</title>
-<meta name="description" content="Launch a coin on Pump.fun with a Solana wallet or explore Slip’s local terminal and cashback estimates">
+<meta name="description" content="Launch on Pump.fun or explore Slip’s proposed trading model with rewards for buyers and a 10% fee for sellers.">
 <link rel="icon" href="assets/receipt-fill.svg">
 <link rel="preload" href="assets/thermal.webp" as="image">
 <link rel="preload" href="assets/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="studio.css?v=5">
-<link rel="stylesheet" href="form.css?v=5">
+<link rel="stylesheet" href="studio.css?v=6">
+<link rel="stylesheet" href="form.css?v=6">
 <link rel="stylesheet" href="press.css">
-<link rel="stylesheet" href="terminal.css?v=2">
+<link rel="stylesheet" href="terminal.css?v=3">
 <link rel="stylesheet" href="fees.css?v=2">
 <link rel="stylesheet" href="ending.css?v=3">
 <link rel="preload" href="assets/code.svg" as="image">
 <script defer src="wallet.js"></script>
-<script defer src="studio.js?v=8"></script>
-<script defer src="printer.js?v=7"></script>
+<script defer src="studio.js?v=9"></script>
+<script defer src="printer.js?v=8"></script>
 <script defer src="market.js"></script>
 <script defer src="chart.js?v=2"></script>
 <script defer src="terminal.js?v=3"></script>
@@ -40,13 +40,13 @@
 </header>
 <main id="landing">
   <section id="home">
-    <div class="stage">
-      <div class="float a"><img src="assets/sol0.webp" alt=""></div>
-      <div class="float b"><img src="assets/sol2.webp" alt=""></div>
-      <div class="float c"><img src="assets/sol1.webp" alt=""></div>
-      <div class="float d"><img src="assets/sol3.webp" alt=""></div>
-      <div class="float e"><img src="assets/sol2.webp" alt=""></div>
-      <div class="float f"><img src="assets/sol0.webp" alt=""></div>
+    <div class="stage" aria-hidden="true">
+      <div class="float a"><div class="medallion"><span><img src="assets/projects/pepe.jpg" alt=""></span></div></div>
+      <div class="float b"><div class="medallion"><span><img src="assets/projects/bonk.jpg" alt=""></span></div></div>
+      <div class="float c"><div class="medallion"><span><img src="assets/projects/pengu.png" alt=""></span></div></div>
+      <div class="float d"><div class="medallion"><span><img src="assets/projects/ansem.png" alt=""></span></div></div>
+      <div class="float e"><div class="medallion"><span><img src="assets/projects/popcat.jpg" alt=""></span></div></div>
+      <div class="float f"><div class="medallion"><span><img src="assets/projects/wif.jpg" alt=""></span></div></div>
     </div>
     <div class="device" id="heroPress">
       <button type="button" class="printer" aria-label="Print the next sample receipt" title="Print the next sample receipt">
@@ -55,9 +55,9 @@
       </button>
       <span class="sr" role="status"></span>
     </div>
-    <h1><span>Buy a coin</span> <span>Get SOL back</span></h1>
+    <h1><span>Buy a coin</span> <span>Get paid</span></h1>
     <div class="hero-copy">
-      <p>Launch on Pump.fun and explore how sharing creator fees could reward buyers</p>
+      <p>Slip’s proposed model rewards buyers and charges sellers a 10% fee on each sale.</p>
       <div class="hero-buttons">
         <a class="cta" href="#terminal">Open terminal</a>
         <button class="cta ghost" id="customize">Print a receipt</button>
@@ -76,7 +76,7 @@
     <div class="desk">
       <section class="trading" aria-label="Market and demo order">
         <div class="desk-head">
-          <h2>Terminal</h2>
+          <h2>Terminal<span class="micro">Demo</span></h2>
           <a class="create-coin micro" href="#launch"><img src="assets/plus.svg" alt="">Launch coin</a>
         </div>
         <div class="stats">
@@ -123,7 +123,7 @@
             <h2 class="micro"><span class="signal"></span>Demo buys</h2>
             <label class="filter-wrap">
               <select id="feedFilter" aria-label="Filter purchases">
-                <option value="all">All coins</option><option value="pair">MOTH</option><option value="mine">My buys</option>
+                <option value="all">All coins</option><option value="pair">PEPE</option><option value="mine">My buys</option>
               </select>
               <svg class="icon" aria-hidden="true"><use href="assets/terminal-icons.svg#ChevronDown"/></svg>
             </label>
@@ -137,7 +137,7 @@
     </div>
   </section>
   <section id="about" class="statement">
-    <div class="reveal"><h2>Launch a coin and choose how much of your <em>creator fees</em> goes back to buyers</h2>
+    <div class="reveal"><h2>Buyers would earn a share of <em>creator fees</em> on each qualifying purchase</h2>
     <a class="cta" href="#launch">Launch app</a></div>
   </section>
   <section id="fees" class="split">
@@ -164,7 +164,7 @@
       <div class="fee-intro">
         <div class="micro">Proposed fee model</div>
         <h2>Lock a share<br>of your fees</h2>
-        <p>Choose the share of your creator fees that funds buyer cashback. The split applies to every trade</p>
+        <p>Choose how much of your creator fees would go to buyers. Sellers would pay a separate 10% fee on the sale amount.</p>
       </div>
       <div class="fee-controls">
         <label for="feeShare">Buyer share <output id="feePercent" for="feeShare">60%</output></label>
@@ -206,13 +206,14 @@
     </div>
     <div class="columns micro"><span>Coin</span><span>Supply</span><span>Fee share</span><span>Cashback</span><span>Network</span></div>
     <div id="rows" aria-live="polite"></div>
-    <small>Sample rates are illustrative · Your launch history is saved in this browser</small>
+    <small>Project names and logos are examples · Trading data and reward rates are simulated</small>
   </section>
   <section class="pad" id="faq">
     <h2>Questions<span class="question-mark" aria-hidden="true">?</span></h2>
     <div class="answers">
       <details><summary>How do I launch on Pump.fun?</summary><p>Choose Pump.fun, add your coin details and connect a Solana wallet. Review the launch and sign in your wallet. Mainnet fees and account rent are paid in SOL.<br><br>To try the flow without spending SOL, choose Local or use test SOL on Devnet.</p></details>
       <details><summary>Where would the cashback come from?</summary><p>Each creator would share a percentage of the fees their coin generates and keep the rest<br><br>The buyer’s purchase amount would stay separate from the reward pool</p></details>
+      <details><summary>What would sellers pay?</summary><p>Slip proposes a fee of 10% on each sale. If you sold a coin for 1 SOL, the fee would be 0.10 SOL and you’d receive 0.90 SOL before other costs.<br><br>Slip doesn’t collect this fee today. Launching on Pump.fun through Slip does not enable it.</p></details>
       <details><summary>How would a purchase qualify?</summary><p>Each confirmed buy on a supported market would count once, based on the SOL spent before network fees<br><br>Transfers, sells, self-trades and duplicate claims would be excluded</p></details>
       <details><summary>What if the pool runs low?</summary><p>A 1 SOL purchase at 2% would return up to 0.02 SOL<br><br>If the pool held only 0.01 SOL, you’d get 0.01 SOL and rewards would pause until more fees arrive</p></details>
       <details><summary>Does Slip pay cashback today?</summary><p>No. The calculator and terminal show examples. Creating a coin on Pump.fun does not lock fees or enable Slip payouts.</p></details>
@@ -234,8 +235,8 @@
           <label>Launch on<select id="net"><option value="Pump.fun">Pump.fun · Solana Mainnet</option><option value="Local">Local · This browser only</option><option value="Devnet">Solana Devnet · Test SOL</option></select></label>
           <label class="upload"><img id="avatar" src="assets/upload-simple.svg" alt=""><span><b>Upload artwork</b><small>PNG, JPG or WebP up to 3 MB</small></span><input type="file" id="file" accept="image/png,image/jpeg,image/webp"></label>
           <div class="pair">
-            <label>Coin name<input id="name" required maxlength="32" placeholder="Moth" autocomplete="off"></label>
-            <label>Ticker<input id="symbol" required minlength="2" maxlength="8" pattern="[a-zA-Z0-9]{2,8}" placeholder="MOTH" autocomplete="off"></label>
+            <label>Coin name<input id="name" required maxlength="32" placeholder="My coin" autocomplete="off"></label>
+            <label>Ticker<input id="symbol" required minlength="2" maxlength="8" pattern="[a-zA-Z0-9]{2,8}" placeholder="TICKER" autocomplete="off"></label>
           </div>
           <label id="supplyLabel" hidden>Supply<input type="number" id="supply" min="1" max="1000000000000" step="1" required value="1000000000"></label>
           <label>Description <span>Optional</span><textarea rows="2" id="desc" maxlength="240" placeholder="What makes your coin yours?"></textarea></label>
