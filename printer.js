@@ -4,7 +4,7 @@
   const W=600,H=880
   const deviceById=new Map()
   const marks=new Map()
-  for(const coin of samples){
+  for(const coin of rewardPresets){
     const image=new Image()
     image.onload=()=>{
       marks.set(coin.symbol,image)
@@ -16,7 +16,7 @@
   }
   const barcode=$('#barImage')||new Image()
   barcode.src='assets/code.svg?v=incent1'
-  const reading=(symbol=samples[0].symbol,rate=samples[0].rate,amount=1)=>({symbol,rate,amount,total:amount*rate/100})
+  const reading=(symbol=rewardPresets[0].symbol,rate=rewardPresets[0].rate,amount=1)=>({symbol,rate,amount,total:amount*rate/100})
   let serial=128
   const idText=n=>'#'+String(n).padStart(5,'0')
   function makePaper(data,id){
@@ -64,7 +64,12 @@
     }
     line(isPump(data)?'Pump.fun':valid?'+'+sol(data.total):'N/A',300,623,112,800)
     if(barcode.naturalWidth)ink.drawImage(barcode,47,685,506,75)
-    line(isPump(data)?(data.mint?'LAUNCHED':'LAUNCH PREVIEW'):data.launch?'PREVIEW PER 1 SOL BUY':data.total<data.amount*data.rate/100?'LOCKED FEES LIMIT · DEMO':data.demo?'FROM LOCKED FEES · DEMO':'FROM LOCKED FEES · ESTIMATE',300,815,28,600)
+    const caption = isPump(data) ? (data.mint?'LAUNCHED':data.pending?'AWAITING CONFIRMATION':'COIN DETAILS')
+      : data.launch ? 'ESTIMATE PER 1 SOL BUY'
+      : !valid ? 'CHECK YOUR INPUTS'
+      : data.total<data.amount*data.rate/100 ? 'ESTIMATE · POOL LIMIT'
+      : 'REWARD ESTIMATE'
+    line(caption,300,815,28,600)
     return sheet
   }
   // Sample a curved strip as it moves through the fixed slot. Feed distance
@@ -118,7 +123,7 @@
       this.stop()
       this.data=data
       this.sheet=makePaper(data,this.id)
-      this.status.textContent=isPump(data)?'$'+(data.symbol||'COIN')+' · Pump.fun · '+(data.mint?'Launched':'Preview'):data.valid===false?'Check your inputs':'$'+(data.symbol||'COIN')+' · '+sol(data.amount)+' · '+num(data.rate)+'% · estimated reward from locked creator fees '+sol(data.total)
+      this.status.textContent=isPump(data)?'$'+(data.symbol||'COIN')+' · Pump.fun · '+(data.mint?'Launched':data.pending?'Awaiting confirmation':'Coin details'):data.valid===false?'Check your inputs':'$'+(data.symbol||'COIN')+' · '+sol(data.amount)+' · '+num(data.rate)+'% · estimated reward from locked creator fees '+sol(data.total)
       drawPaper(this.ctx,this.sheet,1,0)
     }
     print(data=this.data){
@@ -159,12 +164,12 @@
   })
   function listCoins(){
     for(const choice of [$('#pickCoin'),$('#estimateCoin')]){
-      const selected=choice.value||samples[0].symbol
-      choice.replaceChildren(...demoCoins().map(c=>new Option('$'+c.symbol+'  ·  '+c.name,c.symbol)))
+      const selected=choice.value||rewardPresets[0].symbol
+      choice.replaceChildren(...calculatorCoins().map(c=>new Option('$'+c.symbol+'  ·  '+c.name,c.symbol)))
       choice.value=selected
     }
   }
-  function lookup(selector){return demoCoins().find(c=>c.symbol===$(selector).value)||samples[0]}
+  function lookup(selector){return calculatorCoins().find(c=>c.symbol===$(selector).value)||rewardPresets[0]}
   function pick(){
     const c=lookup('#pickCoin')
     const field=$('#pickAmount')
@@ -172,7 +177,7 @@
     const pool=c.share/10
     const amount=field.value*c.rate/100
     out('#pickTotal',field.validity.valid?'+'+sol(Math.min(amount,pool)):'N/A')
-    out('#poolNote','In this example, the creator locks '+num(c.share)+'% of 10 SOL in fees. That leaves '+sol(pool)+' to pay buyers.')
+    out('#poolNote',num(c.share)+'% of 10 SOL in creator fees gives a reward pool of '+sol(pool)+'.')
   }
   function sync(c,a){
     $('#estimateCoin').value=c.symbol;$('#purchase').value=a;$('#percent').value=c.rate;$('#pool').value=c.share/10
@@ -180,18 +185,18 @@
   }
   listCoins();calculate();refresh()
   if(!$('#app').hidden)preview.print()
-  // Example receipts never change the token or amount in a real order.
+  // Printing an estimate never changes the active order.
   let followFeed=true
   setInterval(()=>{
     if(!followFeed||motion.matches||document.hidden||main.frame||main.el.getBoundingClientRect().bottom<=0)return
-    const index=samples.findIndex(c=>c.symbol===main.data.symbol)
-    const next=samples[(index+1)%samples.length]
-    main.print({...reading(next.symbol,next.rate),demo:true})
+    const index=rewardPresets.findIndex(c=>c.symbol===main.data.symbol)
+    const next=rewardPresets[(index+1)%rewardPresets.length]
+    main.print(reading(next.symbol,next.rate))
   },10500)
   $('#heroPress .printer').onclick=()=>{
     if(main.frame)return
     followFeed=false
-    const coins=demoCoins(),i=coins.findIndex(c=>c.symbol===main.data.symbol)
+    const coins=calculatorCoins(),i=coins.findIndex(c=>c.symbol===main.data.symbol)
     const next=coins[(i+1)%coins.length]
     sync(next,main.data.amount)
     main.print(sample.data)

@@ -55,12 +55,13 @@ function calculate(){
   const [a,r,p]=fields.map(f=>Number(f.value))
   const valid=fields.every(f=>f.value!==''&&f.validity.valid)
   const v=valid?cashback(a,r,p):0
-  out('#estimate',!valid?'Enter 0 to 1,000,000 SOL and a rate between 0 and 10%':a*r/100>p?'The estimate is limited to the locked fees in this example. No payment is made.':'Estimate only · No funds are locked or paid out')
-  $('#sample').dispatchEvent(new CustomEvent('updateReceipt',{detail:{symbol:$('#estimateCoin').value||samples[0].symbol,amount:a,rate:r,total:v,valid}}))
+  out('#estimate',valid ? 'Estimated reward · '+sol(v)+(a*r/100>p?' · Capped at the available pool':'')
+    : 'Enter 0 to 1,000,000 SOL and a rate between 0 and 10%')
+  $('#sample').dispatchEvent(new CustomEvent('updateReceipt',{detail:{symbol:$('#estimateCoin').value||rewardPresets[0].symbol,amount:a,rate:r,total:v,valid}}))
 }
 all('.numbers input').forEach(el=>el.oninput=calculate)
-// Project icons identify the examples. Rates, splits and market activity are simulated.
-const samples=[
+// Calculator settings are independent of the token markets and wallet balances.
+const rewardPresets=[
   ['Bitcoin','BTC','btc.png',60,2,20.12e6],
   ['Ethereum','ETH','eth.png',45,1.5,122.31e6],
   ['Solana','SOL','sol.png',75,3,639.38e6],
@@ -73,15 +74,15 @@ const samples=[
   ['Bonk','BONK','bonk.jpg',80,4,87994e9],
   ['Pudgy Penguins','PENGU','pengu.png',40,1.5,76.72e9],
   ['Popcat','POPCAT','popcat.jpg',65,2.5,979.98e6]
-].map(([name,symbol,file,share,rate,supply])=>({name,symbol,share,rate,supply,net:'Sample',art:'assets/projects/'+file}))
+].map(([name,symbol,file,share,rate,supply])=>({name,symbol,share,rate,supply,net:'Calculator',art:'assets/projects/'+file}))
 const compactSupply=new Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigits:2})
 const key='slip.studio.launches.v3'
 let mine=[]
 try{mine=JSON.parse(localStorage.getItem(key)||'[]');if(!Array.isArray(mine))mine=[]}catch{}
-const allCoins=()=>[...mine,...samples]
+const allCoins=()=>[...mine,...rewardPresets]
 const isPump=c=>c.net==='Pump.fun'
-const demoCoins=()=>[...samples,...mine.filter(c=>!isPump(c))]
-const artwork=c=>samples.includes(c)||/^data:image\/(jpeg|png|webp);base64,/.test(c.art)?c.art:'assets/coins.svg'
+const calculatorCoins=()=>[...rewardPresets,...mine.filter(c=>!isPump(c))]
+const artwork=c=>rewardPresets.includes(c)||/^data:image\/(jpeg|png|webp);base64,/.test(c.art)?c.art:'assets/coins.svg'
 let listing=[]
 function render(){
   const query=$('#query').value.toLowerCase().trim().replace(/^\$/,'')
@@ -90,8 +91,8 @@ function render(){
   if(['share','rate'].includes(s))listing.sort((a,b)=>b[s]-a[s])
   $('#rows').innerHTML=listing.map((c,i)=>{
     const image=artwork(c)
-    return '<button class="columns" data-coin="'+i+'"><span class="token"><img alt="" class="'+(image.startsWith('data:')?'custom':'')+'" src="'+esc(image)+'">$'+esc(c.symbol)+'</span><span>'+(samples.includes(c)?compactSupply.format(c.supply):num(c.supply))+'</span><span>'+(isPump(c)?'—':num(c.share)+'%')+'</span><span>'+(isPump(c)?'—':num(c.rate)+'%')+'</span><span>'+esc(c.net)+'</span><img src="assets/caret-right.svg" alt=""></button>'
-  }).join('')||'<p>'+(s==='mine'&&!mine.length?'No launches yet · <a style="text-decoration:underline" href="#launch">Create a coin</a>':'No launches found · <button id="searchNetwork" style="text-decoration:underline">Search Solana</button>')+'</p>'
+    return '<button class="columns" data-coin="'+i+'"><span class="token"><img alt="" class="'+(image.startsWith('data:')?'custom':'')+'" src="'+esc(image)+'">$'+esc(c.symbol)+'</span><span>'+(rewardPresets.includes(c)?compactSupply.format(c.supply):num(c.supply))+'</span><span>'+(isPump(c)?'—':num(c.share)+'%')+'</span><span>'+(isPump(c)?'—':num(c.rate)+'%')+'</span><span>'+esc(c.net)+'</span><img src="assets/caret-right.svg" alt=""></button>'
+  }).join('')||'<p>'+(s==='mine'&&!mine.length?'No launches yet · <a style="text-decoration:underline" href="#launch">Create a coin</a>':'No coins found · <button id="searchNetwork" style="text-decoration:underline">Search Solana</button>')+'</p>'
 }
 $('#query').oninput=render;$('#sort').onchange=render
 const detail=$('#detail')
@@ -114,7 +115,7 @@ function openCoin(c){
     detail.showModal()
     return
   }
-  $('#inside').innerHTML='<div class="micro">'+esc(c.net)+'</div><h2 id="coinTitle">$'+esc(c.symbol)+'</h2><p>'+esc(c.name)+'</p>'+(c.desc?'<p>'+esc(c.desc)+'</p>':'')+prop(samples.includes(c)?'Approx. supply':'Fixed supply',num(c.supply))+prop('Creator fees to lock',c.share+'%')+prop('For buyers per 10 SOL in fees',sol(c.share/10))+prop('Reward per purchase',c.rate+'%')+prop('Reward on a 1 SOL buy',sol(c.rate/100))+'<div class="links">'+explorer(c)+safeLink(c.website,'Website')+safeLink(c.twitter,'X profile')+'</div><small>Preview only · No fees are locked or paid out</small><button class="cta" id="try">Calculate buyer reward</button>'
+  $('#inside').innerHTML='<div class="micro">'+esc(c.net)+'</div><h2 id="coinTitle">$'+esc(c.symbol)+'</h2><p>'+esc(c.name)+'</p>'+(c.desc?'<p>'+esc(c.desc)+'</p>':'')+prop(rewardPresets.includes(c)?'Approx. supply':'Fixed supply',num(c.supply))+prop('Creator fees to lock',c.share+'%')+prop('For buyers per 10 SOL in fees',sol(c.share/10))+prop('Reward per purchase',c.rate+'%')+prop('Estimate per 1 SOL buy',sol(c.rate/100))+'<div class="links">'+explorer(c)+safeLink(c.website,'Website')+safeLink(c.twitter,'X profile')+'</div><small>Change the purchase amount and rates in the reward calculator.</small><button class="cta" id="try">Calculate buyer reward</button>'
   $('#try').onclick=()=>{
     detail.close()
     $('#estimateCoin').value=c.symbol
@@ -156,13 +157,13 @@ function refresh(){
   const c=coin(),pump=isPump(c)
   show('#supplyLabel',!pump)
   $('#supply').disabled=pump
-  show('#demoSplit',!pump)
+  show('#rewardSettings',!pump)
   $('#reward').disabled=pump
   show('#chooseWallet',c.net!=='Local')
-  out('#settingsTitle',pump?'Your wallet':'Preview your fee lock')
+  out('#settingsTitle',pump?'Your wallet':'Plan your fee split')
   out('#shareText',val('share')+'%')
   out('#netInfo',pump?'This wallet will be the creator on Pump.fun. You’ll pay Mainnet fees and account rent. Launching does not lock creator fees or pay buyers.':
-    c.net==='Local'?'Save a listing in this browser without a wallet or an on-chain mint.':'Mint a Token-2022 test token using Devnet SOL.')
+    c.net==='Local'?'Save a listing in this browser without a wallet or an on-chain mint.':'Mint a Token-2022 coin on Solana Devnet. This uses Devnet SOL and leaves your Mainnet balance untouched.')
   $('#preview').dispatchEvent(new CustomEvent('updateReceipt',{detail:{...c,amount:1,total:(c.rate||0)/100,launch:true}}))
 }
 form.oninput=e=>{
@@ -206,11 +207,11 @@ function review(c){
   $('#review').innerHTML=prop('Coin',c.name+' · $'+c.symbol)+prop('Supply',num(c.supply))+
     prop('Network',pump?'Pump.fun · Solana Mainnet':c.net)+
     (pump?prop('Initial purchase','0 SOL')+prop('Balance',num(plan.balance)+' SOL'):
-      prop('Creator fees to lock (demo)',c.share+'%')+prop('Buyer reward per purchase',c.rate+'%'))+
+      prop('Fee share for calculations',c.share+'%')+prop('Reward rate for calculations',c.rate+'%'))+
     (c.net==='Local'?'':prop(esc(wallet.name),wallet.address))+
     (pump?[['Description',c.desc],['Website',c.website],['X profile',c.twitter]].filter(x=>x[1]).map(([k,v])=>prop(k,v)).join(''):'')
   out('#terms',pump?'Signing creates a public Pump.fun coin. Your wallet pays real SOL for account rent and network fees. Check the amounts in your wallet before signing. This launch does not lock your creator fees, pay buyers or charge sellers an In cent fee.':
-    c.net==='Devnet'?'Mint the full supply to your wallet on Devnet and revoke mint authority. Test SOL covers fees and rent. The fee lock and buyer rewards are examples only.':
+    c.net==='Devnet'?'Mint the full supply to your wallet on Devnet and revoke mint authority. Devnet SOL covers fees and rent. Calculator settings stay in your browser.':
     'Save this listing in your browser without a transaction, fee lock or payout.')
   $('#consent').checked=false
   $('#consent').required=pump
@@ -221,10 +222,10 @@ function step(n){
   const c=coin(),pump=isPump(c)
   out('#error','')
   out('#step','0'+(n+1)+' / 03')
-  out('#phase',['Coin details',pump?'Wallet':'Fee lock preview','Review'][n])
+  out('#phase',['Coin details',pump?'Wallet':'Fee calculator','Review'][n])
   all('#create fieldset').forEach((el,i)=>el.disabled=el.hidden=i!==n)
   show('#back',n>0)
-  out('#next',n<2?'Continue':pump?'Launch on Pump.fun':c.net==='Local'?'Launch locally':'Mint on Devnet')
+  out('#next',n<2?'Continue':pump?'Launch on Pump.fun':c.net==='Local'?'Save locally':'Mint on Devnet')
   if(n===2)review(c)
   refresh()
   if(n===2)issue($('#preview'))
@@ -250,7 +251,7 @@ function complete(c){
   try{localStorage.setItem(key,JSON.stringify(mine))}catch{saved=false}
   finished=true;$('#sort').value='latest';$('#query').value='';render()
   show('#create',false);show('#success',true);out('#step','03 / 03');out('#phase','Complete')
-  const link=pump?'<a class="cta" target="_blank" rel="noopener noreferrer" href="'+esc(pumpLink(c))+'">View on Pump.fun</a><a class="cta ghost" href="#terminal" id="launchMarket">View in terminal</a>':'<a class="cta" href="#coins">View launches</a>'
+  const link=pump?'<a class="cta" target="_blank" rel="noopener noreferrer" href="'+esc(pumpLink(c))+'">View on Pump.fun</a><a class="cta ghost" href="#terminal" id="launchMarket">View in terminal</a>':'<a class="cta" href="#coins">View coins</a>'
   $('#success').innerHTML='<h1>$'+esc(c.symbol)+(pump?' launched':c.mint?' minted':' listed')+'</h1><p>'+
     (pump?'Solana Mainnet · '+esc(c.mint)+'<br>'+txLink(c):c.mint?'Solana Devnet · '+esc(c.mint)+'<br>'+explorer(c):'Local listing saved · No token minted')+'</p>'+
     (saved?'':'<p>Storage unavailable. Your local launch history could not be saved.</p>')+link+'<button class="cta ghost" id="again">Create another</button>'
@@ -266,7 +267,7 @@ function showPending(){
   show('#back',false)
   out('#phase','Confirmation');out('#step','03 / 03')
   $('#pendingTx').innerHTML='<h1>Awaiting confirmation</h1><p>$'+esc(sent.symbol)+' · '+esc(sent.mint)+'</p><p>Check the existing transaction before launching again.</p>'+txLink(sent)
-  $('#preview').dispatchEvent(new CustomEvent('updateReceipt',{detail:{...sent,mint:null,launch:true}}))
+  $('#preview').dispatchEvent(new CustomEvent('updateReceipt',{detail:{...sent,mint:null,launch:true,pending:true}}))
   out('#next','Check status')
 }
 function settle(result){
@@ -292,7 +293,7 @@ form.onsubmit=async e=>{
   if(stage===0&&!sent){
     if(!c.name||new TextEncoder().encode(c.name).length>32)return out('#error','Enter a name up to 32 bytes long.')
     if(pump&&!art)return out('#error','Add artwork for your Pump.fun coin.')
-    if(!pump&&demoCoins().some(x=>x.symbol===c.symbol))return out('#error','Choose a different ticker for this demo.')
+    if(!pump&&calculatorCoins().some(x=>x.symbol===c.symbol))return out('#error','This ticker is already in your coin list. Choose another.')
     if([c.website,c.twitter].some(x=>x&&!/^https:\/\//i.test(x)))return out('#error','Use https:// for links.')
     return step(1)
   }

@@ -25,7 +25,7 @@
   function setButton() {
     const pending = pendingBuy()
     buy.disabled = !api || !token || signing || !!preparing || (!pending && !params().lamports && !!adapter.address)
-    buy.textContent = signing?'Waiting for wallet…':preparing?'Simulating…':!adapter.address?'Connect wallet':pending?'Check transaction':'Review buy'
+    buy.textContent = signing?'Waiting for wallet…':preparing?'Checking swap…':!adapter.address?'Connect wallet':pending?'Check transaction':'Review buy'
     for (const b of all('#presets button')) b.setAttribute('aria-pressed',!!api&&api.lamports(b.textContent)===params().lamports)
     for (const b of all('#slippage button')) b.setAttribute('aria-pressed',Number(b.dataset.bps)===tolerance)
   }
@@ -183,7 +183,7 @@
       prop('Slippage / impact',p.slippageBps/100+'% / '+percent(r.impact))+
       prop('Route',route)+prop('Network fee',payment(r.fee))+prop('Account deposits',payment(r.deposit))+
       prop('Total SOL debit',payment(r.debit))+
-      '<p>Real SOL · No In cent rewards. Check the amounts in your wallet before signing.</p>'+
+      '<p>This swap spends SOL and earns no buyer rewards. Check the amounts in your wallet before signing.</p>'+
       (warnings?'<label class="risk"><input type="checkbox" id="riskConsent"> '+esc(warnings)+' I have checked this order.</label>':'')
     const consent=$('#riskConsent')
     const tick=()=>{
@@ -228,9 +228,9 @@
     setButton()
     out('#tradeTitle','Checking buy')
     $('#tradeDetails').innerHTML=prop('Amount',payment(p.lamports))+prop('Mint',p.mint)
-    out('#tradeStatus','Checking your balance and simulating the swap…')
+    out('#tradeStatus','Checking your SOL balance, fees and expected token amount…')
     confirm.disabled=true
-    confirm.textContent='Waiting for simulation…'
+    confirm.textContent='Checking swap…'
     if (!modal.open) modal.showModal()
     try {
       const candidate=await api.prepare(p,controller.signal)

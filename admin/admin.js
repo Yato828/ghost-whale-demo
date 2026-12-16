@@ -23,7 +23,7 @@
   github.hidden = local
   $('source').textContent = local
     ? 'Публикация с этого Mac через Git. Изменение увидят все посетители после обновления GitHub Pages.'
-    : 'Для сохранения нужен доступ на запись в репозиторий Yato828/ghost-whale-demo. Подтверждение проходит на GitHub.'
+    : 'Для сохранения нужен доступ на запись в репозиторий сайта. Подтверждение проходит на GitHub.'
 
   function notify(text = '', type = 'info') {
     $('status').hidden = !text
