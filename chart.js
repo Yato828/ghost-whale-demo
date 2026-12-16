@@ -24,7 +24,7 @@ class SlipChart {
     canvas.addEventListener('pointercancel', clear)
   }
 
-  update(bars, { symbol, interval, animate, showBuys, mode = 'candles' }) {
+  update(bars, { symbol, interval, animate, showBuys, mode = 'candles', live = false, notice = '' }) {
     cancelAnimationFrame(this.frame)
     const last = bars.at(-1)
     const sameMarket = symbol === this.symbol && interval === this.interval
@@ -38,6 +38,8 @@ class SlipChart {
       }
     }
     this.bars = bars
+    this.live = live
+    this.notice = notice
     this.mode = mode
     this.symbol = symbol
     this.showBuys = showBuys
@@ -58,7 +60,7 @@ class SlipChart {
     const mobile = w < 480
     const compact = h <= 225
     const axis = mobile ? 10 : 11
-    const right = w - (mobile ? 61 : 74)
+    const right = w - (this.live ? (mobile ? 75 : 86) : (mobile ? 61 : 74))
     const top = compact ? 12 : 16
     const floor = h - (compact ? 22 : 24)
     const volumeHeight = Math.round(h * (compact ? .10 : .13))
@@ -79,18 +81,25 @@ class SlipChart {
     // Ease both axes when a former high or low leaves the window.
     const visible = bars.slice(-slots)
     const blend = (key, value) => value + ((transition?.limits?.[key] ?? value) - value) * remaining
-    const high = blend('high', Math.max(...visible.map(bar => bar.high)))
+    const peak = blend('high', Math.max(...visible.map(bar => bar.high)))
     const low = blend('low', Math.min(...visible.map(bar => bar.low)))
     const maxVol = blend('volume', Math.max(...visible.map(bar => bar.volume), 0.001))
-    this.limits = { high, low, volume: maxVol }
-    const range = Math.max(high - low, high * 0.003, 0.001)
+    this.limits = { high: peak, low, volume: maxVol }
+    // Micro-priced tokens often trade entirely below one thousandth of a dollar.
+    const range = Math.max(peak - low, peak * .003, this.live ? 1e-40 : .001)
+    const high = peak + (range - (peak - low)) / 2
     const scale = (bottom - top) / range
     const x = i => Math.round(right - gutter - (bars.length - 1 - i - slide) * step) + 0.5
     const y = price => top + (high - price) * scale
     const unit = high >= 1e12 ? 1e12 : high >= 1e9 ? 1e9 : high >= 1e6 ? 1e6 : high >= 1e3 ? 1e3 : 1
     const suffix = { 1: '', 1e3: 'K', 1e6: 'M', 1e9: 'B', 1e12: 'T' }[unit]
     const precision = range < unit * .02 ? 4 : range < unit ? 3 : range < unit * 10 ? 2 : 1
-    const cap = price => '$' + Number((price / unit).toFixed(precision)) + suffix
+    const cap = price => {
+      if (!this.live) return '$' + Number((price / unit).toFixed(precision)) + suffix
+      if (price < 1e-8 || price >= 1e6) return '$' + price.toExponential(3)
+      if (price < .001) return '$' + price.toFixed(3 - Math.floor(Math.log10(price)))
+      return '$' + Number(price.toPrecision(6))
+    }
     return { mobile, compact, axis, right, top, floor, volumeHeight, bottom, step, width, elapsed, bars,
       last, high, scale, maxVol, x, y, cap }
   }
@@ -116,7 +125,9 @@ class SlipChart {
   }
 
   clock(bar) {
-    return new Date(bar.time).toTimeString().slice(0, 8)
+    const date = new Date(bar.time)
+    if (this.interval >= 3600) return (date.getMonth() + 1) + '/' + date.getDate() + ' ' + date.toTimeString().slice(0, 2) + 'h'
+    return date.toTimeString().slice(0, this.interval >= 60 ? 5 : 8)
   }
 
   grid(layout, cursorX) {
@@ -125,12 +136,15 @@ class SlipChart {
     const w = this.canvas.clientWidth
     const grid = '#20242d'
     const label = '#8c97aa'
-    const rawStep = (compact ? (mobile ? 24 : 29) : mobile ? 33 : 42) / scale
+    const tick = this.live && high < .001 ? 10 ** (Math.floor(Math.log10(high)) - 3) : 0
+    const rawStep = Math.max(tick, (compact ? (mobile ? 24 : 29) : mobile ? 33 : 42) / scale)
     const base = 10 ** Math.floor(Math.log10(rawStep))
     const unit = [1, 2, 2.5, 5, 10].find(n => n * base >= rawStep) * base
     const firstPrice = Math.floor((high + (compact ? 5 : 8) / scale) / unit) * unit
     const gridBottom = bottom + (compact ? 9 : 24)
-    for (let price = firstPrice; y(price) < gridBottom; price -= unit) {
+    for (let rowIndex = 0; rowIndex < 100; rowIndex++) {
+      const price = firstPrice - rowIndex * unit
+      if (!(y(price) < gridBottom)) break
       const row = Math.round(y(price)) + 0.5
       this.line(0, row, right, row, grid)
       if (Math.abs(row - y(last.close)) > 20 && price > 0) {
@@ -142,9 +156,12 @@ class SlipChart {
     // Snap grid lines to candle times so labels move with the market.
     const every = Math.ceil((mobile ? 77 : 91) / step)
     const spacing = [5, 10, 12, 15, 20, 30, 60].find(n => n >= every) || every
+    let previous = -Infinity
     bars.forEach((bar, i) => {
       const cx = x(i)
-      if (Math.floor(bar.time / (this.interval * 1000)) % spacing || cx < 31 || cx > right - 10) return
+      if (Math.floor(bar.time / (this.interval * 1000)) % spacing ||
+          cx < 31 || cx > right - 25 || cx - previous < 68) return
+      previous = cx
       this.line(cx, 0, cx, floor, grid)
       if (Math.abs(cursorX - cx) < 66) return
       ctx.fillStyle = label
@@ -156,6 +173,7 @@ class SlipChart {
   volume({ bars, width, floor, maxVol, volumeHeight, x }) {
     const ctx = this.ctx
     bars.forEach((bar, i) => {
+      if (!bar.volume) return
       const height = Math.max(1, Math.round(Math.min(1, bar.volume / maxVol) * volumeHeight))
       ctx.fillStyle = (bar.close >= bar.open ? this.up : this.down) + '68'
       ctx.fillRect(Math.round(x(i) - width / 2), floor - height, width, height)
@@ -279,7 +297,10 @@ class SlipChart {
       ctx.fill()
       ctx.globalAlpha = 1
     }
-    if (!hovering) return
+    if (!hovering) {
+      if (this.notice) this.tag(this.notice, right / 2, 14, '#27334a', '#eef2ff', right - 12)
+      return
+    }
     const bar = bars[index]
     ctx.setLineDash([4, 4])
     this.line(x(index), 0, x(index), floor, '#8c97aabc')
@@ -291,7 +312,10 @@ class SlipChart {
     }
     this.tag(this.clock(bar), cursorX, h - 11, '#38455e', '#fff', 65)
     const buyer = this.showBuys && bar.buyer ? '  ·  ' + bar.buyer : ''
-    const readout = cap(bar.close) + '  ·  ' + bar.volume.toFixed(2) + ' SOL' + buyer
+    const volume = bar.volume == null ? '' : '  ·  ' + (this.live
+      ? '$' + bar.volume.toLocaleString('en-US', { maximumFractionDigits: 2 })
+      : bar.volume.toFixed(2) + ' SOL')
+    const readout = cap(bar.close) + volume + buyer
     const tagY = cursor.y < (layout.compact ? floor / 2 : 55) ? floor - 14 : 14
     this.tag(readout, right / 2, tagY, '#27334a', '#eef2ff', right - 12)
   }

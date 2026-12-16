@@ -180,29 +180,19 @@
   }
   listCoins();calculate();refresh()
   if(!$('#app').hidden)preview.print()
+  // Example receipts never change the token or amount in a real order.
   let followFeed=true
-  document.addEventListener('previewMarket',({detail:coin})=>{
-    followFeed=true
-    sync(coin,1)
-    main.print(sample.data)
-  })
-  const selectMarket=coin=>document.dispatchEvent(new CustomEvent('selectMarket',{detail:coin}))
-  document.addEventListener('demoReceipt',event=>{
-    const {coin,amount,automatic}=event.detail
-    if(automatic&&(!followFeed||main.frame||main.el.getBoundingClientRect().bottom<=0))return
-    if(!automatic){
-      followFeed=false
-      sync(coin,amount)
-    }
-    const total=cashback(amount,coin.rate,coin.share/10)
-    main.print({symbol:coin.symbol,rate:coin.rate,amount,total,demo:true})
-  })
+  setInterval(()=>{
+    if(!followFeed||motion.matches||document.hidden||main.frame||main.el.getBoundingClientRect().bottom<=0)return
+    const index=samples.findIndex(c=>c.symbol===main.data.symbol)
+    const next=samples[(index+1)%samples.length]
+    main.print({...reading(next.symbol,next.rate),demo:true})
+  },10500)
   $('#heroPress .printer').onclick=()=>{
     if(main.frame)return
     followFeed=false
     const coins=demoCoins(),i=coins.findIndex(c=>c.symbol===main.data.symbol)
     const next=coins[(i+1)%coins.length]
-    selectMarket(next)
     sync(next,main.data.amount)
     main.print(sample.data)
   }
@@ -220,7 +210,6 @@
     const c=lookup('#pickCoin'),a=+$('#pickAmount').value
     $('#pick').close()
     if(main.el.getBoundingClientRect().top < $('#top').offsetHeight) $('#home').scrollIntoView({block:'start'})
-    selectMarket(c)
     sync(c,a)
     main.print(sample.data)
   }

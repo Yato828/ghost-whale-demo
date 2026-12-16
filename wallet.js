@@ -170,7 +170,7 @@
     const {provider, standard, address, selected} = current
     const versioned = !!tx.message
     const payer = versioned ? tx.message.staticAccountKeys[0] : tx.feePayer
-    if (payer?.toBase58() !== address) throw Error('Wallet changed. Review the launch again.')
+    if (payer?.toBase58() !== address) throw Error('Wallet changed. Review the transaction again.')
     const bytes = t => versioned ? t.message.serialize() : t.serializeMessage()
     const original = Uint8Array.from(bytes(tx))
     const serialize = t => t.serialize({requireAllSignatures: false, verifySignatures: false})
@@ -193,7 +193,7 @@
     const signature = versioned ? signed.signatures[0] : signed.signature
     const key = await crypto.subtle.importKey('raw', payer.toBytes(), 'Ed25519', false, ['verify'])
     if (!signature || !await crypto.subtle.verify('Ed25519', key, signature, original) || session !== current) {
-      throw Error('Wallet or signature changed. Review the launch again.')
+      throw Error('Wallet or signature changed. Review the transaction again.')
     }
     return signed
   }

@@ -91,7 +91,7 @@ function render(){
   $('#rows').innerHTML=listing.map((c,i)=>{
     const image=artwork(c)
     return '<button class="columns" data-coin="'+i+'"><span class="token"><img alt="" class="'+(image.startsWith('data:')?'custom':'')+'" src="'+esc(image)+'">$'+esc(c.symbol)+'</span><span>'+(samples.includes(c)?compactSupply.format(c.supply):num(c.supply))+'</span><span>'+(isPump(c)?'—':num(c.share)+'%')+'</span><span>'+(isPump(c)?'—':num(c.rate)+'%')+'</span><span>'+esc(c.net)+'</span><img src="assets/caret-right.svg" alt=""></button>'
-  }).join('')||'<p>'+(s==='mine'&&!mine.length?'No launches yet · <a style="text-decoration:underline" href="#launch">Create a coin</a>':'No coins found · <button id="clear" style="text-decoration:underline">Reset search</button>')+'</p>'
+  }).join('')||'<p>'+(s==='mine'&&!mine.length?'No launches yet · <a style="text-decoration:underline" href="#launch">Create a coin</a>':'No launches found · <button id="searchNetwork" style="text-decoration:underline">Search Solana</button>')+'</p>'
 }
 $('#query').oninput=render;$('#sort').onchange=render
 const detail=$('#detail')
@@ -102,6 +102,15 @@ function openCoin(c){
   if(isPump(c)){
     $('#inside').innerHTML='<div class="micro">Pump.fun · Solana Mainnet</div><h2 id="coinTitle">$'+esc(c.symbol)+'</h2><p>'+esc(c.name)+'</p>'+
       prop('Supply',num(c.supply))+prop('Mint',c.mint)+prop('Creator',c.creator)+'<div class="links">'+explorer(c)+safeLink(c.uri,'Metadata')+'</div>'
+    const trade = document.createElement('button')
+    trade.className = 'cta'
+    trade.textContent = 'View in terminal'
+    trade.onclick = () => {
+      detail.close()
+      location.hash = 'terminal'
+      document.dispatchEvent(new CustomEvent('tradeMint', {detail:c.mint}))
+    }
+    $('#inside').append(trade)
     detail.showModal()
     return
   }
@@ -119,7 +128,7 @@ detail.onclick=e=>{if(e.target===detail){const r=detail.getBoundingClientRect();
 $('#rows').onclick=e=>{
   const item=e.target.closest('[data-coin]')
   if(item)openCoin(listing[item.dataset.coin])
-  if(e.target.id==='clear'){$('#query').value='';$('#sort').value='latest';render()}
+  if(e.target.id==='searchNetwork')document.dispatchEvent(new CustomEvent('searchNetwork',{detail:$('#query').value}))
 }
 render()
 let stage=0,art='',uploading=false,pending=false,finished=false,plan=null,reviewedOwner=''
@@ -198,7 +207,7 @@ function review(c){
     prop('Network',pump?'Pump.fun · Solana Mainnet':c.net)+
     (pump?prop('Initial purchase','0 SOL')+prop('Balance',num(plan.balance)+' SOL'):
       prop('Creator fees to lock (demo)',c.share+'%')+prop('Buyer reward per purchase',c.rate+'%'))+
-    (c.net==='Local'?'':prop(wallet.name,wallet.address))+
+    (c.net==='Local'?'':prop(esc(wallet.name),wallet.address))+
     (pump?[['Description',c.desc],['Website',c.website],['X profile',c.twitter]].filter(x=>x[1]).map(([k,v])=>prop(k,v)).join(''):'')
   out('#terms',pump?'Signing creates a public Pump.fun coin. Your wallet pays real SOL for account rent and network fees. Check the amounts in your wallet before signing. This launch does not lock your creator fees, pay buyers or charge sellers a Slip fee.':
     c.net==='Devnet'?'Mint the full supply to your wallet on Devnet and revoke mint authority. Test SOL covers fees and rent. The fee lock and buyer rewards are examples only.':
@@ -241,10 +250,11 @@ function complete(c){
   try{localStorage.setItem(key,JSON.stringify(mine))}catch{saved=false}
   finished=true;$('#sort').value='latest';$('#query').value='';render()
   show('#create',false);show('#success',true);out('#step','03 / 03');out('#phase','Complete')
-  const link=pump?'<a class="cta" target="_blank" rel="noopener noreferrer" href="'+esc(pumpLink(c))+'">View on Pump.fun</a>':'<a class="cta" href="#terminal">View in terminal</a>'
+  const link=pump?'<a class="cta" target="_blank" rel="noopener noreferrer" href="'+esc(pumpLink(c))+'">View on Pump.fun</a><a class="cta ghost" href="#terminal" id="launchMarket">View in terminal</a>':'<a class="cta" href="#coins">View launches</a>'
   $('#success').innerHTML='<h1>$'+esc(c.symbol)+(pump?' launched':c.mint?' minted':' listed')+'</h1><p>'+
     (pump?'Solana Mainnet · '+esc(c.mint)+'<br>'+txLink(c):c.mint?'Solana Devnet · '+esc(c.mint)+'<br>'+explorer(c):'Local listing saved · No token minted')+'</p>'+
     (saved?'':'<p>Storage unavailable. Your local launch history could not be saved.</p>')+link+'<button class="cta ghost" id="again">Create another</button>'
+  if(pump)$('#launchMarket').onclick=()=>document.dispatchEvent(new CustomEvent('tradeMint',{detail:c.mint}))
   $('#again').onclick=resetForm
   if(pump)$('#preview').dispatchEvent(new CustomEvent('updateSlip',{detail:{...c,launch:true}}))
   issue($('#preview'))

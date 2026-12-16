@@ -17,14 +17,17 @@
 <link rel="stylesheet" href="fees.css?v=slipca1">
 <link rel="stylesheet" href="ending.css?v=slipca1">
 <link rel="stylesheet" href="launch-theme.css?v=slipca1">
+<link rel="stylesheet" href="trading.css?v=live1">
 <link rel="preload" href="assets/code.svg" as="image">
 <script defer src="contract.js?v=slipca1"></script>
-<script defer src="wallet.js"></script>
-<script defer src="studio.js?v=slipca1"></script>
-<script defer src="printer.js?v=slipca1"></script>
-<script defer src="market.js?v=slipca1"></script>
-<script defer src="chart.js?v=slipca1"></script>
-<script defer src="terminal.js?v=slipca1"></script>
+<script defer src="wallet.js?v=live1"></script>
+<script defer src="studio.js?v=live1"></script>
+<script defer src="printer.js?v=live1"></script>
+<script defer src="token-search.js?v=live1"></script>
+<script defer src="chart.js?v=live1"></script>
+<script defer src="live-market.js?v=live1"></script>
+<script defer src="buy.js?v=live1"></script>
+<script defer src="terminal.js?v=live1"></script>
 <script defer src="fees.js?v=slipca1"></script>
 <script defer src="ending.js?v=slipca1"></script>
 </head>
@@ -72,15 +75,14 @@
       <h1><span>Buy a coin</span> <span>Get paid</span></h1>
       <p class="hero-copy">Creators would lock a share of their trading fees to pay you for buying their coin.</p>
     </div>
-    <section id="terminal" aria-label="Slip demo terminal">
+    <section id="terminal" aria-label="Solana trading terminal">
       <div class="terminal-frame">
-        <div class="launches" aria-label="Demo markets">
-          <h2 class="sr">Demo terminal</h2>
-          <input type="search" id="marketSearch" aria-label="Search coins" placeholder="Search coins" hidden>
+        <div class="launches" aria-label="Solana markets">
+          <h2 class="sr">Trading terminal</h2>
           <div id="markets"></div>
           <div class="market-tools">
             <button class="icon-key" id="nextMarkets" aria-label="More coins" aria-controls="markets"><svg class="icon" aria-hidden="true"><use href="assets/terminal-icons.svg#ChevronDown"/></svg></button>
-            <button class="icon-key" id="findMarket" aria-label="Search coins" aria-expanded="false" aria-controls="marketSearch"><svg class="icon" aria-hidden="true"><use href="assets/terminal-icons.svg#Search"/></svg></button>
+            <button id="findMarket" aria-label="Search Solana tokens" aria-haspopup="dialog" aria-controls="tokenDialog"><svg class="icon" aria-hidden="true"><use href="assets/terminal-icons.svg#Search"/></svg>Search</button>
           </div>
           <a class="create-coin cta ghost" href="#launch"><img src="assets/plus.svg" alt="">Launch coin</a>
         </div>
@@ -93,68 +95,70 @@
             </div>
             <div class="chart-tools">
               <div role="group" aria-label="Chart interval" id="timeframes">
-                <button data-seconds="5" aria-pressed="true">5s</button>
-                <button data-seconds="15" aria-pressed="false">15s</button>
-                <button data-seconds="30" aria-pressed="false">30s</button>
-                <button data-seconds="60" aria-pressed="false">1m</button>
+                <button data-seconds="60" aria-pressed="true">1m</button>
+                <button data-seconds="300" aria-pressed="false">5m</button>
+                <button data-seconds="900" aria-pressed="false">15m</button>
+                <button data-seconds="3600" aria-pressed="false">1h</button>
               </div>
               <button id="markers" aria-label="Show buy markers" aria-pressed="true">Buys</button>
               <button class="icon-key" id="chartMode" aria-pressed="true" title="Candlestick chart" aria-label="Candlestick chart"><svg class="icon" aria-hidden="true"><use href="assets/terminal-icons.svg#ChartCandlestick"/></svg></button>
               <button id="expandChart" class="icon-key" aria-label="Expand chart" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="assets/terminal-icons.svg#Maximize"/></svg></button>
             </div>
-            <div class="plot"><canvas id="candles" role="img" aria-label="Simulated market cap and volume"></canvas></div>
+            <div class="plot"><canvas id="candles" role="img" aria-label="Token price and volume"></canvas><span id="plotStatus" role="status">Loading chart…</span></div>
           </section>
           <form id="order">
-            <h3><label for="size">Buy <span id="orderSymbol"></span></label><span class="demo-label">Demo</span></h3>
+            <h3><label for="size">Buy <bdi id="orderSymbol"></bdi></label><span class="network">Mainnet</span></h3>
             <div class="order-controls">
+              <div class="balance"><label for="size">You pay</label><button type="button" id="balance" title="Wallet balance">Wallet</button></div>
               <label class="sol-input">
-                <input id="size" type="number" aria-label="Demo purchase in SOL" required min="0.001" max="100" step="0.001" value="1" inputmode="decimal"> SOL
+                <input id="size" type="text" aria-label="Purchase in SOL" required maxlength="21" value="0.01" inputmode="decimal" autocomplete="off"> SOL
               </label>
               <div id="presets" role="group" aria-label="SOL presets">
-                <button type="button">0.1</button><button type="button">0.5</button><button type="button">1</button><button type="button">5</button>
+                <button type="button">0.01</button><button type="button">0.05</button><button type="button">0.1</button><button type="button">0.5</button>
               </div>
             </div>
-            <div class="lock-details">
-              <div class="lock-title">
-                Creator fee lock<strong id="marketLock"></strong>
-                <button type="button" id="lockToggle" aria-label="Creator fee breakdown" aria-controls="lockBreakdown" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="assets/terminal-icons.svg#ChevronDown"/></svg></button>
+            <div class="swap-details">
+              <div class="slippage">Slippage
+                <div id="slippage" role="group" aria-label="Slippage tolerance">
+                  <button type="button" data-bps="50" aria-pressed="false">0.5%</button>
+                  <button type="button" data-bps="100" aria-pressed="true">1%</button>
+                  <button type="button" data-bps="300" aria-pressed="false">3%</button>
+                </div>
               </div>
-              <div id="lockBreakdown" title="From 10 SOL in creator fees">
-                <div class="lock-strip" aria-hidden="true"></div>
-                <p>From 10 SOL in creator fees</p>
-                <div>Buyers<strong id="buyerPool"></strong></div>
-                <div>Creator<strong id="creatorPool"></strong></div>
-              </div>
+              <div>Price impact<strong id="impact">—</strong></div>
+              <div>Minimum received<strong id="minimum">—</strong></div>
+              <div>Token mint<button type="button" id="viewMint" title="Check token address">—</button></div>
             </div>
             <div class="order-summary">
-              <div class="reward-rate">Reward rate<strong id="marketRate"></strong></div>
-              <output id="quote" for="size"></output>
-              <button class="demo-buy cta" type="submit"><svg class="icon" aria-hidden="true"><use href="assets/terminal-icons.svg#Printer"/></svg><span>Demo buy</span></button>
+              <div class="estimate">You receive <button type="button" id="refreshPrice" title="Refresh quote">Jupiter ↻</button></div>
+              <output id="quote" for="size">—</output>
+              <p id="buyNote" role="status"></p>
+              <button id="buy" class="cta" type="submit" disabled>Connect wallet</button>
             </div>
           </form>
-          <section class="tape" aria-label="Simulated purchases">
+          <section class="tape" aria-label="Market trades">
             <div class="tape-controls">
-              <h2><span class="signal"></span>Purchases</h2>
+              <h2><span class="signal"></span>Trades</h2>
               <label class="filter-wrap">
-                <select id="feedFilter" aria-label="Filter purchases">
-                  <option value="all">All coins</option><option value="pair">BTC</option><option value="mine">My buys</option>
+                <select id="feedFilter" aria-label="Filter trades">
+                  <option value="all">All trades</option><option value="buy">Buys</option><option value="sell">Sells</option><option value="mine">My buys</option>
                 </select>
                 <svg class="icon" aria-hidden="true"><use href="assets/terminal-icons.svg#ChevronDown"/></svg>
               </label>
-              <button id="tapeToggle" type="button" aria-expanded="false" aria-controls="buys" aria-label="Purchase history">
+              <button id="tapeToggle" type="button" aria-expanded="false" aria-controls="buys" aria-label="Trade history">
                 <span id="lastTrade"></span>
                 <svg class="icon" aria-hidden="true"><use href="assets/terminal-icons.svg#ChevronDown"/></svg>
               </button>
             </div>
-            <div class="trade-grid tape-labels"><span>Coin / Buyer</span><span>Buy (SOL)</span><span>Reward (SOL)</span></div>
-            <div id="buys" role="region" aria-label="Purchase receipts" tabindex="0"></div>
-            <button id="jumpLatest" hidden>Latest buys ↑</button>
+            <div class="trade-grid tape-labels"><span>Wallet</span><span>Size (USD)</span><span>Price</span></div>
+            <div id="buys" role="region" aria-label="Market transactions" tabindex="0"></div>
+            <button id="jumpLatest" hidden>Latest ↑</button>
           </section>
         </div>
       </div>
       <div class="terminal-caption">
-        <p>Market data, trades and rewards are simulated.</p>
-        <button id="customize" type="button"><svg class="icon" aria-hidden="true"><use href="assets/terminal-icons.svg#Printer"/></svg>Print a receipt</button>
+        <p>Mainnet buys use real SOL. Market data may lag. Slip rewards are a preview.</p>
+        <button id="customize" type="button"><svg class="icon" aria-hidden="true"><use href="assets/terminal-icons.svg#Printer"/></svg>Sample receipt</button>
         <a class="learn" href="#about">How it works<img src="assets/caret-down.svg" alt=""></a>
       </div>
     </section>
@@ -220,7 +224,7 @@
   <section id="coins" class="pad">
     <div class="index-head"><h2>Coin launches</h2>
       <div class="tools">
-        <label class="search"><img src="assets/magnifying-glass.svg" alt=""><input id="query" type="search" aria-label="Search coins" placeholder="Search coins"></label>
+        <label class="search"><img src="assets/magnifying-glass.svg" alt=""><input id="query" type="search" aria-label="Search launches" placeholder="Search launches"></label>
         <select id="sort" aria-label="Sort launches"><option value="latest">Latest</option><option value="rate">Highest reward rate</option><option value="share">Highest fee lock</option><option value="mine">My launches</option></select>
       </div>
     </div>
@@ -235,7 +239,7 @@
       <details><summary>How much would I earn on a purchase?</summary><p>Suppose the creator earns 10 SOL in fees and locks 60%. That sets aside 6 SOL for all buyers.<br><br>Your reward depends on your purchase. At a 2% reward rate, buying 1 SOL worth of the coin would earn you 0.02 SOL from those locked fees.</p></details>
       <details><summary>What if the locked fees run low?</summary><p>A reward can’t exceed the amount left in locked fees. If your reward would be 0.02 SOL and only 0.01 SOL remains, you’d get 0.01 SOL.</p></details>
       <details><summary>What would I pay to sell?</summary><p>The proposed seller fee is 10% of the sale amount. On a 1 SOL sale, that’s 0.10 SOL. Slip doesn’t collect this fee today.</p></details>
-      <details><summary>Does Slip lock fees or pay buyers today?</summary><p>Not yet. The demo terminal and calculator show how a creator’s locked fees would pay buyers. You can try a purchase and print an example receipt without spending SOL.</p></details>
+      <details><summary>Does Slip lock fees or pay buyers today?</summary><p>Not yet. The terminal swaps real SOL for tokens on Solana through Jupiter. Those buys do not earn Slip rewards. The calculator and sample receipts show how locked creator fees would pay buyers.</p></details>
       <details><summary>How do I launch on Pump.fun?</summary><p>Choose Pump.fun, add your coin details and connect a Solana wallet. Review the launch and sign in your wallet. Mainnet fees and account rent are paid in SOL.<br><br>Launching creates your coin. It doesn’t lock your creator fees or pay buyers.</p></details>
     </div>
   </section>
@@ -305,13 +309,21 @@
   <button class="cta ghost" type="button" id="walletDisconnect" hidden>Disconnect</button>
 </dialog>
 <dialog id="detail" aria-labelledby="coinTitle"><button class="hide" aria-label="Close"><img src="assets/x.svg" alt=""></button><div id="inside"></div></dialog>
+<dialog id="tokenDialog" aria-labelledby="searchTitle">
+  <button class="hide" aria-label="Close search"><img src="assets/x.svg" alt=""></button>
+  <div class="micro">Solana · Mainnet</div>
+  <h2 id="searchTitle">Find a token</h2>
+  <input type="search" id="marketSearch" autofocus aria-label="Search Solana tokens" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="Name, ticker, mint or Pump.fun link">
+  <p id="searchStatus" role="status"></p>
+  <div id="tokenResults"></div>
+</dialog>
 <dialog id="tradeSlip" aria-labelledby="tradeTitle">
-  <button class="hide" aria-label="Close receipt"><img src="assets/x.svg" alt=""></button>
-  <div class="micro">Demo purchase</div>
-  <h2 id="tradeTitle"></h2>
+  <button class="hide" aria-label="Close order"><img src="assets/x.svg" alt=""></button>
+  <div class="micro">Jupiter · Solana Mainnet</div>
+  <h2 id="tradeTitle">Review buy</h2>
   <div id="tradeDetails"></div>
-  <img class="barcode" src="assets/code.svg" alt="">
-  <button class="cta" id="issueBuy">Print this receipt</button>
+  <p id="tradeStatus" role="status"></p>
+  <button class="cta" id="issueBuy" disabled>Review in wallet</button>
 </dialog>
 <dialog id="pick" aria-labelledby="pickTitle">
   <button class="hide" aria-label="Close" type="button"><img src="assets/x.svg" alt=""></button>
