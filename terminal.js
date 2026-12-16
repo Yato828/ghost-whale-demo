@@ -174,7 +174,7 @@
     const { rate, share } = current.coin
     const amount = size.valueAsNumber
     const reward = cashback(amount, rate, share / 10)
-    const label = reward < amount * rate / 100 ? 'Pool limit' : 'Est. cashback'
+    const label = reward < amount * rate / 100 ? 'Locked fee limit' : 'Est. reward'
     $('#quote').innerHTML = size.validity.valid ? label + ' <b>+' + sol(reward) + '</b>' : '0.001 to 100 SOL'
     all('#presets button').forEach(button => button.setAttribute('aria-pressed', Number(button.textContent) === amount))
   }
@@ -286,7 +286,9 @@
     const { coin, time, wallet, amount, total } = buy
     out('#tradeTitle', '$' + coin.symbol)
     $('#tradeDetails').innerHTML = prop('Buyer', wallet) + prop('Time', new Date(time).toLocaleTimeString()) +
-      prop('Size', sol(amount)) + prop('Cashback rate', num(coin.rate) + '%') + prop('Est. cashback', '+' + sol(total))
+      prop('Purchase', sol(amount)) + prop('Creator fee lock', num(coin.share) + '%') +
+      prop('Locked per 10 SOL in fees', sol(coin.share / 10)) + prop('Reward rate', num(coin.rate) + '%') +
+      prop('Reward from locked fees', '+' + sol(total))
     $('#issueBuy').onclick = () => {
       receipt.close()
       choose(markets.find(market => market.coin === coin))

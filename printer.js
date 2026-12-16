@@ -34,14 +34,14 @@
     if(data.launch){
       line((data.name||'Your coin').toUpperCase(),300,367,41,650)
       line(data.supply?'SUPPLY  '+num(data.supply):'SOLANA MAINNET',300,426,35,670)
-      line(isPump(data)?'CREATOR BUY   0 SOL':'LOCK '+num(data.share)+'%   /   BACK '+num(data.rate)+'%',300,483,37,740)
+      line(isPump(data)?'CREATOR BUY   0 SOL':'FEE LOCK '+num(data.share)+'%   /   REWARD '+num(data.rate)+'%',300,483,37,740)
     }else{
-      line(valid?sol(data.amount):'CHECK AMOUNT',300,398,58,715)
-      line(valid?'CASHBACK '+num(data.rate)+'%':'INVALID INPUT',300,471,44,745)
+      line(valid?'BUY  '+sol(data.amount):'CHECK AMOUNT',300,398,58,715)
+      line(valid?'BUYER REWARD  '+num(data.rate)+'%':'INVALID INPUT',300,471,44,745)
     }
     line(isPump(data)?'Pump.fun':valid?'+'+sol(data.total):'N/A',300,623,112,800)
     if(barcode.naturalWidth)ink.drawImage(barcode,47,685,506,75)
-    line(isPump(data)?(data.mint?'LAUNCHED':'LAUNCH PREVIEW'):data.launch?'PER 1 SOL BUY':data.total<data.amount*data.rate/100?'POOL LIMIT':data.demo?'DEMO BUY':'ESTIMATE ONLY',300,815,28,600)
+    line(isPump(data)?(data.mint?'LAUNCHED':'LAUNCH PREVIEW'):data.launch?'PREVIEW PER 1 SOL BUY':data.total<data.amount*data.rate/100?'LOCKED FEES LIMIT · DEMO':data.demo?'FROM LOCKED FEES · DEMO':'FROM LOCKED FEES · ESTIMATE',300,815,28,600)
     return sheet
   }
   // Sample a curved strip as it moves through the fixed slot. Feed distance
@@ -97,7 +97,7 @@
       this.stop()
       this.data=data
       this.sheet=makePaper(data,this.id)
-      this.status.textContent=isPump(data)?'$'+(data.symbol||'COIN')+' · Pump.fun · '+(data.mint?'Launched':'Preview'):data.valid===false?'Check your inputs':'$'+(data.symbol||'COIN')+' · '+sol(data.amount)+' · '+num(data.rate)+'% · estimated cashback '+sol(data.total)
+      this.status.textContent=isPump(data)?'$'+(data.symbol||'COIN')+' · Pump.fun · '+(data.mint?'Launched':'Preview'):data.valid===false?'Check your inputs':'$'+(data.symbol||'COIN')+' · '+sol(data.amount)+' · '+num(data.rate)+'% · estimated reward from locked creator fees '+sol(data.total)
       drawPaper(this.ctx,this.sheet,1,0)
     }
     print(data=this.data){
@@ -149,7 +149,7 @@
     const pool=c.share/10
     const amount=field.value*c.rate/100
     out('#pickTotal',field.validity.valid?'+'+sol(Math.min(amount,pool)):'N/A')
-    out('#poolNote',(amount>pool?'Estimate capped at ':'Estimated pool of ')+sol(pool)+' from 10 SOL in creator fees')
+    out('#poolNote','In this example, the creator locks '+num(c.share)+'% of 10 SOL in fees. That leaves '+sol(pool)+' to pay buyers.')
   }
   function sync(c,a){
     $('#estimateCoin').value=c.symbol;$('#purchase').value=a;$('#percent').value=c.rate;$('#pool').value=c.share/10

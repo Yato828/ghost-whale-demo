@@ -47,7 +47,7 @@
     out('#creatorShare', 100 - percent + '%')
     out('#buyerTotal', buyers)
     out('#creatorTotal', creator)
-    out('#splitSummary', 'Of 10 SOL in fees, ' + buyers + ' goes to the buyer pool and you keep ' + creator)
+    out('#splitSummary', 'If you earned 10 SOL in creator fees, you’d lock ' + buyers + ' to pay buyers and keep ' + creator + '.')
     share.setAttribute('aria-valuetext', percent + '%')
     share.style.setProperty('--fill', (percent - 1) / 99 * 100 + '%')
   }

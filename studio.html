@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Slip | Solana launchpad</title>
-<meta name="description" content="Launch on Pump.fun or explore Slip’s proposed trading model with rewards for buyers and a 10% fee for sellers.">
+<title>Slip | Pay buyers with locked creator fees</title>
+<meta name="description" content="See how a creator would lock a share of the fees they earn when their coin trades and use those fees to pay people for buying it.">
 <link rel="icon" href="assets/receipt-fill.svg">
 <link rel="preload" href="assets/thermal.webp" as="image">
 <link rel="preload" href="assets/inter.woff2" as="font" type="font/woff2" crossorigin>
@@ -16,12 +16,12 @@
 <link rel="stylesheet" href="ending.css?v=3">
 <link rel="preload" href="assets/code.svg" as="image">
 <script defer src="wallet.js"></script>
-<script defer src="studio.js?v=9"></script>
-<script defer src="printer.js?v=8"></script>
+<script defer src="studio.js?v=10"></script>
+<script defer src="printer.js?v=9"></script>
 <script defer src="market.js"></script>
 <script defer src="chart.js?v=2"></script>
-<script defer src="terminal.js?v=3"></script>
-<script defer src="fees.js?v=2"></script>
+<script defer src="terminal.js?v=4"></script>
+<script defer src="fees.js?v=3"></script>
 <script defer src="ending.js?v=3"></script>
 </head>
 <body>
@@ -34,7 +34,7 @@
   </div>
   <nav id="navigation" hidden>
     <a href="#home">Home</a><a href="#terminal">Terminal</a><a href="#about">About Slip</a>
-    <a href="#fees">Creator fees</a><a href="#cashback">Cashback calculator</a>
+    <a href="#fees">Fee lock</a><a href="#cashback">Reward calculator</a>
     <a href="#coins">Explore coins</a><a href="#faq">Questions</a>
   </nav>
 </header>
@@ -57,9 +57,9 @@
     </div>
     <h1><span>Buy a coin</span> <span>Get paid</span></h1>
     <div class="hero-copy">
-      <p>Slip’s proposed model rewards buyers and charges sellers a 10% fee on each sale.</p>
+      <p>Creators would lock a share of their trading fees to pay you for buying their coin.</p>
       <div class="hero-buttons">
-        <a class="cta" href="#terminal">Open terminal</a>
+        <a class="cta" href="#terminal">Try demo terminal</a>
         <button class="cta ghost" id="customize">Print a receipt</button>
       </div>
     </div>
@@ -83,7 +83,7 @@
           <button id="pairInfo" title="Coin details"></button>
           <div>Market cap<strong id="marketCap"></strong></div>
           <div>Volume 1h<strong id="marketVolume"></strong></div>
-          <div>Cashback<strong id="marketRate"></strong></div>
+          <div>Reward rate<strong id="marketRate"></strong></div>
         </div>
         <div class="chart-tools">
           <div role="group" aria-label="Chart interval" id="timeframes">
@@ -129,7 +129,7 @@
             </label>
             <button id="feedPause" class="icon-key" aria-label="Pause terminal"><svg class="icon" aria-hidden="true"><use href="assets/terminal-icons.svg#Pause"/></svg></button>
           </div>
-          <div class="trade-grid tape-labels"><span>Coin / Buyer</span><span>Buy (SOL)</span><span>Cashback</span></div>
+          <div class="trade-grid tape-labels"><span>Coin / Buyer</span><span>Buy (SOL)</span><span>Reward</span></div>
           <div id="buys" role="region" aria-label="Purchase receipts" tabindex="0"></div>
           <button id="jumpLatest" hidden>Latest buys ↑</button>
         </div>
@@ -137,8 +137,8 @@
     </div>
   </section>
   <section id="about" class="statement">
-    <div class="reveal"><h2>Buyers would earn a share of <em>creator fees</em> on each qualifying purchase</h2>
-    <a class="cta" href="#launch">Launch app</a></div>
+    <div class="reveal"><h2>Lock a share of your <em>creator fees</em> to pay people for buying your coin</h2>
+    <a class="cta" href="#fees">Preview the fee split</a></div>
   </section>
   <section id="fees" class="split">
     <figure class="fee-stage" aria-label="Example split of 10 SOL in creator fees">
@@ -146,7 +146,7 @@
         <div class="stub buyers">
           <div class="paper">
             <div class="stub-heading"><span class="brand">Slip</span><span>10 SOL in fees</span></div>
-            <div class="stub-share">Buyer pool<span id="buyerShare">60%</span></div>
+            <div class="stub-share">For buyers<span id="buyerShare">60%</span></div>
             <strong id="buyerTotal">6 SOL</strong>
           </div>
         </div>
@@ -162,27 +162,26 @@
     </figure>
     <div class="copy">
       <div class="fee-intro">
-        <div class="micro">Proposed fee model</div>
-        <h2>Lock a share<br>of your fees</h2>
-        <p>Choose how much of your creator fees would go to buyers. Sellers would pay a separate 10% fee on the sale amount.</p>
+        <div class="micro">Creator fee example</div>
+        <h2>How much<br>would you lock?</h2>
+        <p id="splitSummary">If you earned 10 SOL in creator fees, you’d lock 6 SOL to pay buyers and keep 4 SOL.</p>
       </div>
       <div class="fee-controls">
-        <label for="feeShare">Buyer share <output id="feePercent" for="feeShare">60%</output></label>
+        <label for="feeShare">Creator fees to lock <output id="feePercent" for="feeShare">60%</output></label>
         <input type="range" id="feeShare" min="1" max="100" value="60" aria-describedby="splitSummary">
-        <p id="splitSummary" class="sr">Of 10 SOL in fees, 6 SOL goes to the buyer pool and you keep 4 SOL</p>
-        <a href="#cashback" class="cta ghost">Try the numbers</a>
+        <a href="#cashback" class="cta ghost">Calculate a buyer’s reward</a>
       </div>
     </div>
   </section>
   <section id="cashback" class="split">
-    <div class="copy reveal"><div class="micro">Cashback calculator</div>
-      <h2>What would<br>I get back?</h2>
-      <p>Try different amounts to see how the pool limits your cashback</p>
+    <div class="copy reveal"><div class="micro">Reward calculator</div>
+      <h2>How much<br>would I earn?</h2>
+      <p>Enter a purchase amount to see how much the creator would pay you from their locked fees.</p>
       <div class="numbers">
         <label>Coin<select id="estimateCoin" aria-label="Coin for estimate"></select></label>
         <label>Purchase <span><input id="purchase" aria-label="Purchase in SOL" type="number" step="any" min="0" max="1000000" value="1"> SOL</span></label>
-        <label>Cashback rate <span><input id="percent" aria-label="Cashback rate" type="number" min="0" max="10" step=".1" value="2"> %</span></label>
-        <label>Available pool <span><input id="pool" aria-label="Available pool in SOL" type="number" min="0" max="1000000" step="any" value="6"> SOL</span></label>
+        <label>Reward rate <span><input id="percent" aria-label="Reward rate" type="number" min="0" max="10" step=".1" value="2"> %</span></label>
+        <label>Locked fees <span><input id="pool" aria-label="Locked creator fees available in SOL" type="number" min="0" max="1000000" step="any" value="6"> SOL</span></label>
       </div>
       <small id="estimate" aria-live="polite">Estimate only · No funds are locked or paid out</small>
     </div>
@@ -201,22 +200,22 @@
     <div class="index-head"><h2>Coin launches</h2>
       <div class="tools">
         <label class="search"><img src="assets/magnifying-glass.svg" alt=""><input id="query" type="search" aria-label="Search coins" placeholder="Search coins"></label>
-        <select id="sort" aria-label="Sort launches"><option value="latest">Latest</option><option value="rate">Highest cashback</option><option value="share">Highest fee share</option><option value="mine">My launches</option></select>
+        <select id="sort" aria-label="Sort launches"><option value="latest">Latest</option><option value="rate">Highest reward rate</option><option value="share">Highest fee lock</option><option value="mine">My launches</option></select>
       </div>
     </div>
-    <div class="columns micro"><span>Coin</span><span>Supply</span><span>Fee share</span><span>Cashback</span><span>Network</span></div>
+    <div class="columns micro"><span>Coin</span><span>Supply</span><span>Fee lock</span><span>Reward rate</span><span>Network</span></div>
     <div id="rows" aria-live="polite"></div>
-    <small>Project names and logos are examples · Trading data and reward rates are simulated</small>
+    <small>Demo data · The fee lock sets aside part of the creator’s fees. The reward rate determines how much each buyer earns based on what they spend.</small>
   </section>
   <section class="pad" id="faq">
     <h2>Questions<span class="question-mark" aria-hidden="true">?</span></h2>
     <div class="answers">
-      <details><summary>How do I launch on Pump.fun?</summary><p>Choose Pump.fun, add your coin details and connect a Solana wallet. Review the launch and sign in your wallet. Mainnet fees and account rent are paid in SOL.<br><br>To try the flow without spending SOL, choose Local or use test SOL on Devnet.</p></details>
-      <details><summary>Where would the cashback come from?</summary><p>Each creator would share a percentage of the fees their coin generates and keep the rest<br><br>The buyer’s purchase amount would stay separate from the reward pool</p></details>
-      <details><summary>What would sellers pay?</summary><p>Slip proposes a fee of 10% on each sale. If you sold a coin for 1 SOL, the fee would be 0.10 SOL and you’d receive 0.90 SOL before other costs.<br><br>Slip doesn’t collect this fee today. Launching on Pump.fun through Slip does not enable it.</p></details>
-      <details><summary>How would a purchase qualify?</summary><p>Each confirmed buy on a supported market would count once, based on the SOL spent before network fees<br><br>Transfers, sells, self-trades and duplicate claims would be excluded</p></details>
-      <details><summary>What if the pool runs low?</summary><p>A 1 SOL purchase at 2% would return up to 0.02 SOL<br><br>If the pool held only 0.01 SOL, you’d get 0.01 SOL and rewards would pause until more fees arrive</p></details>
-      <details><summary>Does Slip pay cashback today?</summary><p>No. The calculator and terminal show examples. Creating a coin on Pump.fun does not lock fees or enable Slip payouts.</p></details>
+      <details><summary>Who pays me when I buy a coin?</summary><p>The coin’s creator. When their coin trades, they earn creator fees. With Slip, they’d lock a share of those fees to pay people who buy that coin.</p></details>
+      <details><summary>How much would I earn on a purchase?</summary><p>Suppose the creator earns 10 SOL in fees and locks 60%. That sets aside 6 SOL for all buyers.<br><br>Your reward depends on your purchase. At a 2% reward rate, buying 1 SOL worth of the coin would earn you 0.02 SOL from those locked fees.</p></details>
+      <details><summary>What if the locked fees run low?</summary><p>A reward can’t exceed the amount left in locked fees. If your reward would be 0.02 SOL and only 0.01 SOL remains, you’d get 0.01 SOL.</p></details>
+      <details><summary>What would I pay to sell?</summary><p>The proposed seller fee is 10% of the sale amount. On a 1 SOL sale, that’s 0.10 SOL. Slip doesn’t collect this fee today.</p></details>
+      <details><summary>Does Slip lock fees or pay buyers today?</summary><p>Not yet. The demo terminal and calculator show how a creator’s locked fees would pay buyers. You can try a purchase and print an example receipt without spending SOL.</p></details>
+      <details><summary>How do I launch on Pump.fun?</summary><p>Choose Pump.fun, add your coin details and connect a Solana wallet. Review the launch and sign in your wallet. Mainnet fees and account rent are paid in SOL.<br><br>Launching creates your coin. It doesn’t lock your creator fees or pay buyers.</p></details>
     </div>
   </section>
   <footer id="close">
@@ -245,9 +244,9 @@
         <fieldset hidden disabled>
           <h1 id="settingsTitle">Connect a wallet</h1>
           <div id="demoSplit">
-            <p>Preview how the fees could be split. These settings stay in this browser.</p>
-            <label class="slider">Share of creator fees <output id="shareText">60%</output><input type="range" min="1" max="100" value="60" id="share"></label>
-            <label>Cashback (%)<input type="number" step=".1" min="0.1" max="10" value="2" id="reward" required></label>
+            <p>Choose how much of your creator fees you’d lock to pay buyers. Then set the reward as a percentage of each purchase. This is a preview only.</p>
+            <label class="slider">Creator fees to lock <output id="shareText">60%</output><input type="range" min="1" max="100" value="60" id="share"></label>
+            <label>Buyer reward (% of purchase)<input type="number" step=".1" min="0.1" max="10" value="2" id="reward" required></label>
           </div>
           <p id="netInfo"></p>
           <button class="cta ghost" type="button" id="chooseWallet" aria-haspopup="dialog">Connect wallet</button>
@@ -295,14 +294,14 @@
 </dialog>
 <dialog id="pick" aria-labelledby="pickTitle">
   <button class="hide" aria-label="Close" type="button"><img src="assets/x.svg" alt=""></button>
-  <div class="micro">Cashback estimate</div>
+  <div class="micro">Buyer reward estimate</div>
   <h2 id="pickTitle">Print a receipt</h2>
   <form id="pickForm">
     <label>Coin<select id="pickCoin" aria-label="Select coin"></select></label>
     <label>Purchase in SOL<input type="number" step="any" min="0.000001" max="1000000" id="pickAmount" inputmode="decimal" value="1" required></label>
-    <div class="prop"><span>Cashback rate</span><b id="pickRate"></b></div>
-    <div class="prop"><span>Estimated return</span><b id="pickTotal"></b></div>
-    <small id="poolNote">Estimated pool of 6 SOL from 10 SOL in creator fees</small>
+    <div class="prop"><span>Reward rate</span><b id="pickRate"></b></div>
+    <div class="prop"><span>Estimated reward</span><b id="pickTotal"></b></div>
+    <small id="poolNote">Example with 6 SOL locked from 10 SOL in creator fees</small>
     <button class="cta" type="submit">Print receipt</button>
   </form>
 </dialog>

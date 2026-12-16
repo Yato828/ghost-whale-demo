@@ -58,7 +58,7 @@ function calculate(){
   const [a,r,p]=fields.map(f=>Number(f.value))
   const valid=fields.every(f=>f.value!==''&&f.validity.valid)
   const v=valid?cashback(a,r,p):0
-  out('#estimate',!valid?'Enter 0 to 1,000,000 SOL and a rate between 0 and 10%':a*r/100>p?'Estimate capped by the available pool · No payout is made':'Estimate only · No funds are locked or paid out')
+  out('#estimate',!valid?'Enter 0 to 1,000,000 SOL and a rate between 0 and 10%':a*r/100>p?'The estimate is limited to the locked fees in this example. No payment is made.':'Estimate only · No funds are locked or paid out')
   $('#print').disabled=!valid
   $('#sample').dispatchEvent(new CustomEvent('updateSlip',{detail:{symbol:$('#estimateCoin').value||samples[0].symbol,amount:a,rate:r,total:v,valid}}))
 }
@@ -104,7 +104,7 @@ function openCoin(c){
     detail.showModal()
     return
   }
-  $('#inside').innerHTML='<div class="micro">'+esc(c.net)+'</div><h2 id="coinTitle">$'+esc(c.symbol)+'</h2><p>'+esc(c.name)+'</p>'+(c.desc?'<p>'+esc(c.desc)+'</p>':'')+prop(samples.includes(c)?'Approx. supply':'Fixed supply',num(c.supply))+prop('Proposed fee share',c.share+'%')+prop('Proposed cashback',c.rate+'%')+prop('Reward on a 1 SOL buy',sol(c.rate/100))+prop('Proposed seller fee','10%')+prop('Fee on a 1 SOL sale','0.10 SOL')+'<div class="links">'+explorer(c)+safeLink(c.website,'Website')+safeLink(c.twitter,'X profile')+'</div><small>Estimates only · No active reward pool</small><button class="cta" id="try">Calculate cashback</button>'
+  $('#inside').innerHTML='<div class="micro">'+esc(c.net)+'</div><h2 id="coinTitle">$'+esc(c.symbol)+'</h2><p>'+esc(c.name)+'</p>'+(c.desc?'<p>'+esc(c.desc)+'</p>':'')+prop(samples.includes(c)?'Approx. supply':'Fixed supply',num(c.supply))+prop('Creator fees to lock',c.share+'%')+prop('For buyers per 10 SOL in fees',sol(c.share/10))+prop('Reward per purchase',c.rate+'%')+prop('Reward on a 1 SOL buy',sol(c.rate/100))+'<div class="links">'+explorer(c)+safeLink(c.website,'Website')+safeLink(c.twitter,'X profile')+'</div><small>Preview only · No fees are locked or paid out</small><button class="cta" id="try">Calculate buyer reward</button>'
   $('#try').onclick=()=>{
     detail.close()
     $('#estimateCoin').value=c.symbol
@@ -149,9 +149,9 @@ function refresh(){
   show('#demoSplit',!pump)
   $('#reward').disabled=pump
   show('#chooseWallet',c.net!=='Local')
-  out('#settingsTitle',pump?'Your wallet':'Set your split')
+  out('#settingsTitle',pump?'Your wallet':'Preview your fee lock')
   out('#shareText',val('share')+'%')
-  out('#netInfo',pump?'This wallet will be the creator on Pump.fun. You’ll pay Solana Mainnet fees and account rent. Slip will not buy any tokens or enable cashback.':
+  out('#netInfo',pump?'This wallet will be the creator on Pump.fun. You’ll pay Mainnet fees and account rent. Launching does not lock creator fees or pay buyers.':
     c.net==='Local'?'Save a listing in this browser without a wallet or an on-chain mint.':'Mint a Token-2022 test token using Devnet SOL.')
   $('#preview').dispatchEvent(new CustomEvent('updateSlip',{detail:{...c,amount:1,total:(c.rate||0)/100,launch:true}}))
 }
@@ -196,11 +196,11 @@ function review(c){
   $('#review').innerHTML=prop('Coin',c.name+' · $'+c.symbol)+prop('Supply',num(c.supply))+
     prop('Network',pump?'Pump.fun · Solana Mainnet':c.net)+
     (pump?prop('Initial purchase','0 SOL')+prop('Balance',num(plan.balance)+' SOL'):
-      prop('Proposed fee share',c.share+'%')+prop('Proposed cashback',c.rate+'%'))+
+      prop('Creator fees to lock (demo)',c.share+'%')+prop('Buyer reward per purchase',c.rate+'%'))+
     (c.net==='Local'?'':prop(wallet.name,wallet.address))+
     (pump?[['Description',c.desc],['Website',c.website],['X profile',c.twitter]].filter(x=>x[1]).map(([k,v])=>prop(k,v)).join(''):'')
-  out('#terms',pump?'Signing creates a public Pump.fun coin. Your wallet pays real SOL for account rent and network fees. Check the amounts in your wallet before signing. Slip cashback and the proposed 10% seller fee are not enabled.':
-    c.net==='Devnet'?'Mint the full supply to your wallet on Devnet and revoke mint authority. Test SOL covers fees and rent.':
+  out('#terms',pump?'Signing creates a public Pump.fun coin. Your wallet pays real SOL for account rent and network fees. Check the amounts in your wallet before signing. This launch does not lock your creator fees, pay buyers or charge sellers a Slip fee.':
+    c.net==='Devnet'?'Mint the full supply to your wallet on Devnet and revoke mint authority. Test SOL covers fees and rent. The fee lock and buyer rewards are examples only.':
     'Save this listing in your browser without a transaction, fee lock or payout.')
   $('#consent').checked=false
   $('#consent').required=pump
@@ -211,7 +211,7 @@ function step(n){
   const c=coin(),pump=isPump(c)
   out('#error','')
   out('#step','0'+(n+1)+' / 03')
-  out('#phase',['Coin details',pump?'Wallet':'Fee settings','Review'][n])
+  out('#phase',['Coin details',pump?'Wallet':'Fee lock preview','Review'][n])
   all('#create fieldset').forEach((el,i)=>el.disabled=el.hidden=i!==n)
   show('#back',n>0)
   out('#next',n<2?'Continue':pump?'Launch on Pump.fun':c.net==='Local'?'Launch locally':'Mint on Devnet')
