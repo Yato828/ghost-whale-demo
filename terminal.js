@@ -278,7 +278,18 @@
     }
     feed.append(batch)
   }
+  // The compact phone view follows the same filter as the full tape.
+  const tapeToggle = $('#tapeToggle')
+  function previewTrade(buy) {
+    out('#lastTrade', buy ? buy.coin.symbol + ' · ' + quantity.format(buy.amount) + ' SOL' : 'No buys yet')
+  }
+  tapeToggle.onclick = () => {
+    const expand = tapeToggle.getAttribute('aria-expanded') !== 'true'
+    tapeToggle.setAttribute('aria-expanded', String(expand))
+    if (expand) updateAges()
+  }
   function resetFeed() {
+    previewTrade(buys.findLast(matches))
     feed.replaceChildren()
     nextTrade = buys.length - 1
     moreRows()
@@ -308,13 +319,14 @@
     if (buy.mine) {
       resetFeed()
     } else if (matches(buy)) {
+      previewTrade(buy)
       const reading = feed.scrollTop > 0 || feed.querySelector('button:focus-visible')
       const top = feed.scrollTop
       feed.querySelector('.empty-feed')?.remove()
       feed.prepend(tradeRow(buy, true))
       const height = feed.firstElementChild.offsetHeight
       if (reading) feed.scrollTop = top + height
-      else if (!motion.matches && !paused) {
+      else if (height && !motion.matches && !paused) {
         for (const row of feed.querySelectorAll('.trade:nth-child(-n+10)')) {
           row.animate([{ transform: 'translateY(-' + height + 'px)' }, { transform: 'translateY(0)' }],
             { duration: 380, easing: 'cubic-bezier(.18,.78,.28,1)' })

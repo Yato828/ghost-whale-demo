@@ -77,9 +77,9 @@
 
 /* The market strip doubles as the demo's pair selector. */
 #terminal {
-  --rule:#ffffff17;--panel-head:clamp(49px,7.1svh,74px);
-  --strip:clamp(54px,7.9svh,80px);--space:clamp(8px,4svh - 21px,19px);
-  --gutter:clamp(16px,1.43vw,25px);scroll-margin-top:9px;
+  --rule:#ffffff17;--panel-head:46px;--strip:50px;--space:7px;
+  --trade-row:clamp(43px,3vw,46px);--column-head:26px;
+  --gutter:clamp(13px,1.1vw,18px);scroll-margin-top:9px;
   margin-inline:var(--outer);position:relative;font-variant-numeric:tabular-nums;
   font-size:14px;letter-spacing:-.02em;
 }
@@ -110,16 +110,16 @@
 }
 .market:hover {background:#ffffff05}
 .market[aria-pressed=true] {box-shadow:inset 0 -2px var(--accent);background:#789bff10}
-.market canvas {width:clamp(34px,3.1vw,58px);height:26px}
-.avatar {flex:none;width:clamp(30px,2.45vw,40px);aspect-ratio:1}
+.market canvas {width:clamp(34px,3.1vw,58px);height:21px}
+.avatar {flex:none;width:29px;aspect-ratio:1}
 .avatar img {width:100%;height:100%;display:block;object-fit:cover;border-radius:50%}
 :is(.avatar,.token) img[src$="/eth.png"] {background:#dfe5ff;object-fit:contain;padding:2px}
 :is(.avatar,.token) img[src$="/sol.png"] {background:#050608;object-fit:contain;padding:3px}
-.coin-id {display:grid;gap:3px;text-align:left;min-width:0}
+.coin-id {display:grid;gap:1px;text-align:left;min-width:0}
 .coin-id :is(b,span) {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.coin-id b {font-size:clamp(14px,1.06vw,18px);font-weight:560;letter-spacing:-.035em;line-height:1.2}
+.coin-id b {font-size:14px;font-weight:560;letter-spacing:-.035em;line-height:1.2}
 .market .coin-id {width:4.25em}
-.coin-id .change {font-size:12px;font-weight:490}
+.coin-id .change {font-size:11px;font-weight:490}
 @container (max-width: 1000px) {
   .market canvas {display:none}
   .market .coin-id {width:auto;max-width:5em}
@@ -129,7 +129,7 @@
 @container (max-width: 405px) {.market {flex-basis:33.3333%}}
 @container (max-width: 261px) {.market {flex-basis:50%}}
 @container (max-width: 189px) {.market {flex-basis:100%}}
-.create-coin {min-height:34px;padding:0 12px;font-size:13px;flex:none}
+.create-coin {min-height:31px;padding:0 12px;font-size:13px;flex:none}
 .demo-label {font-size:11px;font-weight:480;letter-spacing:.005em;color:var(--accent);padding:3px 8px;border-radius:5px;background:#789bff1c}
 .create-coin img {width:15px;filter:invert(1)}
 
@@ -137,67 +137,74 @@
 .desk {
   display:grid;grid-template-areas:"buy chart trades";
   grid-template-columns:clamp(240px,21%,312px) minmax(0,1fr) max(290px,26%);
-  min-height:clamp(334px,50svh,512px);
+  /* Limit the regular desk to five rows, independent of screen height. */
+  grid-template-rows:calc(var(--panel-head) + var(--column-head) + 5 * var(--trade-row));
 }
-.trading {grid-area:chart;min-width:0;display:flex;flex-direction:column}
-#order {grid-area:buy;min-width:0;border-right:1px solid var(--rule);display:flex;flex-direction:column}
-.tape {grid-area:trades;display:flex;flex-direction:column;position:relative;min-width:0}
+.trading {grid-area:chart;min-width:0;min-height:0;display:flex;flex-direction:column}
+#order {grid-area:buy;min-width:0;min-height:0;overflow:auto;scrollbar-width:thin;border-right:1px solid var(--rule);display:flex;flex-direction:column}
+.tape {grid-area:trades;min-height:0;display:flex;flex-direction:column;position:relative;min-width:0}
 .stats,.tape-controls,#order h3 {
   height:var(--panel-head);flex:none;display:flex;align-items:center;justify-content:space-between;
   padding-inline:var(--gutter);border-bottom:1px solid var(--rule);
 }
-#order h3,.tape-controls h2 {font:560 18px/1.2 Inter,sans-serif;letter-spacing:-.045em}
+#order h3,.tape-controls h2 {font:560 16px/1.2 Inter,sans-serif;letter-spacing:-.045em}
 #order h3 label {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #orderSymbol {color:var(--accent)}
 .order-controls,.lock-details,.order-summary {padding:var(--space) var(--gutter)}
 .sol-input {
   display:flex;align-items:center;gap:8px;background:var(--base);font-size:13px;color:var(--muted);
-  padding:0 13px;border:1px solid var(--line);height:clamp(37px,5svh,46px);border-radius:7px;
+  padding:0 13px;border:1px solid var(--line);height:34px;border-radius:7px;
 }
 .sol-input:focus-within {border-color:var(--accent)}
-#size {width:100%;min-width:0;color:var(--ink);font-size:18px;font-weight:530;appearance:textfield;outline:none}
+#size {width:100%;min-width:0;color:var(--ink);font-size:16px;font-weight:530;appearance:textfield;outline:none}
 #size::-webkit-inner-spin-button,#size::-webkit-outer-spin-button {appearance:none}
-#presets {display:flex;gap:5px;margin-top:7px}
-#presets button {flex:1;background:#ffffff06;color:#bec9dd;font-size:13px;height:clamp(27px,3.8svh,33px);border-radius:5px}
+#presets {display:flex;gap:5px;margin-top:5px}
+#presets button {flex:1;background:#ffffff06;color:#bec9dd;font-size:12px;height:26px;border-radius:5px}
 #presets button:hover {background:#ffffff0f}
 #presets button[aria-pressed=true] {color:#bfd0ff;background:#6584fc2e}
 .lock-details {border-block:1px solid var(--rule);flex:1;display:flex;flex-direction:column;justify-content:center}
 .lock-title,#lockBreakdown div,.order-summary div,#quote {display:flex;align-items:baseline;justify-content:space-between;gap:4px}
-.lock-details,.order-summary {font-size:13px;line-height:1.5;color:#b5bfd0}
+.lock-details,.order-summary {font-size:12px;line-height:1.35;color:#b5bfd0}
 #order strong,#quote b {font-weight:530;color:var(--ink);white-space:nowrap}
 #lockToggle {display:none}
 #order #marketLock,#order #buyerPool {color:var(--accent)}
 .lock-strip {
-  height:7px;background:#ffffff20;border-radius:2px;margin:7px 0 var(--space);
+  height:5px;background:#ffffff20;border-radius:1px;margin:6px 0;
   mask:repeating-linear-gradient(90deg,black 0 calc(5% - 2px),transparent calc(5% - 2px) 5%);
 }
 .lock-strip::before {content:"";width:var(--locked,60%);height:100%;background:#7698ff;transition:width .4s var(--curve)}
 .lock-details p {color:var(--muted);font-size:12px;margin-bottom:3px}
-#lockBreakdown div:last-child {margin-top:2px}
-#quote {margin-top:3px;flex-wrap:wrap}
-#quote b {color:var(--positive);font-size:14px}
-.demo-buy.cta {margin-top:var(--space);width:100%;min-height:clamp(36px,5svh,44px)}
+@media(min-width:940px) {
+  #lockBreakdown {display:grid;grid-template-columns:1fr 1fr;column-gap:6px}
+  #lockBreakdown .lock-strip {grid-column:1 / -1}
+  #lockBreakdown p {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  #lockBreakdown div:not(.lock-strip) {justify-content:flex-start;white-space:nowrap;color:var(--muted);font-size:11px}
+  #lockBreakdown div:last-child {justify-content:flex-end}
+}
+#quote {margin-top:2px;flex-wrap:wrap}
+#quote b {color:var(--positive);font-size:13px}
+.demo-buy.cta {margin-top:var(--space);width:100%;min-height:34px;font-size:13px}
 .demo-buy .icon {width:16px}
 #terminal .stats {gap:10px}
-.stats div {color:var(--muted);font-size:12px;white-space:nowrap}
-.stats strong {display:block;color:#f1f4fd;margin-top:3px;font-size:clamp(13px,1.05vw,17px);font-weight:530}
+.stats div {color:var(--muted);line-height:1.18;font-size:11px;white-space:nowrap}
+.stats strong {display:block;color:#f1f4fd;margin-top:2px;font-size:14px;font-weight:530}
 #pairInfo {display:flex;align-items:center;text-align:left;gap:10px;min-width:0}
-#pairInfo .avatar {width:36px}
-#pairInfo b {font-size:19px;color:var(--ink);letter-spacing:-.035em}
-#pairInfo .coin-id span {font-size:12px}
+#pairInfo .avatar {width:28px}
+#pairInfo b {font-size:16px;color:var(--ink);letter-spacing:-.035em}
+#pairInfo .coin-id span {font-size:11px;line-height:1.2}
 #pairInfo:hover b {color:var(--accent)}
 .chart-tools,#timeframes,#markers {display:flex;align-items:center}
 .chart-tools {
   margin:0 calc(var(--gutter) - 7px);gap:3px;
-  height:clamp(39px,5.35svh,48px);color:var(--muted);font-size:13px;
+  height:34px;flex:none;color:var(--muted);font-size:12px;
 }
-#timeframes button,#markers {height:30px;padding-inline:9px;border-radius:5px}
+#timeframes button,#markers {height:26px;padding-inline:9px;border-radius:5px}
 #timeframes [aria-pressed=true],#chartMode[aria-pressed=true] {color:#b2c7ff;background:#849fff16}
 #markers {margin-left:auto;gap:7px}
 #markers::before {content:"";width:10px;height:10px;border:1px solid;border-radius:50%}
 #markers[aria-pressed=true] {color:#b5caff}
 #markers[aria-pressed=true]::before {background:var(--accent);box-shadow:inset 0 0 0 2px var(--surface)}
-.plot {flex:1;position:relative;min-height:224px;margin:0 6px 10px var(--gutter)}
+.plot {flex:1;position:relative;min-height:0;margin:0 6px 4px var(--gutter)}
 #candles {position:absolute;inset:0;display:block;width:100%;height:100%;cursor:crosshair}
 .tape {border-left:1px solid var(--rule)}
 .tape-controls h2 {display:flex;align-items:center;gap:9px;white-space:nowrap}
@@ -217,13 +224,13 @@
   gap:5px;padding-inline:var(--gutter);text-align:right;width:100%;
 }
 .trade-grid > span:first-child {text-align:left}
-.tape-labels {font-size:11px;color:var(--muted);height:clamp(33px,4.6svh,42px);border-bottom:1px solid #ffffff0e;flex:none}
-.trade {height:clamp(47px,6.3svh,58px);font-size:13px;letter-spacing:-.015em;border-bottom:1px solid #ffffff09}
+.tape-labels {font-size:11px;color:var(--muted);height:var(--column-head);border-bottom:1px solid #ffffff0e;flex:none}
+.trade {height:var(--trade-row);font-size:13px;letter-spacing:-.015em;border-bottom:1px solid #ffffff09}
 .trade-coin {display:flex;align-items:center;gap:8px}
-.trade .avatar {width:24px}
+.trade .avatar {width:22px}
 .trade .coin-id b {font-size:13px}
 .trade time,.trade .coin-id span {display:block;font-size:11px}
-.trade time {margin-top:3px}
+.trade time {margin-top:1px}
 .trade .gain {font-weight:510;white-space:nowrap}
 .trade.personal {background:#7291ff15}
 .trade.fresh {animation:tradeEnter .9s ease-out}
@@ -240,13 +247,14 @@
 .tape-labels span {white-space:nowrap}
 .trade .gain {font-size:12px}
 #order #marketRate {color:var(--positive)}
+#tapeToggle {display:none}
 #nextMarkets:disabled {opacity:.3;cursor:default}
 .terminal-caption {
   display:flex;align-items:center;gap:clamp(16px,1.8vw,32px);color:var(--muted);
-  font-size:12px;letter-spacing:-.01em;padding:5px 0;
+  font-size:12px;letter-spacing:-.01em;padding:2px 0;
 }
 .terminal-caption p {margin-right:auto}
-.terminal-caption :is(a,button) {display:flex;align-items:center;gap:7px;padding-block:9px}
+.terminal-caption :is(a,button) {display:flex;align-items:center;gap:7px;padding-block:7px}
 .terminal-caption :is(a,button):hover {color:white}
 .terminal-caption img,.terminal-caption .icon {width:15px;height:15px}
 .terminal-caption img {filter:invert(1);opacity:.72}
@@ -255,7 +263,7 @@
 #terminal.expanded :is(.launches,#order,.tape) {display:none}
 #terminal.expanded .plot {min-height:clamp(340px,100svh - 263px,910px)}
 @media(max-width:1250px) {
-  #terminal {--gutter:15px}
+  #terminal {--gutter:13px}
   .trade .avatar {width:22px}
   .trade-coin {gap:6px}
 }
@@ -263,10 +271,7 @@
 @media(max-height:690px) and (min-width:940px) {
   .hero-intro {--art:96px;padding-block:4px 11px}
   .hero-copy {font-size:14px;margin-top:1px}
-  #terminal {--panel-head:46px;--space:7px}
-  .order-summary,.lock-details {font-size:12px}
-  .lock-strip {margin:5px 0}
-  .chart-tools {height:37px}
+  #terminal {--strip:46px;--panel-head:42px;--trade-row:42px}
 }
 @media(min-width:940px) and (max-width:1079px) {
   .desk {grid-template-columns:215px minmax(0,1fr) 258px}
@@ -278,23 +283,23 @@
   #timeframes button,#markers {padding-inline:6px}
 }
 @media(max-width:939px) {
-  #terminal {--panel-head:56px;--strip:58px;--gutter:14px}
+  #terminal {--panel-head:44px;--strip:48px;--gutter:12px}
   .desk {
     grid-template-areas:"chart trades" "buy trades";
-    grid-template-columns:minmax(0,1fr) 281px;min-height:0;
+    grid-template-columns:minmax(0,1fr) 281px;grid-template-rows:auto auto;
   }
   #pairInfo {gap:7px}
   #pairInfo .avatar {width:29px}
   #pairInfo b {font-size:16px}
   .stats strong {font-size:13px}
   .stats div {font-size:11px}
-  .chart-tools {font-size:12px;height:40px}
+  .chart-tools {height:34px}
   #timeframes button,#markers {padding-inline:6px}
-  .plot {min-height:clamp(214px,28svh,318px)}
+  .plot {min-height:170px}
   #order {
     display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);
     grid-template-areas:"label quote" "amount submit" "presets presets" "lock rate" "breakdown breakdown";
-    align-items:center;gap:8px 12px;padding:12px var(--gutter) 4px;
+    align-items:center;gap:5px 12px;padding:8px var(--gutter) 1px;
     border:0;border-top:1px solid var(--rule);
   }
   #order h3 {grid-area:label;height:auto;border:0;justify-content:flex-start;gap:8px;font-size:16px;padding:0}
@@ -303,10 +308,10 @@
   .sol-input {grid-area:amount;min-width:0;height:39px;padding-inline:10px}
   #size {font-size:16px}
   #presets {grid-area:presets;gap:7px;margin:0}
-  #presets button {height:28px}
+  #presets button {height:26px}
   #quote {grid-area:quote;margin:0;justify-content:flex-end;line-height:1.1;font-size:11px}
   #quote b {font-size:12px}
-  .demo-buy.cta {grid-area:submit;margin:0;min-height:39px}
+  .demo-buy.cta {grid-area:submit;margin:0;min-height:36px}
   .lock-title {grid-area:lock;position:relative;align-items:center;justify-content:flex-start;gap:6px;height:26px}
   .order-summary .reward-rate {grid-area:rate;justify-content:flex-end;gap:6px}
   #lockToggle {display:flex;align-items:center;color:var(--muted)}
@@ -321,7 +326,7 @@
 }
 @media(max-width:759px) {
   .terminal-frame {border-radius:12px}
-  #terminal {--strip:55px;--panel-head:52px;--gutter:12px}
+  #terminal {--strip:46px;--panel-head:43px;--gutter:12px}
   .launches {gap:3px;padding-right:5px}
   .market {gap:5px}
   .market .avatar {width:26px}
@@ -331,16 +336,23 @@
   .market-tools .icon-key {width:30px}
   .create-coin {display:none}
   .desk {display:flex;flex-direction:column}
-  .plot {min-height:clamp(156px,22svh,255px);margin-bottom:7px}
-  .tape {height:390px;border:0;border-top:1px solid var(--rule)}
-  .tape-controls {height:45px}
-  .tape-controls h2 {font-size:16px}
-  .tape-labels {height:30px}
-  .trade {height:48px}
+  .plot {min-height:clamp(146px,36vw,175px);margin-bottom:4px}
+  .tape {height:calc(41px + var(--column-head) + 5 * var(--trade-row));border:0;border-top:1px solid var(--rule)}
+  .tape-controls {height:40px}
+  .tape-controls h2 {font-size:14px;gap:6px}
+  #tapeToggle {display:flex;align-items:center;justify-content:flex-end;height:100%;gap:8px;margin-left:5px;color:var(--muted)}
+  #tapeToggle .icon {width:15px;height:15px}
+  #lastTrade {font-size:12px;font-weight:490;color:var(--ink);white-space:nowrap}
+  #tapeToggle[aria-expanded=true] .icon {transform:rotate(180deg)}
+  #tapeToggle[aria-expanded=true] #lastTrade {display:none}
+  #tapeToggle[aria-expanded=false] {flex:1}
+  .tape:has(#tapeToggle[aria-expanded=false]) {height:auto}
+  .tape:has(#tapeToggle[aria-expanded=false]) :is(.tape-labels,#buys,#jumpLatest,.filter-wrap,#feedPause) {display:none}
+  .tape:has(#tapeToggle[aria-expanded=false]) .tape-controls {border:0}
   .trade .avatar {width:25px}
   .trade-coin {gap:9px}
   .trade .gain {font-size:13px}
-  .terminal-caption {flex-wrap:wrap;gap:3px 10px;justify-content:space-between;padding-top:12px}
+  .terminal-caption {flex-wrap:wrap;gap:1px 10px;justify-content:space-between;padding-top:8px}
   .terminal-caption p {width:100%}
   .terminal-caption :is(button,a) {gap:4px;font-size:11px}
 }
@@ -353,7 +365,7 @@
 }
 @media(max-width:380px) {
   #terminal {--gutter:9px}
-  #order {row-gap:6px}
+  #order {row-gap:4px}
   .lock-title,.reward-rate {font-size:11px}
   #quote {flex-direction:column;align-items:flex-end;gap:2px}
   .chart-tools {gap:0}
@@ -367,5 +379,5 @@
 @media(max-width:759px) and (max-height:715px) {
   .hero-intro {--art:84px;padding-block:8px 11px}
   .hero-copy {font-size:13px;margin-top:6px}
-  .plot {min-height:148px}
+  .plot {min-height:142px}
 }

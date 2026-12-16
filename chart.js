@@ -56,11 +56,14 @@ class SlipChart {
   layout(w, h) {
     const { transition } = this
     const mobile = w < 480
+    const compact = h <= 225
     const axis = mobile ? 10 : 11
     const right = w - (mobile ? 61 : 74)
-    const floor = h - 24
-    const volumeHeight = Math.round(h * 0.13)
-    const bottom = floor - volumeHeight - 26
+    const top = compact ? 12 : 16
+    const floor = h - (compact ? 22 : 24)
+    const volumeHeight = Math.round(h * (compact ? .10 : .13))
+    const markerGap = compact ? (this.showBuys ? 22 : 8) : 26
+    const bottom = floor - volumeHeight - markerGap
     const gutter = mobile ? 16 : 28
     const slots = Math.min(94, Math.max(1, Math.round((right - gutter) / (mobile ? 6.3 : 7.8))))
     const step = (right - gutter) / slots
@@ -81,14 +84,14 @@ class SlipChart {
     const maxVol = blend('volume', Math.max(...visible.map(bar => bar.volume), 0.001))
     this.limits = { high, low, volume: maxVol }
     const range = Math.max(high - low, high * 0.003, 0.001)
-    const scale = (bottom - 16) / range
+    const scale = (bottom - top) / range
     const x = i => Math.round(right - gutter - (bars.length - 1 - i - slide) * step) + 0.5
-    const y = price => 16 + (high - price) * scale
+    const y = price => top + (high - price) * scale
     const unit = high >= 1e12 ? 1e12 : high >= 1e9 ? 1e9 : high >= 1e6 ? 1e6 : high >= 1e3 ? 1e3 : 1
     const suffix = { 1: '', 1e3: 'K', 1e6: 'M', 1e9: 'B', 1e12: 'T' }[unit]
     const precision = range < unit * .02 ? 4 : range < unit ? 3 : range < unit * 10 ? 2 : 1
     const cap = price => '$' + Number((price / unit).toFixed(precision)) + suffix
-    return { mobile, axis, right, floor, volumeHeight, bottom, step, width, elapsed, bars,
+    return { mobile, compact, axis, right, top, floor, volumeHeight, bottom, step, width, elapsed, bars,
       last, high, scale, maxVol, x, y, cap }
   }
 
@@ -117,15 +120,17 @@ class SlipChart {
   }
 
   grid(layout, cursorX) {
-    const { mobile, right, floor, bottom, step, bars, last, high, scale, x, y, cap } = layout
+    const { mobile, compact, right, floor, bottom, step, bars, last, high, scale, x, y, cap } = layout
     const ctx = this.ctx
     const w = this.canvas.clientWidth
     const grid = '#20242d'
     const label = '#8c97aa'
-    const rawStep = (mobile ? 33 : 42) / scale
+    const rawStep = (compact ? (mobile ? 24 : 29) : mobile ? 33 : 42) / scale
     const base = 10 ** Math.floor(Math.log10(rawStep))
     const unit = [1, 2, 2.5, 5, 10].find(n => n * base >= rawStep) * base
-    for (let price = Math.floor((high + 8 / scale) / unit) * unit; y(price) < bottom + 24; price -= unit) {
+    const firstPrice = Math.floor((high + (compact ? 5 : 8) / scale) / unit) * unit
+    const gridBottom = bottom + (compact ? 9 : 24)
+    for (let price = firstPrice; y(price) < gridBottom; price -= unit) {
       const row = Math.round(y(price)) + 0.5
       this.line(0, row, right, row, grid)
       if (Math.abs(row - y(last.close)) > 20 && price > 0) {
@@ -199,20 +204,21 @@ class SlipChart {
     })
   }
 
-  markers({ right, bars, x, y }) {
+  markers({ right, bars, x, y, compact }) {
     const ctx = this.ctx
     const anchor = bar => y(this.mode === 'candles' ? bar.low : bar.close)
     let nextMarker = Infinity
     let marked = 0
     const gap = Math.min(99, right / 4)
-    for (let i = bars.length - 1; i >= 0 && marked < 3; i--) {
+    const limit = compact && right < 350 ? 2 : 3
+    for (let i = bars.length - 1; i >= 0 && marked < limit; i--) {
       const cx = x(i)
       if (!bars[i].buyer || cx < 12 || cx > right - 10 || nextMarker - cx < gap) continue
       const nearby = bars.slice(Math.max(0, i - 2), i + 3)
-      const cy = Math.max(...nearby.map(anchor)) + 17
+      const cy = Math.max(...nearby.map(anchor)) + (compact ? 13 : 17)
       this.line(cx, anchor(bars[i]) + 2, cx, cy, '#668cfe99')
       ctx.beginPath()
-      ctx.arc(cx, cy, 8.5, 0, Math.PI * 2)
+      ctx.arc(cx, cy, compact ? 7.5 : 8.5, 0, Math.PI * 2)
       ctx.fillStyle = '#192954'
       ctx.fill()
       ctx.strokeStyle = '#6c96ff'
@@ -280,12 +286,13 @@ class SlipChart {
     this.line(0, cursor.y, right, cursor.y, '#8c97aabc')
     ctx.setLineDash([])
     if (cursor.y >= 10 && cursor.y < bottom && Math.abs(priceY - cursor.y) > 21) {
-      const price = high - (cursor.y - 16) / scale
+      const price = high - (cursor.y - layout.top) / scale
       this.tag(cap(price), (w + right) / 2, cursor.y, '#38455e', '#fff', w - right - 4)
     }
     this.tag(this.clock(bar), cursorX, h - 11, '#38455e', '#fff', 65)
     const buyer = this.showBuys && bar.buyer ? '  ·  ' + bar.buyer : ''
     const readout = cap(bar.close) + '  ·  ' + bar.volume.toFixed(2) + ' SOL' + buyer
-    this.tag(readout, right / 2, cursor.y < 55 ? floor - 14 : 14, '#27334a', '#eef2ff', right - 12)
+    const tagY = cursor.y < (layout.compact ? floor / 2 : 55) ? floor - 14 : 14
+    this.tag(readout, right / 2, tagY, '#27334a', '#eef2ff', right - 12)
   }
 }

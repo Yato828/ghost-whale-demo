@@ -10,20 +10,20 @@
 <link rel="icon" href="assets/receipt-fill.svg">
 <link rel="preload" href="assets/thermal.webp" as="image">
 <link rel="preload" href="assets/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="studio.css?v=hero3">
-<link rel="stylesheet" href="form.css?v=hero3">
-<link rel="stylesheet" href="press.css?v=hero3">
-<link rel="stylesheet" href="terminal.css?v=hero3">
-<link rel="stylesheet" href="fees.css?v=hero3">
-<link rel="stylesheet" href="ending.css?v=hero3">
-<link rel="stylesheet" href="launch-theme.css?v=hero3">
+<link rel="stylesheet" href="studio.css?v=compact4">
+<link rel="stylesheet" href="form.css?v=compact4">
+<link rel="stylesheet" href="press.css?v=compact4">
+<link rel="stylesheet" href="terminal.css?v=compact4">
+<link rel="stylesheet" href="fees.css?v=compact4">
+<link rel="stylesheet" href="ending.css?v=compact4">
+<link rel="stylesheet" href="launch-theme.css?v=compact4">
 <link rel="preload" href="assets/code.svg" as="image">
 <script defer src="wallet.js"></script>
-<script defer src="studio.js?v=hero3"></script>
-<script defer src="printer.js?v=hero3"></script>
-<script defer src="market.js?v=hero3"></script>
-<script defer src="chart.js?v=hero3"></script>
-<script defer src="terminal.js?v=hero3"></script>
+<script defer src="studio.js?v=compact4"></script>
+<script defer src="printer.js?v=compact4"></script>
+<script defer src="market.js?v=compact4"></script>
+<script defer src="chart.js?v=compact4"></script>
+<script defer src="terminal.js?v=compact4"></script>
 <script defer src="fees.js?v=3"></script>
 <script defer src="ending.js?v=3"></script>
 </head>
@@ -112,11 +112,11 @@
                 Creator fee lock<strong id="marketLock"></strong>
                 <button type="button" id="lockToggle" aria-label="Creator fee breakdown" aria-controls="lockBreakdown" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="assets/terminal-icons.svg#ChevronDown"/></svg></button>
               </div>
-              <div id="lockBreakdown">
+              <div id="lockBreakdown" title="From 10 SOL in creator fees">
                 <div class="lock-strip" aria-hidden="true"></div>
                 <p>From 10 SOL in creator fees</p>
-                <div>Locked for buyers<strong id="buyerPool"></strong></div>
-                <div>Creator keeps<strong id="creatorPool"></strong></div>
+                <div>Buyers<strong id="buyerPool"></strong></div>
+                <div>Creator<strong id="creatorPool"></strong></div>
               </div>
             </div>
             <div class="order-summary">
@@ -135,6 +135,10 @@
                 <svg class="icon" aria-hidden="true"><use href="assets/terminal-icons.svg#ChevronDown"/></svg>
               </label>
               <button id="feedPause" class="icon-key" aria-label="Pause terminal"><svg class="icon" aria-hidden="true"><use href="assets/terminal-icons.svg#Pause"/></svg></button>
+              <button id="tapeToggle" type="button" aria-expanded="false" aria-controls="buys" aria-label="Purchase history">
+                <span id="lastTrade"></span>
+                <svg class="icon" aria-hidden="true"><use href="assets/terminal-icons.svg#ChevronDown"/></svg>
+              </button>
             </div>
             <div class="trade-grid tape-labels"><span>Coin / Buyer</span><span>Buy (SOL)</span><span>Reward (SOL)</span></div>
             <div id="buys" role="region" aria-label="Purchase receipts" tabindex="0"></div>
