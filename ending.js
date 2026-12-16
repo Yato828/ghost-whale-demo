@@ -9,7 +9,7 @@
       const open = !row.open || row.classList.contains('closing')
       const start = row.getBoundingClientRect().height
       animation?.cancel()
-      const still = paused || motion.matches
+      const still = motion.matches
       row.open = open || !still
       row.classList.toggle('closing', !open && !still)
       if (still) return

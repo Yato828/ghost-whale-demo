@@ -104,8 +104,6 @@
       this.el=el;this.id=128;this.ctx=el.querySelector('canvas').getContext('2d')
       this.data=reading();this.sheet=null;this.frame=0
       this.status=el.querySelector('.sr')
-      this.button=el.querySelector('.printer')
-      this.button.onclick=()=>this.print()
       el.addEventListener('feed',()=>this.print())
       el.addEventListener('updateSlip',ev=>this.set(ev.detail))
       this.set(this.data)
@@ -128,7 +126,7 @@
       const previous=this.sheet
       this.id=++serial
       this.set(data)
-      if(paused||motion.matches)return
+      if(motion.matches)return
       this.el.classList.add('feeding')
       const start=performance.now()
       const frame=now=>{
@@ -156,7 +154,9 @@
   function repaint(){deviceById.forEach(printer=>{if(!printer.frame)printer.set(printer.data)})}
   barcode.addEventListener('load',repaint)
   Promise.all([document.fonts.load('italic 900 82px Inter'),document.fonts.load('820 115px Inter')]).then(repaint).catch(()=>{})
-  document.addEventListener('motionChange',()=>deviceById.forEach(p=>p.set(p.data)))
+  motion.addEventListener('change',()=>{
+    if(motion.matches)deviceById.forEach(p=>{if(p.frame)p.set(p.data)})
+  })
   function listCoins(){
     for(const choice of [$('#pickCoin'),$('#estimateCoin')]){
       const selected=choice.value||samples[0].symbol
@@ -197,7 +197,7 @@
     const total=cashback(amount,coin.rate,coin.share/10)
     main.print({symbol:coin.symbol,rate:coin.rate,amount,total,demo:true})
   })
-  main.button.onclick=()=>{
+  $('#heroPress .printer').onclick=()=>{
     if(main.frame)return
     followFeed=false
     const coins=demoCoins(),i=coins.findIndex(c=>c.symbol===main.data.symbol)
@@ -208,12 +208,6 @@
   }
   $('#estimateCoin').onchange=()=>{
     sync(lookup('#estimateCoin'),$('#purchase').value||1);sample.print()
-  }
-  $('#print').onclick=()=>{
-    if(sample.data.valid===false)return
-    followFeed=false
-    sample.print()
-    main.set(sample.data)
   }
   $('#customize').onclick=()=>{
     followFeed=false

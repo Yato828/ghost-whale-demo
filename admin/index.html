@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ru" data-publisher="github">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="dark">
+  <title>Slip · Управление адресом</title>
+  <link rel="icon" href="../assets/receipt-fill.svg">
+  <link rel="stylesheet" href="admin.css?v=1">
+  <script defer src="../contract.js?v=slipca1"></script>
+  <script defer src="admin.js?v=1"></script>
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <span class="logo">Slip</span><span class="scope">Админка</span>
+      <a class="view" href="https://yato828.github.io/ghost-whale-demo/" target="_blank" rel="noopener noreferrer">Открыть сайт <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+  <main>
+    <h1>Адрес контракта</h1>
+    <p>Плашка CA в шапке Slip. По нажатию посетитель скопирует полный адрес токена.</p>
+    <div class="published">
+      <div class="row">
+        <h2>Текущий адрес</h2>
+        <button id="refresh" type="button">Обновить</button>
+      </div>
+      <code id="current">Загрузка…</code>
+    </div>
+    <form id="edit" autocomplete="off">
+      <fieldset id="fields" disabled>
+        <label for="address">Новый адрес токена Solana</label>
+        <input id="address" spellcheck="false" autocapitalize="none" autocorrect="off" aria-describedby="hint validation" placeholder="Публичный адрес (mint)" required>
+        <p id="hint">Только публичный адрес. Секретный ключ и фраза восстановления не нужны.</p>
+        <p id="validation" role="alert" hidden></p>
+        <label class="check"><input type="checkbox" id="unset">Убрать адрес и показать TBA</label>
+        <div class="preview row">
+          <span>В шапке сайта</span>
+          <span class="badge"><b>CA</b><span id="preview">TBA</span>
+            <svg id="copyIcon" hidden aria-hidden="true" viewBox="0 0 20 20"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M4 13H3.8A1.8 1.8 0 0 1 2 11.2V4a2 2 0 0 1 2-2h7.2A1.8 1.8 0 0 1 13 3.8V4"/></svg>
+          </span>
+        </div>
+        <button id="review" class="primary" type="submit" disabled>Проверить перед публикацией</button>
+      </fieldset>
+    </form>
+    <section id="confirmation" hidden>
+      <h2 id="reviewTitle">Проверьте адрес перед публикацией</h2>
+      <code id="full"></code>
+      <a id="explorer" target="_blank" rel="noopener noreferrer">Открыть в Solana Explorer ↗</a>
+      <p id="instructions"></p>
+      <div class="buttons">
+        <button id="back" class="secondary" type="button">Назад</button>
+        <button id="save" class="primary" type="button" hidden>Опубликовать</button>
+        <a id="github" class="primary" href="https://github.com/Yato828/ghost-whale-demo/edit/main/contract.txt" target="_blank" rel="noopener noreferrer" hidden>Скопировать и открыть GitHub ↗</a>
+      </div>
+    </section>
+    <p id="status" role="status" hidden></p>
+    <footer id="source"></footer>
+  </main>
+</body>
+</html>

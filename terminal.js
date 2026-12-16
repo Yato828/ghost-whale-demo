@@ -19,7 +19,6 @@
   let interval = 5
   let mode = 'candles'
   let showBuys = true
-  let running = !paused
   let visible = false
   let timer
   let lastPrint = now
@@ -100,7 +99,7 @@
   nextMarkets.onclick = () => {
     const limit = marketList.scrollWidth - marketList.clientWidth
     const offset = marketList.scrollLeft >= limit - 2 ? 0 : marketList.scrollLeft + marketList.clientWidth
-    marketList.scrollTo({left:offset, behavior:paused ? 'instant' : 'smooth'})
+    marketList.scrollTo({left:offset, behavior:motion.matches ? 'instant' : 'smooth'})
   }
   marketList.addEventListener('scroll', updatePaging, {passive:true})
   new ResizeObserver(updatePaging).observe(marketList)
@@ -326,7 +325,7 @@
       feed.prepend(tradeRow(buy, true))
       const height = feed.firstElementChild.offsetHeight
       if (reading) feed.scrollTop = top + height
-      else if (height && !motion.matches && !paused) {
+      else if (height && !motion.matches) {
         for (const row of feed.querySelectorAll('.trade:nth-child(-n+10)')) {
           row.animate([{ transform: 'translateY(-' + height + 'px)' }, { transform: 'translateY(0)' }],
             { duration: 380, easing: 'cubic-bezier(.18,.78,.28,1)' })
@@ -367,7 +366,7 @@
     current.tick(now, buy)
     record(buy)
     updateMarketRows()
-    draw(!paused)
+    draw(!motion.matches)
     printBuy(buy)
     const button = $('.demo-buy')
     setIcon(button, 'Check', 'Demo buy')
@@ -388,27 +387,12 @@
     record(buy)
     updateMarketRows()
     draw(!motion.matches)
-    if (market === current && now - lastPrint > 8500) printBuy(buy, true)
+    if (!motion.matches && market === current && now - lastPrint > 8500) printBuy(buy, true)
   }
   function schedule() {
     clearInterval(timer)
-    terminal.classList.toggle('frozen', !running)
-    setIcon($('#feedPause'), running ? 'Pause' : 'Play', running ? 'Pause terminal' : 'Play terminal')
-    if (running && visible && !document.hidden && !receipt.open) timer = setInterval(step, 1500)
+    if (visible && !document.hidden && !receipt.open) timer = setInterval(step, 1500)
   }
-  $('#feedPause').onclick = () => {
-    if (paused) setMotionPaused(false)
-    else {
-      running = !running
-      if (!running) draw()
-      schedule()
-    }
-  }
-  document.addEventListener('motionChange', () => {
-    running = !paused
-    draw()
-    schedule()
-  })
   document.addEventListener('visibilitychange', schedule)
   receipt.addEventListener('close', schedule)
   // Both views use the same demo trades, including the hero printer.

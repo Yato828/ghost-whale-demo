@@ -8,29 +8,25 @@ const sol=n=>Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFr
 const prop=(s,v)=>'<div class="prop"><span>'+s+'</span><b>'+esc(v)+'</b></div>'
 const safeLink=(url,name)=>/^https:\/\//i.test(url)?'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+name+'</a>':''
 const motion=matchMedia('(prefers-reduced-motion: reduce)')
-let paused=motion.matches
 let tick=0
 function scrollEffect(){
   tick=0
   $('#top').classList.toggle('compact',scrollY>45)
-  if(!paused&&scrollY<innerHeight*1.6) $('.stage').style.setProperty('--scroll',scrollY+'px')
+  if(!motion.matches&&scrollY<innerHeight*1.6) $('.stage').style.setProperty('--scroll',scrollY+'px')
 }
 addEventListener('scroll',()=>{if(!tick)tick=requestAnimationFrame(scrollEffect)},{passive:true})
 $('.hero-intro').onpointermove=e=>{
-  if(paused||e.pointerType!=='mouse')return
+  if(motion.matches||e.pointerType!=='mouse')return
   const scene=$('.stage')
   const box=scene.getBoundingClientRect()
   scene.style.setProperty('--mx',((e.clientX/innerWidth)-.5)*22+'px')
   scene.style.setProperty('--my',(((e.clientY-box.top)/box.height)-.5)*12+'px')
 }
-function setMotionPaused(value){
-  paused=value
-  document.body.classList.toggle('still',paused);document.dispatchEvent(new Event('motionChange'))
-  $('.motion img').src='assets/'+(paused?'play':'pause')+'.svg'
-  out('.motion span',paused?'Play motion':'Pause motion')
-}
-$('.motion').onclick=()=>setMotionPaused(!paused)
-motion.addEventListener('change',e=>setMotionPaused(e.matches))
+motion.addEventListener('change',()=>{
+  const scene=$('.stage')
+  for(const key of ['--mx','--my','--scroll'])scene.style.removeProperty(key)
+  scrollEffect()
+})
 function issue(el){
   el.dispatchEvent(new CustomEvent('feed'))
 }
@@ -60,11 +56,9 @@ function calculate(){
   const valid=fields.every(f=>f.value!==''&&f.validity.valid)
   const v=valid?cashback(a,r,p):0
   out('#estimate',!valid?'Enter 0 to 1,000,000 SOL and a rate between 0 and 10%':a*r/100>p?'The estimate is limited to the locked fees in this example. No payment is made.':'Estimate only · No funds are locked or paid out')
-  $('#print').disabled=!valid
   $('#sample').dispatchEvent(new CustomEvent('updateSlip',{detail:{symbol:$('#estimateCoin').value||samples[0].symbol,amount:a,rate:r,total:v,valid}}))
 }
 all('.numbers input').forEach(el=>el.oninput=calculate)
-$('#print').onclick=()=>issue($('#sample'))
 // Project icons identify the examples. Rates, splits and market activity are simulated.
 const samples=[
   ['Bitcoin','BTC','btc.png',60,2,20.12e6],

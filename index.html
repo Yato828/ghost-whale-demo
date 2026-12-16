@@ -10,22 +10,23 @@
 <link rel="icon" href="assets/receipt-fill.svg">
 <link rel="preload" href="assets/thermal.webp" as="image">
 <link rel="preload" href="assets/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="studio.css?v=compact4">
-<link rel="stylesheet" href="form.css?v=compact4">
-<link rel="stylesheet" href="press.css?v=compact4">
-<link rel="stylesheet" href="terminal.css?v=compact4">
-<link rel="stylesheet" href="fees.css?v=compact4">
-<link rel="stylesheet" href="ending.css?v=compact4">
-<link rel="stylesheet" href="launch-theme.css?v=compact4">
+<link rel="stylesheet" href="studio.css?v=slipca1">
+<link rel="stylesheet" href="form.css?v=slipca1">
+<link rel="stylesheet" href="press.css?v=slipca1">
+<link rel="stylesheet" href="terminal.css?v=slipca1">
+<link rel="stylesheet" href="fees.css?v=slipca1">
+<link rel="stylesheet" href="ending.css?v=slipca1">
+<link rel="stylesheet" href="launch-theme.css?v=slipca1">
 <link rel="preload" href="assets/code.svg" as="image">
+<script defer src="contract.js?v=slipca1"></script>
 <script defer src="wallet.js"></script>
-<script defer src="studio.js?v=compact4"></script>
-<script defer src="printer.js?v=compact4"></script>
-<script defer src="market.js?v=compact4"></script>
-<script defer src="chart.js?v=compact4"></script>
-<script defer src="terminal.js?v=compact4"></script>
-<script defer src="fees.js?v=3"></script>
-<script defer src="ending.js?v=3"></script>
+<script defer src="studio.js?v=slipca1"></script>
+<script defer src="printer.js?v=slipca1"></script>
+<script defer src="market.js?v=slipca1"></script>
+<script defer src="chart.js?v=slipca1"></script>
+<script defer src="terminal.js?v=slipca1"></script>
+<script defer src="fees.js?v=slipca1"></script>
+<script defer src="ending.js?v=slipca1"></script>
 </head>
 <body>
 <header id="top">
@@ -34,6 +35,12 @@
     <a href="#terminal">Terminal</a><a href="#fees">Fee lock</a><a href="#cashback">Rewards</a><a href="#coins">Coins</a><a href="#faq">Questions</a>
   </div>
   <div class="top-actions">
+    <button id="contractBadge" type="button" disabled aria-label="Contract address not announced">
+      <span class="ca-key">CA</span>
+      <span class="ca-value">TBA</span>
+      <svg class="icon" aria-hidden="true" viewBox="0 0 20 20"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M4 13H3.8A1.8 1.8 0 0 1 2 11.2V4a2 2 0 0 1 2-2h7.2A1.8 1.8 0 0 1 13 3.8V4"/></svg>
+    </button>
+    <span class="sr" id="caNotice" role="status"></span>
     <button class="menu" aria-label="Menu" aria-expanded="false" aria-controls="navigation"><img src="assets/list.svg" alt=""></button>
     <button class="cta ghost" type="button" id="walletButton" aria-haspopup="dialog">Connect wallet</button>
     <a class="cta" id="start" href="#launch">Launch app</a>
@@ -134,7 +141,6 @@
                 </select>
                 <svg class="icon" aria-hidden="true"><use href="assets/terminal-icons.svg#ChevronDown"/></svg>
               </label>
-              <button id="feedPause" class="icon-key" aria-label="Pause terminal"><svg class="icon" aria-hidden="true"><use href="assets/terminal-icons.svg#Pause"/></svg></button>
               <button id="tapeToggle" type="button" aria-expanded="false" aria-controls="buys" aria-label="Purchase history">
                 <span id="lastTrade"></span>
                 <svg class="icon" aria-hidden="true"><use href="assets/terminal-icons.svg#ChevronDown"/></svg>
@@ -149,7 +155,6 @@
       <div class="terminal-caption">
         <p>Market data, trades and rewards are simulated.</p>
         <button id="customize" type="button"><svg class="icon" aria-hidden="true"><use href="assets/terminal-icons.svg#Printer"/></svg>Print a receipt</button>
-        <button class="motion"><img src="assets/pause.svg" alt=""><span>Pause motion</span></button>
         <a class="learn" href="#about">How it works<img src="assets/caret-down.svg" alt=""></a>
       </div>
     </section>
@@ -176,7 +181,6 @@
           </div>
         </div>
       </div>
-      <button type="button" id="replaySplit" class="micro"><img src="assets/arrows-clockwise.svg" alt="">Replay split</button>
     </figure>
     <div class="copy">
       <div class="fee-intro">
@@ -205,13 +209,12 @@
     </div>
     <div class="printplace">
       <div class="device" id="sample">
-          <button type="button" class="printer" aria-label="Print this estimate again" title="Print this estimate again">
+          <div class="printer" aria-hidden="true">
             <img class="chassis" src="assets/thermal.webp" width="1254" height="1254" alt="" fetchpriority="high">
             <canvas width="1420" height="1720" aria-hidden="true"></canvas>
-          </button>
+          </div>
           <span class="sr" role="status"></span>
         </div>
-      <button id="print" class="micro"><img src="assets/arrows-clockwise.svg" alt="">Print again</button>
     </div>
   </section>
   <section id="coins" class="pad">
@@ -283,10 +286,10 @@
     </div>
     <div class="proof">
       <div class="device" id="preview">
-          <button type="button" class="printer" aria-label="Print current launch settings" title="Print current launch settings">
+          <div class="printer" aria-hidden="true">
             <img class="chassis" src="assets/thermal.webp" width="1254" height="1254" alt="" fetchpriority="high">
             <canvas width="1420" height="1720" aria-hidden="true"></canvas>
-          </button>
+          </div>
           <span class="sr" role="status"></span>
         </div>
     </div>

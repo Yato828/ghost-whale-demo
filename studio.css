@@ -70,8 +70,8 @@ nav a+a{border-top:1px solid var(--line)}
 .primary-links {display:flex;align-items:center;gap:clamp(20px,2.1vw,37px);font-size:14px;font-weight:480;letter-spacing:-.02em}
 .primary-links a { opacity:.73 }
 .primary-links a:hover,.primary-links a:focus {opacity:1}
-@media(min-width:920px){ #top .menu { display:none } }
-@media(max-width:919px){ .primary-links { display:none } }
+@media(min-width:1040px){ #top .menu { display:none } }
+@media(max-width:1039px){ .primary-links { display:none } }
 
 
 #top .menu {height:36px;width:36px}
@@ -90,6 +90,41 @@ nav a+a{border-top:1px solid var(--line)}
   #top #walletButton.connected:after {background:#df2960}
 }
 @media(max-width:380px){#top .brand{font-size:33px}}
+#contractBadge {
+  display:flex;align-items:center;gap:9px;height:36px;padding:0 11px;
+  border:1px solid #91acff35;border-radius:8px;background:#789bff0e;
+  font:12px/1 Mono,monospace;color:#eff3ff;letter-spacing:0;white-space:nowrap;
+}
+#contractBadge:disabled{cursor:default}
+#contractBadge:enabled:hover {background:#789bff1e;border-color:#91acff69}
+#contractBadge .ca-key {color:var(--accent);font:550 12px/1 Inter,sans-serif;letter-spacing:.01em}
+#contractBadge .ca-value {border-left:1px solid #ffffff2b;padding-left:9px}
+#contractBadge .icon {width:14px;height:14px;stroke-width:1.5;color:var(--muted)}
+#contractBadge:disabled .icon {display:none}
+#contractBadge.copied {color:var(--positive);border-color:#29d6a24a}
+@media(min-width:1040px) and (max-width:1220px){
+  #top {gap:20px}
+  .primary-links {gap:16px;font-size:13px}
+  #top .cta {padding-inline:13px}
+}
+@media(max-width:680px){
+  #top {gap:6px}
+  #top .top-actions {gap:5px}
+  #top .cta {font-size:12px;padding-inline:11px}
+  #contractBadge {gap:6px;padding:0 8px;font-size:11px;height:34px}
+  #contractBadge .ca-key {font-size:11px}
+  #contractBadge .ca-value {padding-left:6px}
+}
+@media(max-width:420px){
+  #top .top-actions {gap:3px}
+  #top #start {padding-inline:9px}
+  #contractBadge {gap:5px;padding:0 6px}
+  #contractBadge .ca-value {padding-left:5px}
+}
+@media(max-width:365px){
+  #top .menu,#top #walletButton {width:31px}
+  #contractBadge:enabled .icon {display:none}
+}
 #home{position:relative;isolation:isolate;padding-top:var(--mast)}
 .stage{position:absolute;inset:0;pointer-events:none;perspective:1200px;z-index:-1}
 .float{position:absolute;top:var(--t);left:var(--l);width:var(--w);translate:-50% -50%;transform:translate3d(calc(var(--mx,0px) * var(--depth,1)),calc(var(--my,0px) * var(--depth,1) + var(--scroll,0px) * var(--speed,.1)),0);transition:transform .65s ease-out;}
@@ -126,11 +161,9 @@ nav a+a{border-top:1px solid var(--line)}
   background:linear-gradient(calc(127deg - var(--axis)),#ffffff78,transparent 34%,#fff2 50%,transparent 60%,#131e4629);
   box-shadow:inset 0 2px 3px #04143454,inset 0 -1px 1px #ffffffbd;
 }
-#print{display:flex;align-items:center;gap:9px}
 @keyframes open{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
-.still .float{transition:none}
 h2,.work h1{font-size:clamp(44px,5.4vw,114px);font-weight:490;line-height:1.02;letter-spacing:-.074em}
-.statement{display:grid;place-items:center;text-align:center;padding:clamp(106px,12vw,212px) var(--edge)}
+.statement{display:grid;place-items:center;text-align:center;padding:clamp(56px,5.3vw,96px) var(--edge) clamp(100px,10vw,180px)}
 .statement h2{max-width:17em;font-size:clamp(38px,4.35vw,94px);line-height:1.11;text-wrap:balance;margin:auto}
 em{font-style:normal;color:var(--accent)}
 .statement .cta{margin-top:2.4rem}
@@ -174,8 +207,6 @@ small{display:block;font-size:clamp(14px,1vw,19px);font-weight:420;letter-spacin
 .cut{text-align:center;border-top:1.5px dashed;padding-top:5cqw;margin-top:5cqw}
 .ticket output{display:block;text-align:center;font:755 10cqw/1.15 Inter;letter-spacing:-.069em;margin:2.5cqw 0 5cqw}
 .barcode{width:100%}
-#print{color:white;min-height:44px}
-#print img{filter:invert(1)}
 .printing .ticket{animation:issue 1.7s both}
 @keyframes issue{
   0%,6%{transform:translateY(-101%)}

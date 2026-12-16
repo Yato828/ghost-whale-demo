@@ -77,7 +77,7 @@
 
 /* The market strip doubles as the demo's pair selector. */
 #terminal {
-  --rule:#ffffff17;--panel-head:46px;--strip:50px;--space:7px;
+  --rule:#ffffff17;--panel-head:50px;--strip:53px;--space:10px;
   --trade-row:clamp(43px,3vw,46px);--column-head:26px;
   --gutter:clamp(13px,1.1vw,18px);scroll-margin-top:9px;
   margin-inline:var(--outer);position:relative;font-variant-numeric:tabular-nums;
@@ -137,8 +137,8 @@
 .desk {
   display:grid;grid-template-areas:"buy chart trades";
   grid-template-columns:clamp(240px,21%,312px) minmax(0,1fr) max(290px,26%);
-  /* Limit the regular desk to five rows, independent of screen height. */
-  grid-template-rows:calc(var(--panel-head) + var(--column-head) + 5 * var(--trade-row));
+  /* Limit the regular desk to six rows, independent of screen height. */
+  grid-template-rows:calc(var(--panel-head) + var(--column-head) + 6 * var(--trade-row));
 }
 .trading {grid-area:chart;min-width:0;min-height:0;display:flex;flex-direction:column}
 #order {grid-area:buy;min-width:0;min-height:0;overflow:auto;scrollbar-width:thin;border-right:1px solid var(--rule);display:flex;flex-direction:column}
@@ -153,7 +153,7 @@
 .order-controls,.lock-details,.order-summary {padding:var(--space) var(--gutter)}
 .sol-input {
   display:flex;align-items:center;gap:8px;background:var(--base);font-size:13px;color:var(--muted);
-  padding:0 13px;border:1px solid var(--line);height:34px;border-radius:7px;
+  padding:0 13px;border:1px solid var(--line);height:36px;border-radius:7px;
 }
 .sol-input:focus-within {border-color:var(--accent)}
 #size {width:100%;min-width:0;color:var(--ink);font-size:16px;font-weight:530;appearance:textfield;outline:none}
@@ -177,13 +177,13 @@
 @media(min-width:940px) {
   #lockBreakdown {display:grid;grid-template-columns:1fr 1fr;column-gap:6px}
   #lockBreakdown .lock-strip {grid-column:1 / -1}
-  #lockBreakdown p {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  #lockBreakdown p {grid-column:1 / -1;font-size:11px;margin:0 0 3px}
   #lockBreakdown div:not(.lock-strip) {justify-content:flex-start;white-space:nowrap;color:var(--muted);font-size:11px}
   #lockBreakdown div:last-child {justify-content:flex-end}
 }
 #quote {margin-top:2px;flex-wrap:wrap}
 #quote b {color:var(--positive);font-size:13px}
-.demo-buy.cta {margin-top:var(--space);width:100%;min-height:34px;font-size:13px}
+.demo-buy.cta {margin-top:var(--space);width:100%;min-height:37px;font-size:13px}
 .demo-buy .icon {width:16px}
 #terminal .stats {gap:10px}
 .stats div {color:var(--muted);line-height:1.18;font-size:11px;white-space:nowrap}
@@ -209,7 +209,6 @@
 .tape {border-left:1px solid var(--rule)}
 .tape-controls h2 {display:flex;align-items:center;gap:9px;white-space:nowrap}
 .signal {width:6px;height:6px;border-radius:50%;background:var(--positive);box-shadow:0 0 9px #29d6a255}
-.frozen .signal {background:var(--muted);box-shadow:none}
 .filter-wrap {position:relative;margin-left:auto;min-width:0}
 .filter-wrap select {
   color:#c3cbda;background:transparent;min-height:32px;max-width:100%;text-overflow:ellipsis;
@@ -217,8 +216,6 @@
 }
 .filter-wrap option {background:#11141c}
 .filter-wrap .icon {position:absolute;top:9px;right:0;width:14px;height:14px}
-#feedPause {margin-right:-7px;margin-left:5px}
-#feedPause .icon {width:14px;height:14px;fill:currentColor}
 .trade-grid {
   display:grid;align-items:center;grid-template-columns:minmax(0,1.22fr) .78fr 1fr;
   gap:5px;padding-inline:var(--gutter);text-align:right;width:100%;
@@ -258,7 +255,6 @@
 .terminal-caption :is(a,button):hover {color:white}
 .terminal-caption img,.terminal-caption .icon {width:15px;height:15px}
 .terminal-caption img {filter:invert(1);opacity:.72}
-@media(prefers-reduced-motion:reduce){.terminal-caption .motion{display:none}}
 #terminal.expanded .desk {display:block}
 #terminal.expanded :is(.launches,#order,.tape) {display:none}
 #terminal.expanded .plot {min-height:clamp(340px,100svh - 263px,910px)}
@@ -271,7 +267,7 @@
 @media(max-height:690px) and (min-width:940px) {
   .hero-intro {--art:96px;padding-block:4px 11px}
   .hero-copy {font-size:14px;margin-top:1px}
-  #terminal {--strip:46px;--panel-head:42px;--trade-row:42px}
+  #terminal {--strip:46px;--panel-head:42px;--trade-row:42px;--space:8px}
 }
 @media(min-width:940px) and (max-width:1079px) {
   .desk {grid-template-columns:215px minmax(0,1fr) 258px}
@@ -295,7 +291,7 @@
   .stats div {font-size:11px}
   .chart-tools {height:34px}
   #timeframes button,#markers {padding-inline:6px}
-  .plot {min-height:170px}
+  .plot {min-height:191px}
   #order {
     display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);
     grid-template-areas:"label quote" "amount submit" "presets presets" "lock rate" "breakdown breakdown";
@@ -336,7 +332,7 @@
   .market-tools .icon-key {width:30px}
   .create-coin {display:none}
   .desk {display:flex;flex-direction:column}
-  .plot {min-height:clamp(146px,36vw,175px);margin-bottom:4px}
+  .plot {min-height:clamp(167px,41vw,200px);margin-bottom:4px}
   .tape {height:calc(41px + var(--column-head) + 5 * var(--trade-row));border:0;border-top:1px solid var(--rule)}
   .tape-controls {height:40px}
   .tape-controls h2 {font-size:14px;gap:6px}
@@ -347,7 +343,7 @@
   #tapeToggle[aria-expanded=true] #lastTrade {display:none}
   #tapeToggle[aria-expanded=false] {flex:1}
   .tape:has(#tapeToggle[aria-expanded=false]) {height:auto}
-  .tape:has(#tapeToggle[aria-expanded=false]) :is(.tape-labels,#buys,#jumpLatest,.filter-wrap,#feedPause) {display:none}
+  .tape:has(#tapeToggle[aria-expanded=false]) :is(.tape-labels,#buys,#jumpLatest,.filter-wrap) {display:none}
   .tape:has(#tapeToggle[aria-expanded=false]) .tape-controls {border:0}
   .trade .avatar {width:25px}
   .trade-coin {gap:9px}
@@ -379,5 +375,5 @@
 @media(max-width:759px) and (max-height:715px) {
   .hero-intro {--art:84px;padding-block:8px 11px}
   .hero-copy {font-size:13px;margin-top:6px}
-  .plot {min-height:142px}
+  .plot {min-height:154px}
 }

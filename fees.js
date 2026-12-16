@@ -6,7 +6,7 @@
   const pieces = [...stage.querySelectorAll('.stub')]
   let played = false
   let animations = []
-  stage.classList.toggle('folded', !paused && !motion.matches)
+  stage.classList.toggle('folded', !motion.matches)
 
   function settle() {
     stage.classList.remove('folded')
@@ -15,7 +15,7 @@
   }
 
   function play() {
-    if (paused || motion.matches) return
+    if (motion.matches) return
     played = true
     settle()
     // Feed the intact slip, pull the left edge apart, then let the two pieces settle.
@@ -62,12 +62,13 @@
     calculate()
     issue($('#sample'))
   }
-  $('#replaySplit').onclick = play
-  document.addEventListener('motionChange', () => {
-    if (paused || motion.matches) settle()
+  motion.addEventListener('change', () => {
+    if (motion.matches) settle()
   })
-  new IntersectionObserver(entries => {
-    if (!played && entries.at(-1).intersectionRatio >= .38) play()
+  new IntersectionObserver((entries, observer) => {
+    if (entries.at(-1).intersectionRatio < .38) return
+    observer.disconnect()
+    if (!played) play()
   }, { threshold: .38 }).observe(stage)
   updateSplit()
 })()

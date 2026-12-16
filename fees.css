@@ -90,16 +90,6 @@
   border-top: .24cqw dashed;
   padding-top: 2.5cqw;
 }
-#replaySplit {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--ink);
-  margin-top: 2.5cqw;
-  padding: 12px;
-}
-#replaySplit img { filter:invert(1);width: 17px; height: 17px }
-#replaySplit:hover { color: var(--accent) }
 .fee-intro p { max-width: 27em; text-wrap: pretty }
 .fee-controls { width: 100%; max-width: 26em; margin-top: 2.3em }
 .fee-controls label { align-items: baseline }
@@ -136,11 +126,6 @@
   .fee-stage { width: min(110%, 460px); align-self: center; margin: 22px 0 0 }
   .paper { font-size: 2.92cqw }
   .stub-heading { margin-bottom: 2.8cqw }
-  #replaySplit { margin-top: 10px }
   .fee-controls { max-width: none; margin-top: 22px }
   .fee-controls .cta { margin-top: 12px }
-}
-.still #replaySplit { display: none }
-@media (prefers-reduced-motion: reduce) {
-  #replaySplit { display: none }
 }

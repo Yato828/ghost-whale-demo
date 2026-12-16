@@ -73,7 +73,7 @@ dialog small{margin-top:15px}
   .art{aspect-ratio:1.23}
   .copy,.pad{padding:72px 6vw}
   .copy h2{font-size:clamp(45px,10.2vw,70px)}
-  .statement{padding:100px 6vw;min-height:65svh}
+  .statement{padding:48px 6vw 80px}
   .statement h2{font-size:clamp(32px,8.15vw,52px)}
   .statement .cta{margin-top:30px}
   #cashback{background-size:auto 100%}
@@ -104,7 +104,5 @@ dialog small{margin-top:15px}
 }
 @media(prefers-reduced-motion:reduce){
   *{scroll-behavior:auto!important;transition:none!important;animation:none!important}
-  .motion{display:none}
   .reveal.wait{opacity:1;transform:none}
 }
-.still *{animation:none!important;transition:none!important}
