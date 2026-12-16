@@ -78,7 +78,7 @@
 /* The market strip doubles as the demo's pair selector. */
 #terminal {
   --rule:#ffffff17;--panel-head:50px;--strip:53px;--space:20px;
-  --trade-row:clamp(43px,3vw,46px);--column-head:26px;
+  --trade-row:clamp(46px,3vw + 3px,49px);--column-head:34px;
   --gutter:clamp(13px,1.1vw,18px);scroll-margin-top:9px;
   margin-inline:var(--outer);position:relative;font-variant-numeric:tabular-nums;
   font-size:14px;letter-spacing:-.02em;
@@ -271,7 +271,7 @@
 @media(max-height:690px) and (min-width:940px) {
   .hero-intro {--art:96px;padding-block:4px 11px}
   .hero-copy {font-size:14px;margin-top:1px}
-  #terminal {--strip:46px;--panel-head:42px;--trade-row:42px;--space:18px}
+  #terminal {--strip:46px;--panel-head:42px;--trade-row:45px;--space:18px}
 }
 @media(min-width:940px) and (max-width:1079px) {
   .desk {grid-template-columns:215px minmax(0,1fr) 258px}
@@ -283,7 +283,7 @@
   #timeframes button,#markers {padding-inline:6px}
 }
 @media(max-width:939px) {
-  #terminal {--panel-head:44px;--strip:48px;--gutter:12px}
+  #terminal {--panel-head:44px;--strip:48px;--gutter:12px;--trade-row:43px;--column-head:26px}
   .desk {
     grid-template-areas:"chart trades" "buy trades";
     grid-template-columns:minmax(0,1fr) 281px;grid-template-rows:auto auto;
@@ -295,7 +295,7 @@
   .stats div {font-size:11px}
   .chart-tools {height:34px}
   #timeframes button,#markers {padding-inline:6px}
-  .plot {min-height:347px}
+  .plot {min-height:385px}
   #order {
     display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);
     grid-template-areas:"label quote" "amount submit" "presets presets" "lock rate" "breakdown breakdown";
@@ -336,7 +336,7 @@
   .market-tools .icon-key {width:30px}
   .create-coin {display:none}
   .desk {display:flex;flex-direction:column}
-  .plot {min-height:clamp(287px,41vw + 120px,320px);margin-bottom:4px}
+  .plot {min-height:clamp(325px,41vw + 158px,358px);margin-bottom:4px}
   .tape {height:calc(41px + var(--column-head) + 5 * var(--trade-row));border:0;border-top:1px solid var(--rule)}
   .tape-controls {height:40px}
   .tape-controls h2 {font-size:14px;gap:6px}
@@ -379,5 +379,5 @@
 @media(max-width:759px) and (max-height:715px) {
   .hero-intro {--art:84px;padding-block:8px 11px}
   .hero-copy {font-size:13px;margin-top:6px}
-  .plot {min-height:274px}
+  .plot {min-height:312px}
 }
