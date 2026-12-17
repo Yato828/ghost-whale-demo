@@ -1,7 +1,7 @@
 /* A saved index starts at 1×.
    Hypothetical multipliers are separate, so editing them cannot change launch values. */
 const Composer = (() => {
-  const routeKey = 'godmode:build:draft'
+  const routeKey = 'index:build:draft'
   const all = IndexMotion.layout(5)
   const order = [0,2,3,4,1]
   const stage = $('#build-stage')
@@ -246,7 +246,7 @@ const Composer = (() => {
   }
   function showSummary() {
     const launched=/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(model.launchMint||'')
-    $('#review').innerHTML='<p class="byline">'+(launched?'GODMODE · Local index':transient?'Demo · Saved for this session':'Demo · My indices')+
+    $('#review').innerHTML='<p class="byline">'+(launched?'Index · Local index':transient?'Demo · Saved for this session':'Demo · My indices')+
       (model.ticker?' &nbsp; / &nbsp; $'+esc(model.ticker):'')+'</p><h1>'+esc(model.name)+'</h1>'+
       (model.thesis?'<p class="story">'+esc(model.thesis)+'</p>':'')+
       model.tokens.map(o=>'<div class="row lined"><span>'+esc(o.t)+(o.mint?' · '+esc(o.mint.slice(0,5))+'…'+esc(o.mint.slice(-4)):'')+'</span><span>'+(sim?label(o.m):'1×')+'</span></div>').join('')+
@@ -296,20 +296,20 @@ const Composer = (() => {
     $('#journey').hidden=launch||issue||docs
     $('#home').hidden=launch||issue||docs
     $('#builder').hidden=!launch;$('#build-footer').hidden=!launch
-    $('.brand').setAttribute('aria-label',launch||issue||docs?'GODMODE home':'GODMODE, rotate logo')
+    $('.brand').setAttribute('aria-label',launch||issue||docs?'Index home':'Index, rotate logo')
     if(launch){
       page=record?'detail':'build'
       if(record)loadItem(record);else model=draft
       sim=isForm()
       form.hidden=!isForm();$('#review').hidden=isForm()
-      document.title='GODMODE · '+(record?model.name:isForm()?'Build index':'Review index')
+      document.title='Index · '+(record?model.name:isForm()?'Build index':'Review index')
       refresh()
     }else if(docs){
-      document.title='Docs · GODMODE'
+      document.title='Docs · Index'
     }else if(issue){
-      document.title='Launch · GODMODE'
+      document.title='Launch · Index'
     }else{
-      document.title='GODMODE · Solana Index Launchpad'
+      document.title='Index · Solana Launchpad'
       sizeCanvas()
     }
     window.scrollTo(0,0)

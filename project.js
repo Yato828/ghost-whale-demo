@@ -17,15 +17,15 @@
     for(const panel of panels){
       const copy=panel.querySelector('.contract'),social=panel.querySelector('.x-link')
       copy.disabled=!ca
-      copy.title=ca||'Contract address coming soon'
-      copy.setAttribute('aria-label',ca?'Copy contract address '+ca:copy.title)
+      copy.title=ca||'$INDEX contract address coming soon'
+      copy.setAttribute('aria-label',ca?'Copy $INDEX contract address '+ca:copy.title)
       copy.querySelector('span').textContent=ca?ca.slice(0,5)+'…'+ca.slice(-5):'Coming soon'
       copy.onclick=async()=>{
         if(!ca)return
-        try{await navigator.clipboard.writeText(ca);notify('Contract address copied')}
-        catch{window.prompt('Copy contract address',ca)}
+        try{await navigator.clipboard.writeText(ca);notify('$INDEX address copied')}
+        catch{window.prompt('Copy $INDEX contract address',ca)}
       }
-      social.title=x?'GODMODE on X':'X profile coming soon'
+      social.title=x?'Index on X':'X profile coming soon'
       social.setAttribute('aria-label',social.title)
       social.setAttribute('aria-disabled',String(!x))
       if(x)social.href=x

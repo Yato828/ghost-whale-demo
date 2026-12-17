@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GODMODE · Solana Index Launchpad</title>
+<title>Index · Solana Launchpad</title>
 <meta name="description" content="Pick up to five Solana tokens. Turn their individual market cap movements into one multiplicative index">
 <link rel="icon" type="image/svg+xml" href="mark.svg">
 <script>
 if((!location.hash || location.hash==='#/') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
   let first=true
-  try { first = !sessionStorage.getItem('godmode:entered') } catch {}
+  try { first = !sessionStorage.getItem('index:entered') } catch {}
   if(first) {
     document.documentElement.classList.add('pre-entry')
     setTimeout(()=>document.documentElement.classList.remove('pre-entry'),3500)
@@ -36,8 +36,8 @@ if((!location.hash || location.hash==='#/') && !matchMedia('(prefers-reduced-mot
 </defs></svg>
 <div class="page">
 <header class="project-links">
-<button class="brand" aria-label="GODMODE, rotate logo"><img src="mark.svg" alt="" width="44" height="44">GODMODE</button>
-  <button type="button" class="contract" disabled><b>CA</b><span>Coming soon</span>
+<button class="brand" aria-label="Index, rotate logo"><img src="mark.svg" alt="" width="44" height="44">Index</button>
+  <button type="button" class="contract" disabled><b>$INDEX · CA</b><span>Coming soon</span>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M5 16H4a2 2 0 0 1-2-2V5a3 3 0 0 1 3-3h9a2 2 0 0 1 2 2v1"/></svg>
   </button>
   <div class="project-actions">
@@ -62,7 +62,7 @@ if((!location.hash || location.hash==='#/') && !matchMedia('(prefers-reduced-mot
   </aside>
   <article>
     <section id="concept">
-      <h2>How GODMODE works</h2>
+      <h2>How Index works</h2>
       <p>Choose up to five Solana tokens. Each starts at 1× when the index launches. If a token’s market cap doubles, its multiplier becomes 2×. If it halves, the multiplier becomes 0.5×. Multiply those values together to get the index value relative to launch.</p>
       <p>For example, Cat Season could combine POPCAT, MEW and WEN. Launching CATS creates a standard pump.fun token. The simulated index does not set its market price. Buying CATS gives you no ownership of those three tokens or right to a payout.</p>
       <button class="quiet" data-scroll="engine">Try the calculator ↗</button>
@@ -87,7 +87,7 @@ if((!location.hash || location.hash==='#/') && !matchMedia('(prefers-reduced-mot
       <h2>Launch a token</h2>
       <ol>
         <li>Enter the project name and ticker. Add a logo, description and social links. If automatic upload is unavailable, publish your image and metadata JSON and paste the public URI on the next step.</li>
-        <li>Choose up to five tokens. Check their mint addresses because tickers can repeat. Your selection stays in GODMODE.</li>
+        <li>Choose up to five tokens. Check their mint addresses because tickers can repeat. Your selection stays in this browser.</li>
         <li>Press Launch. Connect your Solana wallet if needed. With automatic uploads enabled, your logo and project metadata are published to IPFS before signing. Cancelling the wallet request cannot undo that upload.</li>
         <li>Check the wallet request and SOL costs. Sign to create the token on mainnet. There is no initial purchase. After confirmation, open the transaction or your saved index.</li>
       </ol>
@@ -98,7 +98,7 @@ if((!location.hash || location.hash==='#/') && !matchMedia('(prefers-reduced-mot
       <p>Explorer shows indexed pump.fun migrations. Its archive is partial. Launch also searches Solana tokens beyond this catalog. Prices and market caps are snapshots and may be unavailable or out of date.</p>
       <p>Launch saves the selected tokens at 1× in this browser. It does not record their exact market caps at launch or track a live index. The calculator uses illustrative market caps and the multipliers you set. Changing them does not trade tokens or affect the launched token’s price.</p>
       <p>Historical records extracted and joined by mint from <a href="https://huggingface.co/datasets/Slinky21/Pumpfun_v2_dataset" target="_blank" rel="noopener">Slinky21 · Pumpfun v2</a> under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</p>
-      <p>GODMODE saves index compositions in this browser. Clearing site data can remove them. Removing a local index leaves the launched token on Solana.</p>
+      <p>Index saves index compositions in this browser. Clearing site data can remove them. Removing a local index leaves the launched token on Solana.</p>
       <button class="quiet" data-open="saved">My indices ↗</button>
     </section>
   </article>
@@ -249,7 +249,7 @@ if((!location.hash || location.hash==='#/') && !matchMedia('(prefers-reduced-mot
   </section>
   <footer class="end project-links">
     <button data-scroll="top"><img src="mark.svg" alt="" width="32">Back to top ↑</button>
-  <button type="button" class="contract" disabled><b>CA</b><span>Coming soon</span>
+  <button type="button" class="contract" disabled><b>$INDEX · CA</b><span>Coming soon</span>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M5 16H4a2 2 0 0 1-2-2V5a3 3 0 0 1 3-3h9a2 2 0 0 1 2 2v1"/></svg>
   </button>
   <div class="project-actions">
@@ -269,12 +269,12 @@ if((!location.hash || location.hash==='#/') && !matchMedia('(prefers-reduced-mot
   <p id="wallet-status" role="status"></p>
 </dialog>
 <div id="project-message" role="status" hidden></div>
-<script src="project.js?v=e6fdc6fafd"></script>
+<script src="project.js?v=37d3410f33"></script>
 <script src="wallet.js?v=64dad36690"></script>
 <script src="motion.js?v=a58049f6b2"></script>
 <script src="entrance.js?v=8aa9e3bb68"></script>
-<script src="app.js?v=eaf1ed6be3"></script>
-<script src="build.js?v=8571a48c15"></script>
+<script src="app.js?v=b259880250"></script>
+<script src="build.js?v=88b3c42f76"></script>
 <script src="field.js?v=e3396aa3a7"></script>
 <script src="pages-market.js?v=85e7b067a4"></script>
 <script src="journey.js?v=c6fc5f768b"></script>

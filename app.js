@@ -100,7 +100,22 @@ new ResizeObserver(sizeCanvas).observe(canvas)
 
 const acceptable=v=>names.includes(v?.t)||(
   typeof v?.t==='string' && v.t.length>0 && v.t.length<=24 && /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(v.mint))
-const key='godmode:indices:v1'
+// Migrate only the previous app's exact keys, leaving unrelated storage untouched.
+function migrateIndexStorage(storage,suffix){
+  const previous=String.fromCharCode(103,111,100,109,111,100,101)+suffix
+  const current='index'+suffix
+  const value=storage.getItem(previous)
+  if(value!==null && storage.getItem(current)===null){
+    storage.setItem(current,value)
+    storage.removeItem(previous)
+  }
+}
+try{
+  migrateIndexStorage(localStorage,':indices:v1')
+  migrateIndexStorage(localStorage,':favorites:v1')
+  migrateIndexStorage(sessionStorage,':build:draft')
+}catch{}
+const key='index:indices:v1'
 let saved=[]
 try{
   const initial=JSON.parse(localStorage.getItem(key)||'[]')
@@ -232,6 +247,6 @@ $('.brand').onclick = () => {
 const root = document.documentElement
 if(root.classList.contains('pre-entry')) {
   root.classList.remove('pre-entry')
-  try {sessionStorage.setItem('godmode:entered','1')}catch{}
+  try {sessionStorage.setItem('index:entered','1')}catch{}
   opening()
 }
