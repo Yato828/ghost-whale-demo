@@ -88,6 +88,8 @@
       group.append(moon)
     }
   }
+  const dollars=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',notation:'compact',maximumFractionDigits:2})
+  const capText=v=>Number.isFinite(v.cap)&&v.cap>0?dollars.format(v.cap):'Cap unavailable'
   function showChoices(){
     const box=$('#asset-options')
     box.replaceChildren()
@@ -98,7 +100,7 @@
       btn.disabled=!chosen&&members.length>=5
       btn.title=v.mint
       btn.setAttribute('aria-pressed',chosen)
-      btn.innerHTML='<span><b>'+esc(v.symbol)+'</b> '+esc(v.name)+'<small>'+addressLabel(v.mint)+'</small></span>'+symbol(chosen?'check':'plus')
+      btn.innerHTML='<span><b>'+esc(v.symbol)+'</b> '+esc(v.name)+'<small>'+addressLabel(v.mint)+' · '+capText(v)+' · 1×</small></span>'+symbol(chosen?'check':'plus')
       icon(btn,v)
       btn.onclick=()=>{
         if(chosen)members=members.filter(o=>o.mint!==v.mint)
@@ -109,16 +111,22 @@
     }
     if(!options.length)box.textContent='No results. Try a mint address.'
   }
-  function sync(){
-    if(prepared||busy)return
+  function renderMembers(){
     $('#members').replaceChildren()
     $('#amount').textContent=members.length+' of 5'
     for(const v of members){
       const b=document.createElement('button')
-      b.type='button';b.title=v.mint;b.textContent='$'+v.symbol+' ×'
+      b.type='button'
+      b.title=v.mint+(v.updated?' · Snapshot retrieved '+new Date(v.updated).toLocaleString('en-US'):'')
+      b.setAttribute('aria-label','Remove '+v.symbol+', '+capText(v)+', starting multiplier 1×')
+      b.textContent='$'+v.symbol+' · '+capText(v)+' · 1×  ✕'
       b.onclick=()=>{members=members.filter(o=>o.mint!==v.mint);sync()}
       $('#members').append(b)
     }
+  }
+  function sync(){
+    if(prepared||busy)return
+    renderMembers()
     result.textContent=''
     showChoices();orbit()
   }
@@ -161,7 +169,19 @@
     result.textContent=''
     submit.textContent=n?'Launch ↗':'Choose tokens →'
     back.hidden=!n
-    if(n===1){query.value='';search()}
+    if(n===1){
+      query.value=''
+      search()
+      for(const member of members){
+        if(Number.isFinite(member.cap)&&member.cap>0)continue
+        Market.request('assets?'+new URLSearchParams({q:member.mint})).then(({items})=>{
+          const quote=items.find(v=>v.mint===member.mint)
+          if(!members.includes(member)||!Number.isFinite(quote?.cap)||busy||prepared)return
+          Object.assign(member,{cap:quote.cap,updated:quote.updated})
+          renderMembers()
+        }).catch(()=>{})
+      }
+    }
     else {clearTimeout(timer);revision++}
     if(!reduced.matches)form.animate([{opacity:0,transform:'translateX(15px)'},{opacity:1,transform:'none'}],{duration:340})
     if(!$('#launch').hidden)window.scrollTo(0,0)

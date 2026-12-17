@@ -136,7 +136,7 @@ const Composer = (() => {
       const token=model.tokens[i]
       const btn=document.createElement('button')
       btn.className='build-slot'
-      btn.setAttribute('aria-label',token?'Simulate '+token.t+' price change':'Add a token in slot '+(slot+1))
+      btn.setAttribute('aria-label',token?'Simulate '+token.t+' market cap change':'Add a token in slot '+(slot+1))
       btn.style.left=(300+point.x)/6+'%'
       btn.style.top=(310.2+point.y)/6+'%'
       btn.onclick=()=>token?multipliers(i):picker(slot)

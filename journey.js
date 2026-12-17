@@ -18,8 +18,8 @@
   const picked=new Map(),query=$('#lookup'),coins=$('#coins')
   let page=0,revision=0,timer,current=[]
   const money=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',notation:'compact',maximumFractionDigits:2})
-  const price=v=>Number.isFinite(v)?'$'+v.toLocaleString('en-US',{maximumSignificantDigits:4}):'—'
-  const delta=v=>Number.isFinite(v)?(v>0?'+':'')+v.toFixed(1)+'%':'—'
+  const price=v=>Number.isFinite(v)?'$'+v.toLocaleString('en-US',{maximumSignificantDigits:4}):'N/A'
+  const delta=v=>Number.isFinite(v)?(v>0?'+':'')+v.toFixed(1)+'%':'N/A'
   const short=m=>m.slice(0,5)+'…'+m.slice(-5)
   function avatar(v){
     const el=document.createElement('span')
@@ -109,7 +109,7 @@
       row.innerHTML=`<div class="identity"><div><b>${esc(v.symbol)}</b> <span>${esc(v.name)}</span>
         <button class="copy-mint">${short(v.mint)} ⧉</button></div></div>
         <span class="when">${date}</span><span class="price">${price(v.price)}</span>
-        <span class="change">${delta(v.change)}</span><span class="cap">${Number.isFinite(v.cap)?money.format(v.cap):'—'}</span>
+        <span class="change">${delta(v.change)}</span><span class="cap">${Number.isFinite(v.cap)?money.format(v.cap):'N/A'}</span>
         <button class="add" aria-label="Toggle token in index"></button>`
       row.querySelector('.price').title=v.updated?'Quote as of '+new Date(v.updated).toLocaleString():'No price available'
       const id=row.querySelector('.identity')
@@ -138,7 +138,7 @@
       if(rev!==revision)return
       if(!query.value&&!page)suggest(result.items)
       $('#indexed').textContent=result.count?result.count.toLocaleString('en-US')+' ':''
-      const time=result.updated?new Date(result.updated).toLocaleTimeString('en-GB'):'—'
+      const time=result.updated?new Date(result.updated).toLocaleTimeString('en-GB'):'N/A'
       $('#feed').textContent=result.offline?'Search offline · Showing cached matches':
         [result.live?'Migration stream connected':'Jupiter snapshots','Feed updated '+time].join('  /  ')
       if(animate||!coins.contains(document.activeElement))render(result.items,animate)
@@ -180,7 +180,7 @@
   const track=$('.track'),engine=$('#engine')
   let parts=[],frame=0,measure=true,previous=0
   function layout(){
-    parts=$$('#engine .engine-title, #engine .lift-mask, #reason, #factors label, #expression, #engine .presets, .derivation > .row, #engine .formula-line, #log-note, .derivation > button').map(el=>{
+    parts=$$('#engine .engine-title, #engine .lift-mask, #reason, #factors .cap-key, #factors label, #expression, #engine .presets, .derivation > .row, #engine .formula-line, #log-note, .derivation > button').map(el=>{
       const top=el.getBoundingClientRect().top+window.scrollY
       const title=el.classList.contains('lift-mask')
       const span=Math.min(innerHeight*.32,title?265:190)

@@ -72,7 +72,7 @@ function run(auto=false) {
   if (reduced.matches) {finished();return}
   playing = true
   hover = shown = -1
-  $('#status').textContent = 'Multiplying '+tokens.length+' price ratios'
+  $('#status').textContent = 'Combining '+tokens.length+' market cap multipliers'
   const start = performance.now() + (auto?65:110)
   const end = IndexMotion.length(tokens.length)
   function tick(now) {
@@ -130,18 +130,18 @@ function openPanel(type,focus=-1){
   area.innerHTML=''
   if(type==='about')area.innerHTML=`
     <h3>Choose your tokens</h3>
-    <p>Pick up to five migrated Solana tokens for one index. The simulator uses example tickers and price ratios</p>
+    <p>Pick up to five Solana tokens to simulate one index</p>
     <h3>Set a multiplier for each one</h3>
-    <p>2× means the token doubled from its starting price. A fall of 50% gives a multiplier of 0.5×</p>
+    <p>Compare each market cap with its value at index launch. A double gives 2× and a 50% drop gives 0.5×</p>
     <h3>Multiply them together</h3>
-    <p>Five doubles give 32×. Four doubles and one 50% drop give 8×. A zero brings the index to zero</p>
-    <p class="small">This is an index simulation. It uses no live prices and makes no trades or payouts</p>
+    <p>If one market cap doubles and another triples, the index reaches 6×</p>
+    <p class="small">This is an index simulation. It uses no live market caps and makes no trades or payouts</p>
     <button class="primary action" data-open="build">Build index ${symbol('plus')}</button>`
   if(type==='formula')area.innerHTML=`
     <p>Multiplicative Index Engine</p>
-    <div class="math"><i>R</i><sub>i</sub>(<i>t</i>) = <span class="frac"><span><i>P</i><sub>i</sub>(<i>t</i>)</span><span><i>P</i><sub>i</sub>(0)</span></span></div>
-    <p>Divide each token’s current price by its starting price to get its multiplier</p>
-    <div class="math"><i>G</i>(<i>t</i>) = <i>G</i><sub>0</sub> · <span style="display:inline-grid;vertical-align:middle;line-height:1.12"><i style="font-size:.55em">n</i><span>∏</span><span style="font-size:.5em">i=1</span></span> <i>R</i><sub>i</sub>(<i>t</i>)</div>
+    <div class="math"><i>R</i><sub>i</sub>(<i>t</i>) = <span class="frac"><span><i>MC</i><sub>i</sub>(<i>t</i>)</span><span><i>MC</i><sub>i</sub>(0)</span></span></div>
+    <p>Divide each token’s current market cap by its market cap at index launch to get its multiplier</p>
+    <div class="math"><i>G</i>(<i>t</i>) = <i>G</i><sub>0</sub> × <span style="display:inline-grid;vertical-align:middle;line-height:1.12"><i style="font-size:.55em">n</i><span>∏</span><span style="font-size:.5em">i=1</span></span> <i>R</i><sub>i</sub>(<i>t</i>)</div>
     <p>Multiply the starting index by every selected ratio. In this example the index starts at 1</p>
     <div class="summary">${nums.length?nums.join(' × ')+' '+sign+' '+esc(label(product(nums))):'Add a token to preview your index'}</div>
     ${inBuilder?'':'<button class="primary action" data-open="edit">Edit multipliers '+symbol('controls')+'</button>'}`
@@ -154,7 +154,7 @@ function openPanel(type,focus=-1){
   else $('#close').focus({preventScroll:true})
 }
 function edit(source=tokens, apply=null){
-  area.innerHTML='<p>Enter a multiplier for each token, for example 2.25 or 10. Results are rounded to three decimal places</p><form id="editor" novalidate>'+
+  area.innerHTML='<p>Enter a simulated market cap multiplier for each token, for example 2.25 or 10. Results are rounded to three decimal places</p><form id="editor" novalidate>'+
     source.map(({t,m},i)=>`<div class="lined row"><label for="m${i}">${esc(t)}</label><div class="step">
     <button type="button" data-delta="-0.25" aria-label="Lower ${t}">−</button>
     <input id="m${i}" type="text" inputmode="decimal" maxlength="12" autocomplete="off" value="${m}"><span class="times">×</span>

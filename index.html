@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GODMODE · Solana Index Launchpad</title>
-<meta name="description" content="Build a sample index from up to five Solana tokens. Change their price ratios to see the result of multiplying them.">
+<meta name="description" content="Pick up to five Solana tokens. Turn their individual market cap movements into one multiplicative index">
 <link rel="icon" type="image/svg+xml" href="mark.svg">
 <script>
 if((!location.hash || location.hash==='#/') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -20,8 +20,8 @@ if((!location.hash || location.hash==='#/') && !matchMedia('(prefers-reduced-mot
 <link rel="stylesheet" href="style.css?v=183acab882">
 <link rel="stylesheet" href="build.css?v=8155644429">
 <link rel="stylesheet" href="journey.css?v=63e39f0566">
-<link rel="stylesheet" href="launch.css?v=7e9a4c90d0">
-<link rel="stylesheet" href="engine.css?v=3052e88c5c">
+<link rel="stylesheet" href="launch.css?v=b3c104bd69">
+<link rel="stylesheet" href="engine.css?v=65968cb5fe">
 <link rel="stylesheet" href="project.css?v=96f76e012a">
 </head>
 <body>
@@ -48,7 +48,7 @@ if((!location.hash || location.hash==='#/') && !matchMedia('(prefers-reduced-mot
 <main id="home">
 <section class="copy">
 <h1><span class="title-mask"><span class="title-a" id="count">Five tokens</span></span><span class="title-mask"><span class="title-b">One index</span></span></h1>
-<p class="lead">Pick up to five Solana tokens. Multiply their price ratios to see how they move together.</p>
+<p class="lead">Pick up to five Solana tokens. Turn their individual market cap movements into one multiplicative index</p>
 <div class="ctas"><button data-launch class="primary">Launch token <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><use href="#plus"/></svg></button><button data-scroll="engine" class="secondary quiet">How it works ↓</button><button data-open="about" class="secondary quiet about-nav"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><use href="#info"/></svg> How it works</button></div>
 </section>
 <section class="canvas" id="diagram" aria-label="Index simulation">
@@ -63,24 +63,25 @@ if((!location.hash || location.hash==='#/') && !matchMedia('(prefers-reduced-mot
   <article>
     <section id="concept">
       <h2>How GODMODE works</h2>
-      <p>GODMODE pairs a token launch on Solana with a custom index. Choose one to five tokens whose moves you want to track together. The Multiplicative Index Engine (MIE) multiplies their price ratios.</p>
-      <p>For example, Cat Season could use POPCAT, MEW and WEN. Launching CATS creates a regular pump.fun token. Its market price is independent of the index. Buying CATS gives no ownership of the three tokens or right to a payout.</p>
+      <p>Choose up to five Solana tokens. Each starts at 1× when the index launches. If a token’s market cap doubles, its multiplier becomes 2×. If it halves, the multiplier becomes 0.5×. Multiply those values together to get the index value relative to launch.</p>
+      <p>For example, Cat Season could combine POPCAT, MEW and WEN. Launching CATS creates a standard pump.fun token. The simulated index does not set its market price. Buying CATS gives you no ownership of those three tokens or right to a payout.</p>
       <button class="quiet" data-scroll="engine">Try the calculator ↗</button>
       <button class="quiet" data-open="build">Open index simulator ↗</button>
     </section>
     <section id="doc-formula">
       <h2>The formula</h2>
-      <p>For each token i, compare its price at time t with its starting price. A price change from 4 to 6 gives a ratio of 1.5. The starting price must be positive.</p>
+      <p>MCᵢ(0) is token i’s market cap at index launch. MCᵢ(t) is its current market cap. Divide the current figure by the launch figure, which must be positive. A move from $50M to $150M gives a 3× multiplier.</p>
       <div class="math-list"></div>
       <p>Here n is the number of tokens and G₀ is the starting index value. A ratio of 1 leaves the result unchanged. If any ratio reaches zero, the product is zero. The logarithmic steps apply only to positive ratios.</p>
     </section>
     <section id="examples">
-      <h2>Gains and losses</h2>
-      <p>With a starting value of 1, five tokens doubling gives an index value of 32. If one halves instead, the same index ends at 8.</p>
-      <div class="sample"><span>2 × 2 × 2 × 2 × 2</span><b>32×</b></div>
-      <div class="sample"><span>2 × 2 × 2 × 2 × 0.5</span><b>8×</b></div>
-      <div class="sample"><span>0.8 × 0.8 × 0.8 × 0.8 × 0.8</span><b>≈ 0.328×</b></div>
-      <p>Losses compound too. Five declines of 20% reduce the index by about 67.2%. The calculator models scenarios, without forecasting returns or setting a maximum.</p>
+      <h2>Index examples</h2>
+      <p>Each example starts at 1×. The result depends on the combination of market cap changes. There is no fixed maximum in the formula.</p>
+      <div class="sample"><span>2 × 2 × 2 × 2 × 2</span><b>= 32×</b></div>
+      <div class="sample"><span>2 × 3 × 4 × 2 × 5</span><b>= 240×</b></div>
+      <div class="sample"><span>2 × 3 × 0.5</span><b>= 3×</b></div>
+      <div class="sample"><span>0.5 × 0.5 × 0.5</span><b>= 0.125×</b></div>
+      <p>In the third example, one market cap halves and cuts the result from 6× to 3×. In the last example, three declines leave 12.5% of the starting index value. These scenarios do not predict or guarantee returns.</p>
     </section>
     <section id="creation">
       <h2>Launch a token</h2>
@@ -94,7 +95,8 @@ if((!location.hash || location.hash==='#/') && !matchMedia('(prefers-reduced-mot
     </section>
     <section id="storage">
       <h2>Data &amp; storage</h2>
-      <p>Explorer shows indexed pump.fun migrations. Its archive is partial. Launch also searches Solana tokens beyond this catalog. Token prices in Explorer are snapshots. The index simulator uses the multipliers you enter.</p>
+      <p>Explorer shows indexed pump.fun migrations. Its archive is partial. Launch also searches Solana tokens beyond this catalog. Prices and market caps are snapshots and may be unavailable or out of date.</p>
+      <p>Launch saves the selected tokens at 1× in this browser. It does not record their exact market caps at launch or track a live index. The calculator uses illustrative market caps and the multipliers you set. Changing them does not trade tokens or affect the launched token’s price.</p>
       <p>Historical records extracted and joined by mint from <a href="https://huggingface.co/datasets/Slinky21/Pumpfun_v2_dataset" target="_blank" rel="noopener">Slinky21 · Pumpfun v2</a> under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</p>
       <p>GODMODE saves index compositions in this browser. Clearing site data can remove them. Removing a local index leaves the launched token on Solana.</p>
       <button class="quiet" data-open="saved">My indices ↗</button>
@@ -128,7 +130,8 @@ if((!location.hash || location.hash==='#/') && !matchMedia('(prefers-reduced-mot
       </section>
       <section class="phase" hidden>
         <h1>Build index</h1>
-        <p class="explain">Choose 1–5 Solana tokens to track in GODMODE. Your selection stays off-chain.</p>
+        <p class="explain">Choose up to five tokens to power your index. Each token starts at 1× based on its market cap at launch</p>
+        <p class="explain">Market caps are snapshots. The simulator does not record exact launch values</p>
         <div class="row"><b id="amount">0 of 5</b><button type="button" id="cats">Try Cat Season ↗</button></div>
         <div id="members"></div>
         <input type="search" id="asset-query" placeholder="Search name, ticker or mint address" aria-label="Search Solana tokens">
@@ -204,11 +207,11 @@ if((!location.hash || location.hash==='#/') && !matchMedia('(prefers-reduced-mot
   <section id="engine">
     <div class="engine-demo">
       <p class="engine-title">Multiplicative Index Engine</p>
-      <h2><span class="lift-mask"><span>What makes</span></span> <span class="lift-mask"><span>your X?</span></span></h2>
-      <p id="reason">Five tokens double. Each contributes a factor of two.</p>
-      <div id="factors" aria-label="Example token multipliers"></div>
+      <h2><span class="lift-mask"><span>Where do</span></span> <span class="lift-mask"><span>your Xs</span></span> <span class="lift-mask"><span>come from?</span></span></h2>
+      <p id="reason">Each token generates a multiplier based on how its market cap changes from launch. Multiply those Xs together and you get your index value</p>
+      <div id="factors" aria-label="Simulated market caps"><div class="cap-key">Simulated market cap · Launch → Now</div></div>
       <div id="expression"></div>
-      <div class="presets"><button data-preset="double">Five doubles</button><button data-preset="half">One falls 50%</button><button data-preset="loss">All fall 20%</button></div>
+      <div class="presets"><button data-preset="double">Five doubles</button><button data-preset="growth">240×</button><button data-preset="surge">1,000×</button><button data-preset="half">One falls 50%</button><button data-preset="loss">All fall 20%</button></div>
     </div>
     <div class="derivation">
       <div class="row"><h3>Inside the formula</h3><a href="#/docs">Docs ↗</a></div>
@@ -222,7 +225,7 @@ if((!location.hash || location.hash==='#/') && !matchMedia('(prefers-reduced-mot
     <div class="explorer-intro">
       <div class="explorer-copy reveal">
         <h2 id="explore-heading">Token<br>Explorer</h2>
-        <p>Browse <span id="indexed"></span>tokens that graduated from pump.fun. Choose up to five for your index.</p>
+        <p>Browse <span id="indexed"></span>tokens that graduated from pump.fun. Choose up to five for your index</p>
         <button data-scroll="market" class="light">Find a token ↓</button>
       </div>
       <div class="confluence" aria-label="Five token suggestions">
@@ -270,12 +273,12 @@ if((!location.hash || location.hash==='#/') && !matchMedia('(prefers-reduced-mot
 <script src="wallet.js?v=64dad36690"></script>
 <script src="motion.js?v=a58049f6b2"></script>
 <script src="entrance.js?v=8aa9e3bb68"></script>
-<script src="app.js?v=38d03f7baa"></script>
-<script src="build.js?v=e4ba945293"></script>
+<script src="app.js?v=eaf1ed6be3"></script>
+<script src="build.js?v=8571a48c15"></script>
 <script src="field.js?v=e3396aa3a7"></script>
-<script src="pages-market.js?v=e5abac72de"></script>
-<script src="journey.js?v=fe76d85ebb"></script>
-<script src="launch.js?v=1e1a03f0b9"></script>
-<script src="engine.js?v=18280c63af"></script>
+<script src="pages-market.js?v=85e7b067a4"></script>
+<script src="journey.js?v=c6fc5f768b"></script>
+<script src="launch.js?v=1b4590c772"></script>
+<script src="engine.js?v=df20471738"></script>
 </body>
 </html>

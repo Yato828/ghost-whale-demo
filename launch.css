@@ -59,7 +59,7 @@ nav [data-launch]:is(:hover,[aria-current=page]):after{transform:scaleX(1)}
 .project-label{justify-content:center;gap:.6em;margin-top:1.4em;font-size:clamp(18px,1.55vw,32px);letter-spacing:-.04em;overflow-wrap:anywhere}
 .project-label span,.asset-option small,.detail-entry>span{color:var(--gray)}
 #members{flex-wrap:wrap;gap:8px;margin:16px 0}
-#members button{border-radius:30px;padding:9px 15px;background:#101010;color:white;animation:appear .23s}
+#members button{font-size:.88em;overflow-wrap:anywhere;max-width:100%;border-radius:30px;padding:9px 15px;background:#101010;color:white;animation:appear .23s}
 #asset-options{max-height:300px;overflow:auto;scrollbar-width:thin;min-height:6em;margin-top:6px}
 .asset-option{width:100%;justify-content:start;text-align:left;min-height:60px;border-bottom:1px solid var(--line);padding:6px;gap:12px}
 .asset-option:hover{background:#f0f0ec}

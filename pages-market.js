@@ -56,10 +56,10 @@
     if(anySolana){
       for(const v of data.suggestions)if(!q||(exact?v.mint===q:(v.name+' '+v.symbol).toLowerCase().includes(needle)))results.set(v.mint,v)
     }
-    if(q){
+    if(q||results.size){
       try{
-        const rows=await jupiter('search?query='+encodeURIComponent(q))
-        if(anySolana)for(const v of rows)if(!exact||v.mint===q)results.set(v.mint,v)
+        const rows=await jupiter('search?query='+encodeURIComponent(q||[...results.keys()].join(',')))
+        if(anySolana)for(const v of rows)if(q?(!exact||v.mint===q):results.has(v.mint))results.set(v.mint,v)
       }catch{offline=true}
     }
     if(q||offset||sort==='cap'||!coins.size)await archive

@@ -20,8 +20,10 @@ nav [data-launch]:hover svg{transform:translate(2px,-2px)}
 #engine h2{font-size:clamp(54px,6.85vw,150px);line-height:.93}
 #reason,#log-note{color:var(--gray);line-height:1.45;text-wrap:pretty}
 #reason{margin:1.4em 0;min-height:2.9em;max-width:29em}
-#factors label{display:grid;grid-template-columns:5em 1fr 4em;align-items:center;min-height:2.5em;gap:.85em;font-size:.92em;color:var(--gray);cursor:pointer}
-#factors output{text-align:right;font-variant-numeric:tabular-nums}
+#factors label{display:grid;grid-template-columns:5em 9em minmax(3em,1fr) 3.4em;align-items:center;min-height:2.5em;gap:.85em;font-size:.92em;color:var(--gray);cursor:pointer}
+#factors .cap-key{font-size:.84em;color:var(--gray);margin-bottom:.65em}
+#factors small{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#factors output{text-align:right;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 #factors label.selected{color:var(--ink);font-weight:550}
 #factors input{appearance:none;background:linear-gradient(to right,var(--ink) var(--filled),#d4d4d0 var(--filled)) center / 100% 2px no-repeat;height:34px;width:100%;cursor:ew-resize;margin:0;min-width:0}
 #factors input::-webkit-slider-thumb{appearance:none;border-radius:50%;background:var(--paper);border:2px solid var(--ink);width:15px;height:15px;transition:transform .2s,background .2s}
@@ -39,7 +41,7 @@ nav [data-launch]:hover svg{transform:translate(2px,-2px)}
 .limits{display:inline-grid;vertical-align:middle;text-align:center;line-height:1;font-size:1.1em;font-style:normal}
 .limits sub,.limits sup{font-size:.46em;font-style:italic}
 .formula-line b{font-size:.92em;font-weight:500}
-.formula-line output{display:block;color:var(--gray);margin-top:.38em;font-size:.87em;font-variant-numeric:tabular-nums}
+.formula-line output{display:block;overflow-wrap:anywhere;color:var(--gray);margin-top:.38em;font-size:.87em;font-variant-numeric:tabular-nums}
 #log-note{font-size:.9em;margin:1.6em 0}
 #docs{grid-template-columns:minmax(190px,1fr) minmax(0,2.15fr);padding:clamp(44px,5vw,100px) 0 10vh;letter-spacing:-.025em;animation:appear .35s}
 #docs aside{position:sticky;top:44px}
@@ -110,7 +112,7 @@ nav [data-launch]:hover svg{transform:translate(2px,-2px)}
     transform:translateY(calc((1 - var(--shown,1))*86%));
     opacity:var(--shown,1)
   }
-  #engine :is(.engine-title,#reason,#factors label,#expression,.presets,.derivation>.row,#log-note,.derivation>button){
+  #engine :is(.engine-title,#reason,#factors .cap-key,#factors label,#expression,.presets,.derivation>.row,#log-note,.derivation>button){
     opacity:var(--shown,1)
   }
   #engine .formula-line{position:relative;border-color:transparent}
@@ -123,4 +125,14 @@ nav [data-launch]:hover svg{transform:translate(2px,-2px)}
   }
   #engine .formula-line>div+div{transform:translateY(calc((1 - var(--shown,1))*30px))}
   #engine :focus-within{--shown:1!important}
+}
+
+@media(max-width:1200px){
+  #factors label{grid-template-columns:5em minmax(0,1fr) 4em;gap:0 .5em;padding-top:.35em}
+  #factors input{grid-column:1/-1;grid-row:2}
+  #factors small{text-align:center}
+}
+@media(max-width:440px){
+  #engine h2{font-size:12vw}
+  #engine .formula-line div+div{gap:.75em;flex-wrap:wrap}
 }
