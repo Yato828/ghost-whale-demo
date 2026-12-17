@@ -27,7 +27,7 @@
 .answers .closing p { opacity:0;transition:opacity .2s }
 @keyframes unroll { from { transform:translateY(-16px);clip-path:inset(0 0 100%) } to { transform:none;clip-path:inset(0) } }
 footer#close { color:var(--muted);background:var(--surface);border-top:1px solid var(--line);padding:clamp(24px,2.6vw,56px) var(--edge) }
-footer#close .brand{color:var(--ink)}
+footer#close .site-brand{color:var(--ink);font-size:clamp(32px,3.2vw,56px)}
 footer#close a:hover { color:var(--accent) }
 footer#close a.micro { display:flex;align-items:center;gap:.5em }
 footer#close .icon { transform:rotate(-45deg) }
@@ -63,8 +63,10 @@ footer#close .icon { transform:rotate(-45deg) }
   }
   #walletButton.connected::after {content:'';width:7px;height:7px;position:absolute;top:7px;right:6px;background:var(--blue);border-radius:50%}
 }
-@media(max-width:380px) {
+@media(max-width:450px) {
   footer#close span.micro { display:none }
+}
+@media(max-width:380px) {
   #top {padding-inline:14px}
   #top #start {padding-inline:1em}
   #next {padding-inline:.7em;white-space:normal}
