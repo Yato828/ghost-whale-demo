@@ -19,9 +19,9 @@ if((!location.hash || location.hash==='#/') && !matchMedia('(prefers-reduced-mot
 <style>html.pre-entry{background:#101010}html.pre-entry .page{visibility:hidden}</style>
 <link rel="stylesheet" href="style.css?v=183acab882">
 <link rel="stylesheet" href="build.css?v=8155644429">
-<link rel="stylesheet" href="journey.css?v=2e723f0da3">
+<link rel="stylesheet" href="journey.css?v=63e39f0566">
 <link rel="stylesheet" href="launch.css?v=7e9a4c90d0">
-<link rel="stylesheet" href="engine.css?v=838ce720b8">
+<link rel="stylesheet" href="engine.css?v=426eff170a">
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -194,16 +194,10 @@ if((!location.hash || location.hash==='#/') && !matchMedia('(prefers-reduced-mot
 </div>
 <div class="track" aria-hidden="true"></div>
 <div id="journey">
-  <div id="merge-gap" aria-hidden="true">
-    <svg viewBox="-300 -55 600 110">
-      <circle r="7"/><circle r="7"/><circle r="7"/><circle r="7"/><circle r="7"/>
-      <path d="M-10 -10L10 10M10 -10L-10 10"/>
-    </svg>
-  </div>
   <section id="engine">
-    <div class="engine-demo reveal">
+    <div class="engine-demo">
       <p class="engine-title">Multiplicative Index Engine</p>
-      <h2>What makes<br><output id="multiple">32×</output>?</h2>
+      <h2><span class="lift-mask"><span>What makes</span></span> <span class="lift-mask"><span><output id="multiple">32×</output>?</span></span></h2>
       <p id="reason">Five tokens double. Each contributes a factor of two.</p>
       <div id="factors" aria-label="Example token multipliers"></div>
       <div id="expression"></div>
@@ -265,7 +259,7 @@ if((!location.hash || location.hash==='#/') && !matchMedia('(prefers-reduced-mot
 <script src="build.js?v=f1b8ca8eac"></script>
 <script src="field.js?v=e3396aa3a7"></script>
 <script src="pages-market.js?v=e5abac72de"></script>
-<script src="journey.js?v=b248dba001"></script>
+<script src="journey.js?v=fe76d85ebb"></script>
 <script src="launch.js?v=1e1a03f0b9"></script>
 <script src="engine.js?v=2177b3d9eb"></script>
 </body>

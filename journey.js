@@ -176,49 +176,48 @@
       e.preventDefault();target('market');query.focus({preventScroll:true})
     }
   })
-  const gap=$('#merge-gap'), merge=gap.querySelector('svg')
-  const dots=[...merge.querySelectorAll('circle')],cross=merge.querySelector('path')
-  const formulaRows=$('#engine .math-list').children
-  const ease=p=>{const u=Math.max(0,Math.min(1,p));return u*u*(3-2*u)}
-  function revealFormula(){
-    const box=gap.getBoundingClientRect()
-    const p=(innerHeight-box.top)/(innerHeight*.76)
-    if(p<=0||p>=1)merge.style.opacity=0
-    else{
-      const joined=ease((p-.14)/.5)
-      merge.style.opacity=ease(p/.19)*(1-ease((p-.8)/.2))
-      dots.forEach((dot,i)=>{
-        const j=i-2
-        dot.setAttribute('cx',j*123*(1-joined))
-        dot.setAttribute('cy',Math.sin(joined*Math.PI)*j*14)
-        dot.setAttribute('r',7+17*ease((p-.5)/.17))
-      })
-      cross.style.opacity=ease((p-.61)/.08)
-      cross.style.transform='rotate('+((1-ease((p-.6)/.22))*90)+'deg)'
-    }
-    const tops=Array.from(formulaRows,line=>line.getBoundingClientRect().top)
-    for(const [i,top] of tops.entries()){
-      const line=formulaRows[i]
-      const t=ease((innerHeight-top)/Math.min(180,innerHeight*.24))
-      line.style.opacity=t
-      line.style.translate=(1-t)*26+'px 0'
-    }
+  // Measure in document space so the reveal never feeds back into its own timing.
+  const track=$('.track'),engine=$('#engine')
+  let parts=[],frame=0,measure=true,previous=0
+  function layout(){
+    parts=$$('#engine .engine-title, #engine .lift-mask, #reason, #factors label, #expression, #engine .presets, .derivation > .row, #engine .formula-line, #log-note, .derivation > button').map(el=>{
+      const top=el.getBoundingClientRect().top+window.scrollY
+      const title=el.classList.contains('lift-mask')
+      const span=Math.min(innerHeight*.32,title?265:190)
+      return {el,start:top-innerHeight+Math.min(22,el.offsetHeight*.18),span}
+    })
+    measure=false
   }
-  let busy=false
-  function scroll(){
-    busy=false
-    $('.track').style.transform='scaleX('+(scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight))+')'
-    if(reduced.matches||$('#home').hidden)return
-    revealFormula()
-    const depth=Math.min(1,scrollY/innerHeight)
-    diagram.style.rotate=depth*18+'deg'
-    diagram.style.scale=1-depth*.18
+  function renderTransition(now){
+    frame=0
+    if($('#home').hidden){measure=true;return}
+    if(measure)layout()
+    const y=window.scrollY
+    const range=Math.max(1,document.documentElement.scrollHeight-innerHeight)
+    track.style.transform='scaleX('+Math.min(1,Math.max(0,y/range))+')'
+    if(reduced.matches)return
+    const dt=previous?Math.min(50,now-previous):16
+    previous=now
+    const smoothing=1-Math.exp(-dt/78)
+    let moving=false
+    for(const part of parts){
+      const t=Math.max(0,Math.min(1,(y-part.start)/part.span))
+      const target=1-(1-t)**3
+      if(part.value===target)continue
+      if(part.value===undefined||Math.abs(target-part.value)<.001)part.value=target
+      else{
+        part.value+=(target-part.value)*smoothing
+        moving=true
+      }
+      part.el.style.setProperty('--shown',part.value.toFixed(4))
+    }
+    if(moving)schedule()
   }
-  function schedule(){if(!busy){requestAnimationFrame(scroll);busy=true}}
-  for(const event of ['scroll','resize','hashchange','pageshow'])addEventListener(event,schedule,{passive:true})
-  reduced.addEventListener('change',()=>{
-    for(const line of formulaRows){line.style.opacity='';line.style.translate=''}
-    schedule()
-  })
+  function schedule(){if(!frame)frame=requestAnimationFrame(renderTransition)}
+  function reset(){measure=true;schedule()}
+  new ResizeObserver(reset).observe(engine)
+  for(const event of ['resize','hashchange','pageshow'])addEventListener(event,reset,{passive:true})
+  addEventListener('scroll',schedule,{passive:true})
+  reduced.addEventListener('change',reset)
   schedule()
 })()

@@ -15,7 +15,7 @@ nav [data-launch]:hover svg{transform:translate(2px,-2px)}
 .page:has(#docs:not([hidden])){grid-template-rows:var(--head) 1fr}
 #docs{border-top:1px solid var(--line)}
 #docs,#engine{display:grid;align-items:start;gap:clamp(40px,7vw,145px)}
-#engine{grid-template-columns:minmax(0,1fr) minmax(0,1fr);max-width:2300px;margin:auto;padding:clamp(22px,3vw,64px) var(--side) clamp(68px,7vw,154px)}
+#engine{grid-template-columns:minmax(0,1fr) minmax(0,1fr);max-width:2300px;margin:auto;padding:clamp(40px,6svh,92px) var(--side) clamp(68px,7vw,154px)}
 #engine .engine-title{letter-spacing:-.035em;font-weight:500;margin-bottom:1.6em}
 #engine h2{font-size:clamp(54px,6.85vw,150px);line-height:.93}
 #multiple{display:inline-block;letter-spacing:-.055em;font-variant-numeric:tabular-nums}
@@ -94,10 +94,6 @@ nav [data-launch]:hover svg{transform:translate(2px,-2px)}
 }
 
 .page:has(#home:not([hidden])){grid-template-rows:var(--head) 1fr}
-#merge-gap{height:clamp(92px,13svh,170px);display:grid;place-items:center}
-#merge-gap svg{height:100%;width:min(88vw,760px);overflow:visible;opacity:0}
-#merge-gap path{stroke:var(--paper);stroke-width:4;stroke-linecap:round}
-#merge-gap circle{fill:var(--ink)}
 #docs a{color:inherit;text-underline-offset:3px}
 #concept button+button{margin-top:1em}
 #journey .end{display:flex;align-items:center;justify-content:flex-end;gap:clamp(20px,4vw,80px);font-size:var(--text);padding-block:clamp(24px,4vw,64px);border:none}
@@ -106,4 +102,26 @@ nav [data-launch]:hover svg{transform:translate(2px,-2px)}
 .end button:first-child:hover img{transform:rotate(180deg)}
 .end a:hover,.end button:hover{text-decoration:underline;text-underline-offset:5px}
 @media(max-width:390px){#journey .end{font-size:14px;gap:16px}.end img{width:24px}}
-@media(prefers-reduced-motion:reduce){#merge-gap{height:48px}#merge-gap svg{display:none}}
+
+/* Two lines of type rise into view, then the calculation opens row by row. */
+.lift-mask{display:block;overflow:clip;padding:.055em .06em;margin:-.055em -.06em}
+.lift-mask>span{display:block}
+@media(prefers-reduced-motion:no-preference){
+  #engine .lift-mask>span{
+    transform:translateY(calc((1 - var(--shown,1))*86%));
+    opacity:var(--shown,1)
+  }
+  #engine :is(.engine-title,#reason,#factors label,#expression,.presets,.derivation>.row,#log-note,.derivation>button){
+    opacity:var(--shown,1)
+  }
+  #engine .formula-line{position:relative;border-color:transparent}
+  #engine .formula-line:after{
+    content:"";position:absolute;inset:auto 0 -1px;height:1px;background:var(--line);
+    transform-origin:left;transform:scaleX(var(--shown,1))
+  }
+  #engine .formula-line>div{
+    opacity:var(--shown,1);transform:translateY(calc((1 - var(--shown,1))*20px))
+  }
+  #engine .formula-line>div+div{transform:translateY(calc((1 - var(--shown,1))*30px))}
+  #engine :focus-within{--shown:1!important}
+}
