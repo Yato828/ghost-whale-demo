@@ -242,6 +242,7 @@ function edit(source=tokens, apply=null){
     <input id="m${i}" type="text" inputmode="decimal" maxlength="12" autocomplete="off" value="${m}"><span class="times">×</span>
     <button type="button" data-delta="0.25" aria-label="Raise ${esc(t).replaceAll('"','&quot;')}">+</button></div></div>`).join('')+
     '<div class="summary row"><span>Index</span><output id="editTotal"></output></div><div class="warning" id="error" role="alert"></div><button type="button" class="reset" id="reset">Reset all to 2×</button><button class="action primary">Run simulation</button></form>'
+  if(!apply)area.insertAdjacentHTML('beforeend','<button type="button" class="quiet action" data-open="saved">My indices</button>')
   const values=$$('.step input')
   const read=input=>{const s=input.value.trim().replace(',','.');return /^(?:\d+(?:\.\d{0,2})?|\.\d{1,2})$/.test(s)?Number(s):NaN}
   function update(){

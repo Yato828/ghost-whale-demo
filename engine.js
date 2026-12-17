@@ -12,18 +12,6 @@
     const home=list.closest('#engine')
     list.innerHTML=equations.map(([name,formula,description])=>`<div class="formula-line"><div class="math-expression">${formula}</div><div><b>${name}</b>${home?'<output></output>':'<p>'+description+'</p>'}</div></div>`).join('')
   }
-  $$('.doc-links button').forEach(b=>b.onclick=()=>{
-    document.getElementById(b.dataset.topic).scrollIntoView({behavior:reduced.matches?'instant':'smooth'})
-  })
-  const chapters=$$('#docs article section')
-  function activeChapter(){
-    if($('#docs').hidden)return
-    const current=chapters.filter(s=>s.getBoundingClientRect().top<innerHeight*.32).at(-1)||chapters[0]
-    $$('.doc-links button').forEach(b=>b.setAttribute('aria-current',b.dataset.topic===current.id?'true':'false'))
-  }
-  addEventListener('hashchange',activeChapter)
-  addEventListener('scroll',activeChapter,{passive:true})
-  activeChapter()
   const scenarios={growth:[2,3,4,2,5],surge:[2,5,5,4,5],double:[2,2,2,2,2],half:[2,2,2,2,.5],loss:[.8,.8,.8,.8,.8]}
   const decimals=x=>String(+x.toFixed(3))
   const fields=tokens.map((_,i)=>{

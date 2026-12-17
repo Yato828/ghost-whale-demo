@@ -21,7 +21,7 @@ if((!location.hash || location.hash==='#/') && !matchMedia('(prefers-reduced-mot
 <link rel="stylesheet" href="build.css?v=8155644429">
 <link rel="stylesheet" href="journey.css?v=63e39f0566">
 <link rel="stylesheet" href="launch.css?v=b3c104bd69">
-<link rel="stylesheet" href="engine.css?v=e1c08be6b1">
+<link rel="stylesheet" href="engine.css?v=f143b3cc30">
 <link rel="stylesheet" href="project.css?v=96f76e012a">
 </head>
 <body>
@@ -57,16 +57,17 @@ if((!location.hash || location.hash==='#/') && !matchMedia('(prefers-reduced-mot
 </section>
 </main>
 <main id="docs" hidden>
-  <aside><h1>Docs</h1>
-    <div class="doc-links"><button data-topic="concept">Overview</button><button data-topic="doc-formula">The formula</button><button data-topic="examples">Examples</button><button data-topic="creation">Launch a token</button><button data-topic="storage">Data &amp; storage</button></div>
-  </aside>
+  <aside><h1>Docs</h1></aside>
   <article>
     <section id="concept">
       <h2>How Index works</h2>
       <p>Choose up to five Solana tokens. Each starts at 1× when the index launches. If a token’s market cap doubles, its multiplier becomes 2×. If it halves, the multiplier becomes 0.5×. Multiply those values together to get the index value relative to launch.</p>
       <p>For example, Cat Season could combine POPCAT, MEW and WEN. Launching CATS creates a standard pump.fun token. The simulated index does not set its market price. Buying CATS gives you no ownership of those three tokens or right to a payout.</p>
-      <button class="quiet" data-scroll="engine">Try the calculator ↗</button>
-      <button class="quiet" data-open="build">Open index simulator ↗</button>
+    </section>
+    <section id="calculator">
+      <h2>Using the calculator</h2>
+      <p>Select a circle on the home page. Search by token name, ticker or mint address. Choosing a replacement keeps the multiplier for that circle.</p>
+      <p>Move a slider to change the simulated market cap. The calculator updates the token’s multiplier and the combined index. Each starting value comes from a market snapshot or an illustrative example.</p>
     </section>
     <section id="doc-formula">
       <h2>The formula</h2>
@@ -85,21 +86,14 @@ if((!location.hash || location.hash==='#/') && !matchMedia('(prefers-reduced-mot
     </section>
     <section id="creation">
       <h2>Launch a token</h2>
-      <ol>
-        <li>Enter the project name and ticker. Add a logo, description and social links. If automatic upload is unavailable, publish your image and metadata JSON and paste the public URI on the next step.</li>
-        <li>Choose up to five tokens. Check their mint addresses because tickers can repeat. Your selection stays in this browser.</li>
-        <li>Press Launch. Connect your Solana wallet if needed. With automatic uploads enabled, your logo and project metadata are published to IPFS before signing. Cancelling the wallet request cannot undo that upload.</li>
-        <li>Check the wallet request and SOL costs. Sign to create the token on mainnet. There is no initial purchase. After confirmation, open the transaction or your saved index.</li>
-      </ol>
-      <button data-launch class="primary">Launch ↗</button>
+      <p>Enter a name and ticker, add a logo and describe your token. If automatic upload is unavailable, publish your metadata and paste its public URI. Choose up to five tokens for your index. Check each mint address because different tokens can share a ticker.</p>
+      <p>Connect your Solana wallet and review the costs before signing. Signing creates a token on pump.fun without an initial purchase. If automatic upload is enabled, your logo and metadata are published to IPFS before signing and remain public even if you cancel.</p>
     </section>
     <section id="storage">
       <h2>Data &amp; storage</h2>
       <p>Explorer shows indexed pump.fun migrations. Its archive is partial. Launch also searches Solana tokens beyond this catalog. Prices and market caps are snapshots and may be unavailable or out of date.</p>
-      <p>Launch saves the selected tokens at 1× in this browser. It does not record their exact market caps at launch or track a live index. The calculator uses illustrative market caps and the multipliers you set. Changing them does not trade tokens or affect the launched token’s price.</p>
-      <p>Historical records extracted and joined by mint from <a href="https://huggingface.co/datasets/Slinky21/Pumpfun_v2_dataset" target="_blank" rel="noopener">Slinky21 · Pumpfun v2</a> under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</p>
-      <p>Index saves index compositions in this browser. Clearing site data can remove them. Removing a local index leaves the launched token on Solana.</p>
-      <button class="quiet" data-open="saved">My indices ↗</button>
+      <p>Your browser saves the selected tokens at 1×. It does not record exact market caps at launch or track a live index. Clearing site data can remove saved indices without affecting tokens on Solana.</p>
+      <p class="credit">Historical data from Slinky21, Pumpfun v2 on Hugging Face, extracted and joined by mint. Licensed under CC BY 4.0 (creativecommons.org/licenses/by/4.0/).</p>
     </section>
   </article>
 </main>
@@ -178,7 +172,7 @@ if((!location.hash || location.hash==='#/') && !matchMedia('(prefers-reduced-mot
         <div id="chosen-tokens"></div>
       </div>
       <p id="build-warning" class="warning" role="alert"></p>
-      <div class="ctas"><button class="primary">Save demo index</button><button class="quiet" id="clear-draft" type="button">Start over</button></div>
+      <div class="ctas"><button class="primary">Save index</button><button class="quiet" id="clear-draft" type="button">Start over</button></div>
     </form>
     <div id="review" hidden></div>
   </section>
@@ -273,12 +267,12 @@ if((!location.hash || location.hash==='#/') && !matchMedia('(prefers-reduced-mot
 <script src="wallet.js?v=64dad36690"></script>
 <script src="motion.js?v=a2000c8ae5"></script>
 <script src="entrance.js?v=8aa9e3bb68"></script>
-<script src="app.js?v=8ea7398b54"></script>
-<script src="build.js?v=88b3c42f76"></script>
+<script src="app.js?v=623fa1708b"></script>
+<script src="build.js?v=9966acb872"></script>
 <script src="field.js?v=e3396aa3a7"></script>
 <script src="pages-market.js?v=85e7b067a4"></script>
 <script src="journey.js?v=c6fc5f768b"></script>
 <script src="launch.js?v=1b4590c772"></script>
-<script src="engine.js?v=1b11ca5796"></script>
+<script src="engine.js?v=daf8a83a62"></script>
 </body>
 </html>

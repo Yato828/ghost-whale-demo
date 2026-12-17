@@ -246,7 +246,7 @@ const Composer = (() => {
   }
   function showSummary() {
     const launched=/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(model.launchMint||'')
-    $('#review').innerHTML='<p class="byline">'+(launched?'Index · Local index':transient?'Demo · Saved for this session':'Demo · My indices')+
+    $('#review').innerHTML='<p class="byline">'+(launched?'Index · Local index':transient?'Saved for this session':'My indices')+
       (model.ticker?' &nbsp; / &nbsp; $'+esc(model.ticker):'')+'</p><h1>'+esc(model.name)+'</h1>'+
       (model.thesis?'<p class="story">'+esc(model.thesis)+'</p>':'')+
       model.tokens.map(o=>'<div class="row lined"><span>'+esc(o.t)+(o.mint?' · '+esc(o.mint.slice(0,5))+'…'+esc(o.mint.slice(-4)):'')+'</span><span>'+(sim?label(o.m):'1×')+'</span></div>').join('')+
