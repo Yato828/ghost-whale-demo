@@ -44,7 +44,7 @@ const IndexMotion = (() => {
     c.fill()
   }
 
-  function paint(c, tokens, points, ms, {small = false, hover = -1, caption = 'Index'} = {}) {
+  function paint(c, tokens, points, ms, {small = false, hover = -1, hoverText = 'Edit', caption = 'Index'} = {}) {
     const n = tokens.length, phase = ms/step, done = count(ms,n)
     const rest = ms >= length(n)
     const outer = small ? 64 : 58
@@ -93,7 +93,7 @@ const IndexMotion = (() => {
       if (pointer) disc(x,y,outer+7,null,ink,1.4)
       c.save()
       c.globalAlpha=opacity
-      type(pointer?'Edit':ticker,x,y-(small?17:18),small?17:14,'#545452',500,outer*1.72)
+      type(pointer?hoverText:ticker,x,y-(small?17:18),small?17:14,'#545452',500,outer*1.72)
       c.globalAlpha=opacity*(1-lift)
       type(mult,x,y+(small?16:12),small?37:33,ink,500,outer*1.67)
       c.restore()

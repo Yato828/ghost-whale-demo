@@ -2,7 +2,9 @@
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s))
 const symbol=name=>'<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><use href="#'+name+'"/></svg>'
 const names=['BONK','WIF','POPCAT','PENGU','MEW','JUP','PYTH','JTO','ORCA','WEN']
-const tokens=names.slice(0,5).map(t=>({t,m:2}))
+const sampleCaps=[100e6,50e6,20e6,80e6,10e6]
+const tokens=names.slice(0,5).map((t,i)=>({t,m:2,base:sampleCaps[i]}))
+const capUSD=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',notation:'compact',maximumSignificantDigits:4})
 let frame, playing=false
 const sheet=$('#sheet'), area=$('#content'), diagram=$('#diagram')
 const defaults=()=>tokens.map(o=>o.m)
@@ -19,7 +21,7 @@ function paint() {
   ctx.clearRect(0,0,canvas.width,canvas.height)
   const k = canvas.width/600
   ctx.setTransform(k,0,0,k,0,0)
-  const done = IndexMotion.paint(ctx,tokens,points,elapsed,{small:small.matches,hover})
+  const done = IndexMotion.paint(ctx,tokens,points,elapsed,{small:small.matches,hover,hoverText:'Change'})
   if (done === shown) return
   shown = done
   const complete = done === tokens.length
@@ -31,7 +33,7 @@ function sizeCanvas() {
   if (canvas.width !== pixels) canvas.width = canvas.height = pixels
   paint()
 }
-const nodeLabel=({t,m})=>'Edit '+t+' multiplier, currently '+m+' times'
+const nodeLabel=({t,m})=>'Change '+t+' or edit multipliers, currently '+m+' times'
 function draw() {
   cancelAnimationFrame(frame)
   playing = false
@@ -49,7 +51,8 @@ function draw() {
     button.style.left = (300+x)/6+'%'
     button.style.top = (310.2+y)/6+'%'
     button.setAttribute('aria-label', nodeLabel(tokens[i]))
-    button.onclick = () => openPanel('edit',i)
+    button.onclick = () => pickHeroToken(i)
+    button.setAttribute('aria-haspopup','dialog')
     button.onpointerenter = e => {
       if (e.pointerType==='mouse' && !playing) { hover=i;paint() }
     }
@@ -133,6 +136,70 @@ sheet.addEventListener('click',ev=>{
   const b=sheet.getBoundingClientRect()
   if(ev.clientX<b.left||ev.clientX>b.right||ev.clientY<b.top||ev.clientY>b.bottom)dismiss()
 })
+function pickHeroToken(index){
+  finished()
+  const current=tokens[index]
+  $('#sheetTitle').textContent='Change token'
+  area.innerHTML=`<div class="row hero-selection"><b></b><button type="button" class="quiet">Edit multipliers ${symbol('controls')}</button></div>
+    <input class="field" id="hero-query" type="search" autocomplete="off" placeholder="Name, ticker or mint address" aria-label="Search Solana tokens">
+    <div id="token-menu" class="hero-results"></div>
+    <p class="small" role="status"></p>`
+  $('.hero-selection b').textContent=current.t+' · '+label(current.m)
+  $('.hero-selection button').onclick=()=>openPanel('edit',index)
+  const query=$('#hero-query'),menu=$('#token-menu'),note=menu.nextElementSibling
+  let revision=0,timer
+  function option(coin){
+    const t=coin.symbol, mint=coin.mint
+    const hasCap=Number.isFinite(coin.cap)&&coin.cap>0
+    const row=document.createElement('button')
+    row.type='button'
+    row.disabled=tokens.some(v=>v.mint&&mint?v.mint===mint:v.t.toUpperCase()===t.toUpperCase())
+    row.title=mint||'Example token'
+    row.innerHTML='<div><b></b><small></small></div><span></span>'+symbol(row.disabled?'check':'plus')
+    row.querySelector('b').textContent=t
+    row.querySelector('small').textContent=mint?coin.name+' · '+mint.slice(0,5)+'…'+mint.slice(-5):'Example token'
+    row.querySelector('span').textContent=hasCap?capUSD.format(coin.cap):'Sample cap'
+    row.onclick=()=>{
+      tokens[index]={t,mint,m:current.m,base:hasCap?coin.cap:sampleCaps[index],snapshot:hasCap}
+      dismiss()
+      setMultipliers(defaults(),index)
+      run()
+    }
+    menu.append(row)
+  }
+  async function search(version){
+    const q=query.value.trim()
+    try{
+      const data=q?await Market.request('assets?'+new URLSearchParams({q})):await Market.find('',0,'cap')
+      if(version!==revision||!query.isConnected||!sheet.open)return
+      menu.replaceChildren()
+      data.items.forEach(option)
+      if(q&&!data.items.length){
+        for(const t of names)if(t.includes(q.toUpperCase().replace(/^\$/,'')))option({symbol:t})
+      }
+      if(!menu.childElementCount)note.textContent='No matches. Try the full mint address.'
+      else note.textContent='Market cap snapshots or sample values set the starting point. Your multiplier stays the same'
+    }catch{
+      if(version!==revision||!query.isConnected)return
+      menu.replaceChildren()
+      for(const t of names)if(t.includes(q.toUpperCase().replace(/^\$/,'')))option({symbol:t})
+      note.textContent='Search unavailable. Only example tokens are available'
+    }
+  }
+  query.oninput=()=>{
+    const version=++revision
+    clearTimeout(timer)
+    menu.textContent='Searching…'
+    note.textContent=''
+    timer=setTimeout(()=>search(version),280)
+  }
+  sheet.addEventListener('close',()=>{clearTimeout(timer);revision++},{once:true})
+  sheet.showModal()
+  sheet.scrollTop=0
+  query.focus()
+  menu.textContent='Searching…'
+  search(revision)
+}
 function openPanel(type,focus=-1){
   if(type==='build'){if(sheet.open)dismiss();Composer.build();return}
   const inBuilder=Composer.active()
@@ -150,7 +217,7 @@ function openPanel(type,focus=-1){
     <p>Compare each market cap with its value at index launch. A double gives 2× and a 50% drop gives 0.5×</p>
     <h3>Multiply them together</h3>
     <p>If one market cap doubles and another triples, the index reaches 6×</p>
-    <p class="small">This is an index simulation. It uses no live market caps and makes no trades or payouts</p>
+    <p class="small">The simulation starts from sample values or market cap snapshots. It makes no trades or payouts</p>
     <button class="primary action" data-open="build">Build index ${symbol('plus')}</button>`
   if(type==='formula')area.innerHTML=`
     <p>Multiplicative Index Engine</p>
@@ -171,9 +238,9 @@ function openPanel(type,focus=-1){
 function edit(source=tokens, apply=null){
   area.innerHTML='<p>Enter a simulated market cap multiplier for each token, for example 2.25 or 10. Results are rounded to three decimal places</p><form id="editor" novalidate>'+
     source.map(({t,m},i)=>`<div class="lined row"><label for="m${i}">${esc(t)}</label><div class="step">
-    <button type="button" data-delta="-0.25" aria-label="Lower ${t}">−</button>
+    <button type="button" data-delta="-0.25" aria-label="Lower ${esc(t).replaceAll('"','&quot;')}">−</button>
     <input id="m${i}" type="text" inputmode="decimal" maxlength="12" autocomplete="off" value="${m}"><span class="times">×</span>
-    <button type="button" data-delta="0.25" aria-label="Raise ${t}">+</button></div></div>`).join('')+
+    <button type="button" data-delta="0.25" aria-label="Raise ${esc(t).replaceAll('"','&quot;')}">+</button></div></div>`).join('')+
     '<div class="summary row"><span>Index</span><output id="editTotal"></output></div><div class="warning" id="error" role="alert"></div><button type="button" class="reset" id="reset">Reset all to 2×</button><button class="action primary">Run simulation</button></form>'
   const values=$$('.step input')
   const read=input=>{const s=input.value.trim().replace(',','.');return /^(?:\d+(?:\.\d{0,2})?|\.\d{1,2})$/.test(s)?Number(s):NaN}

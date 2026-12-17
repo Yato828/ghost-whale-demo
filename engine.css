@@ -136,3 +136,11 @@ nav [data-launch]:hover svg{transform:translate(2px,-2px)}
   #engine h2{font-size:12vw}
   #engine .formula-line div+div{gap:.75em;flex-wrap:wrap}
 }
+#factors label>span,.hero-selection b,.hero-results b,.hero-results small,#editor .lined label{display:block;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero-selection{margin-bottom:1em}
+.hero-selection button,#editor .step{flex-shrink:0}
+#token-menu.hero-results{margin-bottom:1em}
+#token-menu.hero-results button{padding:.6em .25em;text-align:left;gap:.7em}
+.hero-results button div{min-width:0;flex:1}
+.hero-results small{color:var(--gray);margin-top:.2em;font-weight:400}
+.hero-results button span{white-space:nowrap}
