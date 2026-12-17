@@ -1,0 +1,29 @@
+.project-links{display:flex;align-items:center;gap:clamp(13px,1.7vw,32px)}
+header>.project-links{margin-left:clamp(10px,1.7vw,32px)}
+.project-links .contract{display:flex;align-items:center;gap:10px;min-height:38px;padding:0 15px;border:1px solid #d5d5d1;border-radius:99px;font-size:14px;letter-spacing:-.02em;white-space:nowrap;transition:background .22s,border-color .22s}
+.project-links .contract b{font-weight:600}
+.contract span{font-variant-numeric:tabular-nums;color:#5c5c59}
+.project-links .contract:disabled{opacity:1;cursor:default}
+.contract:disabled svg{display:none}
+.project-links .contract:enabled:hover{background:#eeeeeb;border-color:#bbb}
+.project-links .contract svg{width:15px;height:15px}
+.project-links .x-link{display:grid;place-items:center;width:36px;height:40px;color:inherit;transition:transform .24s}
+.x-link svg{width:20px;height:20px;fill:currentColor}
+.x-link[href]:hover{transform:scale(1.12)}
+.x-link[aria-disabled=true]{cursor:default}
+#project-message{position:fixed;bottom:32px;left:50%;translate:-50% 0;z-index:99;background:#101010;color:#fff;border-radius:30px;padding:13px 22px;font-size:14px;white-space:nowrap;box-shadow:0 0 0 1px #fff5;animation:appear .24s}
+@media(max-width:850px){
+ header>.project-links{margin-left:0}
+ .project-links{gap:8px}
+ .project-links .contract{font-size:13px;padding-inline:11px;gap:7px}
+}
+@media(max-width:680px){
+ :root{--head:118px}
+ .page header{display:grid;grid-template-columns:1fr auto;grid-template-rows:62px 46px;gap:0}
+ header nav{grid-column:2;grid-row:1;width:auto}
+ header>.project-links{grid-row:2;grid-column:1/-1;justify-content:space-between}
+ .project-links .contract{min-height:34px}
+ .project-links .x-link{width:32px}
+ #journey .end{row-gap:12px}
+ .end .project-links{order:1;width:100%;justify-content:space-between}
+}
