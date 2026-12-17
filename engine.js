@@ -28,7 +28,7 @@
   const decimals=x=>String(+x.toFixed(3))
   const fields=tokens.map(({t},i)=>{
     const label=document.createElement('label')
-    label.innerHTML='<span>'+esc(t)+'</span><input type="range" min="0" max="5" step="0.01" value="2"><output></output>'
+    label.innerHTML='<span>'+esc(t)+'</span><input type="range" min="0" max="10" step="0.01" value="2"><output></output>'
     $('#factors').append(label)
     const el=label.querySelector('input')
     el.oninput=()=>update(i)
@@ -36,17 +36,13 @@
   })
   function update(index){
     const values=fields.map(f=>+f.value)
-    if(values.some((v,i)=>tokens[i].m!==v)){
-      tokens.forEach((t,i)=>t.m=values[i])
-      draw()
-    }
     const value=product(values)
     const factor=values[index]
     const sum=value?values.reduce((s,f)=>s+Math.log(f),0):null
     fields.forEach((f,i)=>{
       f.nextElementSibling.textContent=label(values[i])
       f.setAttribute('aria-valuetext',label(values[i]))
-      f.style.setProperty('--filled',values[i]*20+'%')
+      f.style.setProperty('--filled',values[i]/f.max*100+'%')
       f.parentElement.classList.toggle('selected',i===index)
     })
     const preset=Object.keys(scenarios).find(key=>scenarios[key].every((v,i)=>v===values[i]))
@@ -66,10 +62,6 @@
     fields.forEach((f,i)=>f.value=scenarios[btn.dataset.preset][i])
     update(4)
     if(!reduced.matches)$('#multiple').animate([{transform:'translateY(12px)',opacity:.35},{transform:'none',opacity:1}],{duration:340})
-  })
-  window.addEventListener('ratios-edited',()=>{
-    fields.forEach((f,i)=>f.value=tokens[i].m)
-    update(0)
   })
   update(0)
 })()

@@ -17,11 +17,11 @@ if((!location.hash || location.hash==='#/') && !matchMedia('(prefers-reduced-mot
 }
 </script>
 <style>html.pre-entry{background:#101010}html.pre-entry .page{visibility:hidden}</style>
-<link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="build.css">
-<link rel="stylesheet" href="journey.css">
-<link rel="stylesheet" href="launch.css">
-<link rel="stylesheet" href="engine.css">
+<link rel="stylesheet" href="style.css?v=183acab882">
+<link rel="stylesheet" href="build.css?v=8155644429">
+<link rel="stylesheet" href="journey.css?v=2e723f0da3">
+<link rel="stylesheet" href="launch.css?v=7e9a4c90d0">
+<link rel="stylesheet" href="engine.css?v=838ce720b8">
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -46,7 +46,7 @@ if((!location.hash || location.hash==='#/') && !matchMedia('(prefers-reduced-mot
 </section>
 <section class="canvas" id="diagram" aria-label="Index simulation">
 <canvas id="motion" width="900" height="900" aria-hidden="true"></canvas>
-<button id="hub" aria-label="Replay index animation"></button>
+<button id="hub" aria-label="Shuffle multipliers and replay" title="Shuffle multipliers"></button>
 </section>
 </main>
 <main id="docs" hidden>
@@ -218,27 +218,24 @@ if((!location.hash || location.hash==='#/') && !matchMedia('(prefers-reduced-mot
   </section>
 
   <section id="discover" class="night">
-    <div class="sky">
-      <div class="skytext reveal">
-        <p class="eyebrow"><i></i> pump.fun migrations</p>
-        <h2>After the<br>curve.</h2>
-        <p>Explore tokens that graduated from pump.fun. Pick up to five to try in your own index.</p>
+    <div class="explorer-intro">
+      <div class="explorer-copy reveal">
+        <h2 id="explore-heading">Token<br>Explorer</h2>
+        <p>Browse <span id="indexed"></span>tokens that graduated from pump.fun. Choose up to five for your index.</p>
         <button data-scroll="market" class="light">Find a token ↓</button>
       </div>
-      <div id="system">
-        <div class="orbit-ring"></div><div class="orbit-ring outer"></div>
-        <div id="core"><strong id="size">—</strong>indexed</div>
-        <div id="satellites"></div>
+      <div class="confluence" aria-label="Five token suggestions">
+        <div id="tributaries"></div>
+        <svg viewBox="0 0 320 300" preserveAspectRatio="none" aria-hidden="true" id="routes"></svg>
+        <button type="button" id="destination" data-scroll="market" aria-label="Browse tokens">Index</button>
       </div>
     </div>
-    <div id="tape" aria-hidden="true"></div>
-    <div id="market">
-      <div class="row reveal"><h2>Explorer</h2><button id="refresh">Refresh ↻</button></div>
+    <div id="market" role="region" aria-labelledby="explore-heading">
       <div class="filters">
         <label><svg viewBox="0 0 24 24" width="24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg><input id="lookup" type="search" placeholder="Name, ticker or mint address" aria-label="Find graduated tokens"></label>
         <select id="ranking" aria-label="Order tokens"><option value="date">Latest migrations</option><option value="cap">Market cap</option></select>
       </div>
-      <div id="feed" role="status"></div>
+      <div class="feed-row"><div id="feed" role="status"></div><button id="refresh">Refresh ↻</button></div>
       <div class="marketrow headings"><span>Token</span><span>Migrated</span><span>Price</span><span>24h</span><span>Market cap</span><span>Index</span></div>
       <div id="coins"></div>
       <div class="bottomline"><button id="prev">← Previous</button><span id="where"></span><button id="next">Next →</button></div>
@@ -261,15 +258,15 @@ if((!location.hash || location.hash==='#/') && !matchMedia('(prefers-reduced-mot
   <div id="wallet-list"></div>
   <p id="wallet-status" role="status"></p>
 </dialog>
-<script src="wallet.js"></script>
-<script src="motion.js"></script>
-<script src="entrance.js"></script>
-<script src="app.js"></script>
-<script src="build.js"></script>
-<script src="field.js"></script>
-<script src="pages-market.js"></script>
-<script src="journey.js"></script>
-<script src="launch.js"></script>
-<script src="engine.js"></script>
+<script src="wallet.js?v=64dad36690"></script>
+<script src="motion.js?v=a58049f6b2"></script>
+<script src="entrance.js?v=8aa9e3bb68"></script>
+<script src="app.js?v=3a22aa1fc4"></script>
+<script src="build.js?v=f1b8ca8eac"></script>
+<script src="field.js?v=e3396aa3a7"></script>
+<script src="pages-market.js?v=e5abac72de"></script>
+<script src="journey.js?v=b248dba001"></script>
+<script src="launch.js?v=1e1a03f0b9"></script>
+<script src="engine.js?v=2177b3d9eb"></script>
 </body>
 </html>

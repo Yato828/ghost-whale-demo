@@ -20,7 +20,7 @@ const Composer = (() => {
   })
   const empty = () => ({name:'',ticker:'',thesis:'',tokens:[]})
   let draft = sample()
-  const validToken = v => v && acceptable(v) && Number.isFinite(v.m) && v.m>=0 && v.m<=5
+  const validToken = v => v && acceptable(v) && Number.isFinite(v.m) && v.m>=0
   function readDraft() {
     try {
       const v=JSON.parse(sessionStorage.getItem(routeKey))
@@ -267,7 +267,7 @@ const Composer = (() => {
     model={launchMint:item.launchMint,name:item.name,ticker:typeof item.ticker==='string'?item.ticker:'',thesis:typeof item.thesis==='string'?item.thesis:'',
       tokens:item.tokens.map((o,i)=>{
         const m=item.scenario?.[i]
-        return {t:o.t,mint:o.mint,m:Number.isFinite(m)&&m>=0&&m<=5?m:o.m,slot:order[i]}
+        return {t:o.t,mint:o.mint,m:Number.isFinite(m)&&m>=0?m:o.m,slot:order[i]}
       })}
   }
   function remix() {

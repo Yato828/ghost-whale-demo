@@ -16,7 +16,7 @@
   }),{threshold:.08})
   $$('.reveal').forEach(el=>observer.observe(el))
   const picked=new Map(),query=$('#lookup'),coins=$('#coins')
-  let page=0,revision=0,timer,current=[],sky='',lastCount=0
+  let page=0,revision=0,timer,current=[]
   const money=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',notation:'compact',maximumFractionDigits:2})
   const price=v=>Number.isFinite(v)?'$'+v.toLocaleString('en-US',{maximumSignificantDigits:4}):'—'
   const delta=v=>Number.isFinite(v)?(v>0?'+':'')+v.toFixed(1)+'%':'—'
@@ -32,40 +32,58 @@
     }
     return el
   }
-  function constellation(items,count){
-    if(!items.length)return
-    if(count!==lastCount){
-      const from=lastCount;lastCount=count
-      const start=performance.now()
-      function tick(now){
-        const t=reduced.matches?1:Math.min(1,(now-start)/900)
-        $('#size').textContent=Math.round(from+(count-from)*(1-(1-t)**3)).toLocaleString()
-        if(t<1)requestAnimationFrame(tick)
-      }
-      requestAnimationFrame(tick)
+  const flow=$('.confluence'),sources=$('#tributaries'),routes=$('#routes')
+  let suggestions=[]
+  new IntersectionObserver(([entry])=>flow.classList.toggle('in-view',entry.isIntersecting)).observe(flow)
+  function highlight(focus=-1){
+    const selected=suggestions.map(v=>picked.has(v.mint))
+    for(const [i,line] of Array.from(routes.children).entries()){
+      const active=focus<0?selected[i]:focus===i
+      line.classList.toggle('active',active)
+      line.classList.toggle('dim',!active&&(focus>=0||selected.includes(true)))
+      const button=sources.children[i]
+      button.setAttribute('aria-pressed',selected[i])
+      button.disabled=!selected[i]&&picked.size===5
     }
-    const key=items.map(v=>v.mint).join()
-    if(key===sky)return
-    sky=key
-    $('#satellites').replaceChildren()
-    const strip=document.createElement('div')
-    items.forEach((v,i)=>{
-      const b=document.createElement('button')
-      b.title=v.name;b.setAttribute('aria-label','Find '+v.symbol)
-      const angle=(i<4?i/4:(i-4)/8)*Math.PI*2+.32
-      const r=i<4?28:46
-      b.style.left=50+Math.cos(angle)*r+'%'
-      b.style.top=50+Math.sin(angle)*r+'%'
-      b.append(avatar(v))
-      b.onclick=()=>{query.value=v.mint;query.oninput();target('market')}
-      $('#satellites').append(b)
-      const text=document.createElement('span')
-      text.textContent='$'+v.symbol+'   '+delta(v.change)
-      strip.append(text)
-    })
-    $('#tape').replaceChildren(strip,strip.cloneNode(true))
+    $('#destination').textContent=picked.size?picked.size+' / 5':'Index'
+    $('#destination').setAttribute('aria-label',picked.size?'View '+picked.size+' selected tokens':'Browse tokens')
+  }
+  function suggest(items){
+    if(suggestions.length||items.length<5)return
+    const unique=new Set()
+    for(const v of items){
+      if(unique.has(v.symbol.toUpperCase()))continue
+      unique.add(v.symbol.toUpperCase())
+      suggestions.push(v)
+      if(suggestions.length===5)break
+    }
+    if(suggestions.length<5){suggestions=items.slice(0,5)}
+    for(const [i,v] of suggestions.entries()){
+      const button=document.createElement('button'),caption=document.createElement('span')
+      caption.textContent=v.symbol
+      button.title=v.name+' · '+v.mint
+      button.setAttribute('aria-label','Include '+v.symbol+' in index')
+      button.append(caption)
+      button.onpointerenter=button.onfocus=()=>highlight(i)
+      button.onpointerleave=button.onblur=()=>highlight()
+      button.onclick=()=>toggle(v)
+      sources.append(button)
+      const y=30+i*60
+      const path='M0 '+y+' C150 '+y+' 170 150 320 150'
+      const line=document.createElementNS('http://www.w3.org/2000/svg','g')
+      line.innerHTML='<path class="thread" d="'+path+'"/><path class="trace" d="'+path+'"/>'
+      line.style.setProperty('--delay',Math.abs(i-2)*-.16+'s')
+      routes.append(line)
+    }
+    highlight()
+  }
+  function toggle(v){
+    if(picked.has(v.mint))picked.delete(v.mint)
+    else if(picked.size<5)picked.set(v.mint,v)
+    selection()
   }
   function selection(){
+    highlight()
     $('#picked').replaceChildren()
     for(const v of picked.values()){
       const b=document.createElement('button')
@@ -105,11 +123,7 @@
         try{await navigator.clipboard.writeText(v.mint);copy.textContent='Copied ✓';setTimeout(()=>copy.textContent=short(v.mint)+' ⧉',1600)}
         catch{copy.textContent=v.mint}
       }
-      row.querySelector('.add').onclick=()=>{
-        if(picked.has(v.mint))picked.delete(v.mint)
-        else if(picked.size<5)picked.set(v.mint,v)
-        selection()
-      }
+      row.querySelector('.add').onclick=()=>toggle(v)
       coins.append(row)
       if(animate&&!reduced.matches)row.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:370,delay:i*34,fill:'backwards'})
     })
@@ -122,12 +136,11 @@
     try{
       const result=await find(query.value,page*12,$('#ranking').value)
       if(rev!==revision)return
-      if(!query.value&&!page)constellation(result.items,result.count)
-
-
+      if(!query.value&&!page)suggest(result.items)
+      $('#indexed').textContent=result.count?result.count.toLocaleString('en-US')+' ':''
       const time=result.updated?new Date(result.updated).toLocaleTimeString('en-GB'):'—'
       $('#feed').textContent=result.offline?'Search offline · Showing cached matches':
-        [result.count+' indexed',result.live?'Migration stream connected':'Jupiter snapshots','Feed updated '+time].join('  /  ')
+        [result.live?'Migration stream connected':'Jupiter snapshots','Feed updated '+time].join('  /  ')
       if(animate||!coins.contains(document.activeElement))render(result.items,animate)
       if(!result.items.length)coins.textContent=query.value?'No indexed migration found. Try the full mint address.':'Waiting for migration data…'
       $('#next').disabled=!result.more
@@ -200,9 +213,6 @@
     const depth=Math.min(1,scrollY/innerHeight)
     diagram.style.rotate=depth*18+'deg'
     diagram.style.scale=1-depth*.18
-    const pos=$('#system').getBoundingClientRect()
-    const progress=(innerHeight-pos.top)/(innerHeight+pos.height)
-    $('#system').style.setProperty('--turn',((progress-.5)*105)+'deg')
   }
   function schedule(){if(!busy){requestAnimationFrame(scroll);busy=true}}
   for(const event of ['scroll','resize','hashchange','pageshow'])addEventListener(event,schedule,{passive:true})

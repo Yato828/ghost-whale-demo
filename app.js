@@ -2,7 +2,13 @@
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s))
 const symbol=name=>'<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><use href="#'+name+'"/></svg>'
 const names=['BONK','WIF','POPCAT','PENGU','MEW','JUP','PYTH','JTO','ORCA','WEN']
-const choose=n=>names.slice(0,n).map(t=>({t,m:2}))
+function choose(n){
+  const pool=Array.from({length:17},(_,i)=>1+i/4)
+  return names.slice(0,n).map(t=>{
+    const i=Math.floor(Math.random()*pool.length)
+    return {t,m:pool.splice(i,1)[0]}
+  })
+}
 let tokens=choose(5), frame, playing=false
 const sheet=$('#sheet'), area=$('#content'), diagram=$('#diagram')
 const defaults=()=>tokens.map(o=>o.m)
@@ -82,7 +88,11 @@ function run(auto=false) {
   }
   tick(performance.now())
 }
-$('#hub').onclick = () => run()
+$('#hub').onclick = () => {
+  tokens=choose(5)
+  draw()
+  run()
+}
 reduced.addEventListener('change', finished)
 small.addEventListener('change', sizeCanvas)
 new ResizeObserver(sizeCanvas).observe(canvas)
@@ -93,7 +103,7 @@ const key='godmode:indices:v1'
 let saved=[]
 try{
   const initial=JSON.parse(localStorage.getItem(key)||'[]')
-  if(Array.isArray(initial)) saved=initial.filter(o=>typeof o?.name==='string' && Array.isArray(o.tokens)&&o.tokens.length>0&&o.tokens.length<=5&&o.tokens.every(v=>acceptable(v)&&v.m>=0&&v.m<=5&&typeof v.m==='number'))
+  if(Array.isArray(initial)) saved=initial.filter(o=>typeof o?.name==='string' && Array.isArray(o.tokens)&&o.tokens.length>0&&o.tokens.length<=5&&o.tokens.every(v=>acceptable(v)&&v.m>=0&&Number.isFinite(v.m)))
 }catch{}
 function persist(){
   try{localStorage.setItem(key,JSON.stringify(saved));return true}catch{return false}
@@ -143,24 +153,24 @@ function openPanel(type,focus=-1){
   else $('#close').focus({preventScroll:true})
 }
 function edit(source=tokens, apply=null){
-  area.innerHTML='<p>Try a multiplier from 0× to 5× for each token. Results are rounded to three decimal places</p><form id="editor" novalidate>'+
+  area.innerHTML='<p>Enter a multiplier for each token, for example 2.25 or 10. Results are rounded to three decimal places</p><form id="editor" novalidate>'+
     source.map(({t,m},i)=>`<div class="lined row"><label for="m${i}">${esc(t)}</label><div class="step">
     <button type="button" data-delta="-0.25" aria-label="Lower ${t}">−</button>
-    <input id="m${i}" type="text" inputmode="decimal" maxlength="4" autocomplete="off" value="${m}"><span class="times">×</span>
+    <input id="m${i}" type="text" inputmode="decimal" maxlength="12" autocomplete="off" value="${m}"><span class="times">×</span>
     <button type="button" data-delta="0.25" aria-label="Raise ${t}">+</button></div></div>`).join('')+
     '<div class="summary row"><span>Index</span><output id="editTotal"></output></div><div class="warning" id="error" role="alert"></div><button type="button" class="reset" id="reset">Reset all to 2×</button><button class="action primary">Run simulation</button></form>'
   const values=$$('.step input')
-  const read=input=>{const s=input.value.trim().replace(',','.');return /^(?:[0-5](?:\.\d{0,2})?|\.\d{1,2})$/.test(s)?Number(s):NaN}
+  const read=input=>{const s=input.value.trim().replace(',','.');return /^(?:\d+(?:\.\d{0,2})?|\.\d{1,2})$/.test(s)?Number(s):NaN}
   function update(){
     const nums=values.map(read)
-    const valid=nums.every(v=>Number.isFinite(v)&&v>=0&&v<=5)
+    const valid=nums.every(v=>Number.isFinite(v)&&v>=0)&&Number.isFinite(product(nums))
     $('#editTotal').textContent=valid?label(product(nums)):''
-    $('#error').textContent=valid?'':'Enter a number from 0 to 5 with up to two decimal places'
+    $('#error').textContent=valid?'':'Enter a non-negative number with up to two decimal places'
     $('#editor .primary').disabled=!valid
   }
   area.querySelectorAll('[data-delta]').forEach(btn=>btn.onclick=()=>{
     const input=btn.parentElement.querySelector('input')
-    input.value=Number(Math.min(5,Math.max(0,(read(input)||0)+Number(btn.dataset.delta))).toFixed(2))
+    input.value=Number(Math.max(0,(read(input)||0)+Number(btn.dataset.delta)).toFixed(2))
     update()
   })
   $('#reset').onclick=()=>{values.forEach(input=>input.value='2');update()}
@@ -168,7 +178,7 @@ function edit(source=tokens, apply=null){
   $('#editor').onsubmit=e=>{
     e.preventDefault();update();if($('#editor .primary').disabled)return
     if(apply){apply(values.map(read));return}
-    tokens.forEach((t,i)=>t.m=read(values[i]));dismiss();draw();window.dispatchEvent(new Event('ratios-edited'));run()
+    tokens.forEach((t,i)=>t.m=read(values[i]));dismiss();draw();run()
   };update()
 }
 function collection(){
