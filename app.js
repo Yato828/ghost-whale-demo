@@ -2,14 +2,8 @@
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s))
 const symbol=name=>'<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><use href="#'+name+'"/></svg>'
 const names=['BONK','WIF','POPCAT','PENGU','MEW','JUP','PYTH','JTO','ORCA','WEN']
-function choose(n){
-  const pool=Array.from({length:17},(_,i)=>1+i/4)
-  return names.slice(0,n).map(t=>{
-    const i=Math.floor(Math.random()*pool.length)
-    return {t,m:pool.splice(i,1)[0]}
-  })
-}
-let tokens=choose(5), frame, playing=false
+const tokens=names.slice(0,5).map(t=>({t,m:2}))
+let frame, playing=false
 const sheet=$('#sheet'), area=$('#content'), diagram=$('#diagram')
 const defaults=()=>tokens.map(o=>o.m)
 const product=values=>values.reduce((a,b)=>a*b,1)
@@ -37,6 +31,7 @@ function sizeCanvas() {
   if (canvas.width !== pixels) canvas.width = canvas.height = pixels
   paint()
 }
+const nodeLabel=({t,m})=>'Edit '+t+' multiplier, currently '+m+' times'
 function draw() {
   cancelAnimationFrame(frame)
   playing = false
@@ -47,13 +42,13 @@ function draw() {
   elapsed = IndexMotion.length(n)
   $('#count').textContent = ['','One token','Two tokens','Three tokens','Four tokens','Five tokens'][n]
   $$('.node').forEach(el => el.remove())
-  tokens.forEach(({t,m},i) => {
+  tokens.forEach(({t},i) => {
     const {x,y} = points[i]
     const button = document.createElement('button')
     button.className = 'node'
     button.style.left = (300+x)/6+'%'
     button.style.top = (310.2+y)/6+'%'
-    button.setAttribute('aria-label', 'Edit '+t+' multiplier, currently '+m+' times')
+    button.setAttribute('aria-label', nodeLabel(tokens[i]))
     button.onclick = () => openPanel('edit',i)
     button.onpointerenter = e => {
       if (e.pointerType==='mouse' && !playing) { hover=i;paint() }
@@ -88,11 +83,17 @@ function run(auto=false) {
   }
   tick(performance.now())
 }
-$('#hub').onclick = () => {
-  tokens=choose(5)
-  draw()
-  run()
+function setMultipliers(values,index=0) {
+  const nodes=$$('.node')
+  tokens.forEach((token,i)=>{
+    token.m=values[i]
+    nodes[i].setAttribute('aria-label',nodeLabel(token))
+  })
+  shown=-1
+  finished()
+  window.dispatchEvent(new CustomEvent('multipliers-changed',{detail:index}))
 }
+$('#hub').onclick = () => run()
 reduced.addEventListener('change', finished)
 small.addEventListener('change', sizeCanvas)
 new ResizeObserver(sizeCanvas).observe(canvas)
@@ -178,7 +179,7 @@ function edit(source=tokens, apply=null){
   $('#editor').onsubmit=e=>{
     e.preventDefault();update();if($('#editor .primary').disabled)return
     if(apply){apply(values.map(read));return}
-    tokens.forEach((t,i)=>t.m=read(values[i]));dismiss();draw();run()
+    setMultipliers(values.map(read));dismiss();run()
   };update()
 }
 function collection(){

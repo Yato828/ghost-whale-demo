@@ -16,7 +16,7 @@ const Composer = (() => {
   const active = () => !$('#builder').hidden
   const sample = () => ({
     name:'Cat Season', ticker:'CATS', thesis:'One index for the next wave of cat memes on Solana',
-    tokens:[{t:'POPCAT',m:2,slot:0},{t:'MEW',m:1.5,slot:2},{t:'WEN',m:.8,slot:3}]
+    tokens:[{t:'POPCAT',m:2,slot:0},{t:'MEW',m:2,slot:2},{t:'WEN',m:2,slot:3}]
   })
   const empty = () => ({name:'',ticker:'',thesis:'',tokens:[]})
   let draft = sample()
@@ -212,7 +212,7 @@ const Composer = (() => {
           row.innerHTML='<b>'+esc(coin.symbol)+'</b><span>'+esc(coin.name)+' · '+esc(coin.mint.slice(-6))+'</span>'+symbol(row.disabled?'check':'plus')
           row.onclick=()=>{
             if(draft.tokens.length>=5)return
-            draft.tokens.push({t:coin.symbol,mint:coin.mint,m:1,slot})
+            draft.tokens.push({t:coin.symbol,mint:coin.mint,m:2,slot})
             remember();dismiss();refresh(draft.tokens.length-1)
           }
           menu.append(row)
@@ -229,7 +229,7 @@ const Composer = (() => {
     filter();sheet.showModal();query.focus()
   }
   function fromMarket(coins){
-    draft={...empty(),tokens:coins.map((v,i)=>({t:v.symbol,mint:v.mint,m:1,slot:order[i]}))}
+    draft={...empty(),tokens:coins.map((v,i)=>({t:v.symbol,mint:v.mint,m:2,slot:order[i]}))}
     remember();go('#/build')
   }
   function multipliers(i=-1) {

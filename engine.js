@@ -28,18 +28,24 @@
   const decimals=x=>String(+x.toFixed(3))
   const fields=tokens.map(({t},i)=>{
     const label=document.createElement('label')
-    label.innerHTML='<span>'+esc(t)+'</span><input type="range" min="0" max="10" step="0.01" value="2"><output></output>'
+    label.innerHTML='<span>'+esc(t)+'</span><input type="range" min="0" max="10" step="0.01"><output></output>'
     $('#factors').append(label)
     const el=label.querySelector('input')
-    el.oninput=()=>update(i)
+    el.oninput=()=>{
+      const values=defaults()
+      values[i]=Number(el.value)
+      setMultipliers(values,i)
+    }
     return el
   })
   function update(index){
-    const values=fields.map(f=>+f.value)
+    const values=defaults()
     const value=product(values)
     const factor=values[index]
     const sum=value?values.reduce((s,f)=>s+Math.log(f),0):null
     fields.forEach((f,i)=>{
+      if(+f.value!==values[i]) f.max=Math.max(10,Math.ceil(values[i]))
+      f.value=values[i]
       f.nextElementSibling.textContent=label(values[i])
       f.setAttribute('aria-valuetext',label(values[i]))
       f.style.setProperty('--filled',values[i]/f.max*100+'%')
@@ -47,7 +53,6 @@
     })
     const preset=Object.keys(scenarios).find(key=>scenarios[key].every((v,i)=>v===values[i]))
     $$('[data-preset]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.preset===preset))
-    $('#multiple').textContent=label(value)
     $('#expression').textContent=values.join(' × ')+(Math.abs(value-Number(decimals(value)))>1e-10?' ≈ ':' = ')+label(value)
     $('#reason').textContent=({
       double:'Five tokens double. Each contributes a factor of two.',
@@ -59,9 +64,9 @@
     $('#log-note').textContent=value?'G₀ = 1 · Simulated ratios. Move a slider to follow that token through the calculation.':'A zero ratio has no real logarithm. The direct product still gives zero.'
   }
   $$('[data-preset]').forEach(btn=>btn.onclick=()=>{
-    fields.forEach((f,i)=>f.value=scenarios[btn.dataset.preset][i])
-    update(4)
-    if(!reduced.matches)$('#multiple').animate([{transform:'translateY(12px)',opacity:.35},{transform:'none',opacity:1}],{duration:340})
+    setMultipliers(scenarios[btn.dataset.preset],4)
+    if(!reduced.matches)$('#expression').animate([{transform:'translateY(12px)',opacity:.35},{transform:'none',opacity:1}],{duration:340})
   })
+  addEventListener('multipliers-changed',e=>update(e.detail))
   update(0)
 })()
