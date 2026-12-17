@@ -1,4 +1,4 @@
-:HL["/ghost-whale-demo/_next/static/css/7509c79a1b3b14c7.css","style"]
+:HL["/ghost-whale-demo/_next/static/css/bf5436f139b72ef9.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":{"n":"route","t":"oc","k":"create","s":["_not-found","_global-error"]},"h":96,"c":"$Q2"}]]
-0:{"b":"K2w_JQhlAEzepAHQVRwFe","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"CTW77cnswTmObTAq5IryY","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
