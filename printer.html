@@ -5,30 +5,31 @@
 <meta name="theme-color" content="#090b11">
 <meta name="color-scheme" content="dark">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>In cent | Pay buyers with locked creator fees</title>
-<meta name="description" content="Launch a coin on Pump.fun, buy Solana tokens with SOL and calculate buyer rewards from locked creator fees.">
+<title>In cent | Trade and launch coins on Solana</title>
+<meta name="description" content="Buy tokens with SOL, launch a coin on Pump.fun and plan how to share creator fees with buyers.">
 <link rel="icon" href="assets/receipt-fill.svg">
 <link rel="preload" href="assets/thermal.webp?v=incent1" as="image">
 <link rel="preload" href="assets/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="studio.css?v=incent1">
 <link rel="stylesheet" href="form.css?v=bdff352db834">
 <link rel="stylesheet" href="press.css?v=incent1">
-<link rel="stylesheet" href="terminal.css?v=76e549e8112b">
+<link rel="stylesheet" href="terminal.css?v=release1">
 <link rel="stylesheet" href="fees.css?v=incent1">
 <link rel="stylesheet" href="ending.css?v=incent1">
 <link rel="stylesheet" href="launch-theme.css?v=incent1">
 <link rel="stylesheet" href="trading.css?v=incent1">
 <link rel="preload" href="assets/code.svg?v=incent1" as="image">
+<script defer src="product-status.js"></script>
 <script defer src="contract.js?v=incent1"></script>
 <script defer src="wallet.js?v=incent1"></script>
-<script defer src="studio.js?v=incent2"></script>
-<script defer src="printer.js?v=incent2"></script>
+<script defer src="studio.js?v=release1"></script>
+<script defer src="printer.js?v=release1"></script>
 <script defer src="token-search.js?v=incent1"></script>
 <script defer src="chart.js?v=incent1"></script>
 <script defer src="live-market.js?v=incent1"></script>
-<script defer src="buy.js?v=incent2"></script>
+<script defer src="buy.js?v=release1"></script>
 <script defer src="terminal.js?v=incent1"></script>
-<script defer src="fees.js?v=incent2"></script>
+<script defer src="fees.js?v=release1"></script>
 <script defer src="ending.js?v=incent1"></script>
 </head>
 <body>
@@ -50,7 +51,7 @@
   </div>
   <nav id="navigation" hidden>
     <a href="#home">Home</a><a href="#terminal">Terminal</a><a href="#about">About In cent</a>
-    <a href="#fees">Fee lock</a><a href="#cashback">Reward calculator</a>
+    <a href="#fees">Fee lock</a><a href="#cashback">Buyer rewards</a>
     <a href="#coins">Explore coins</a><a href="#faq">Questions</a>
   </nav>
 </header>
@@ -72,10 +73,14 @@
         </button>
         <span class="sr" role="status"></span>
       </div>
-      <h1><span>Buy a coin</span> <span>Get paid</span></h1>
-      <p class="hero-copy">See how locked creator fees can reward you for buying a coin.</p>
+      <h1><span>Buy a coin</span> <span>Launch one</span></h1>
+      <p class="hero-copy">Launch on Pump.fun, trade on Solana and plan how to reward buyers with your creator fees.</p>
     </div>
     <section id="terminal" aria-label="Solana trading terminal">
+      <aside class="product-status" aria-labelledby="productStatusTitle" hidden>
+        <strong id="productStatusTitle"><svg class="icon" aria-hidden="true"><use href="assets/terminal-icons.svg#ReceiptText"/></svg><span data-product-status="title"></span></strong>
+        <p><span data-product-status="rewards"></span> <span data-product-status="seller"></span></p>
+      </aside>
       <div class="terminal-frame">
         <div class="launches" aria-label="Solana markets">
           <h2 class="sr">Trading terminal</h2>
@@ -157,15 +162,15 @@
         </div>
       </div>
       <div class="terminal-caption">
-        <p>Solana Mainnet · Swaps via Jupiter · No buyer rewards on swaps</p>
+        <p>Solana Mainnet · Swaps via Jupiter</p>
         <button id="customize" type="button"><svg class="icon" aria-hidden="true"><use href="assets/terminal-icons.svg#Printer"/></svg>Print estimate</button>
         <a class="learn" href="#about">How it works<img src="assets/caret-down.svg" alt=""></a>
       </div>
     </section>
   </section>
   <section id="about" class="statement">
-    <div class="reveal"><h2>Lock a share of your <em>creator fees</em> to pay people for buying your coin</h2>
-    <a class="cta" href="#fees">Calculate the split</a></div>
+    <div class="reveal"><h2>A share of your <em>creator fees</em> for the people who buy your coin</h2>
+    <a class="cta" href="#fees">Plan the split</a></div>
   </section>
   <section id="fees" class="split">
     <figure class="fee-stage" aria-label="Split of 10 SOL in creator fees">
@@ -188,21 +193,21 @@
     </figure>
     <div class="copy">
       <div class="fee-intro">
-        <div class="micro">Fee calculator</div>
+        <div class="micro">Fee split estimate</div>
         <h2>Split your<br>creator fees</h2>
-        <p id="splitSummary">Locking 60% of 10 SOL in creator fees sets aside 6 SOL for buyers and leaves you 4 SOL.</p>
+        <p id="splitSummary">At 60%, buyers get 6 SOL of every 10 SOL in creator fees. You keep 4 SOL.</p>
       </div>
       <div class="fee-controls">
-        <label for="feeShare">Creator fees to lock <output id="feePercent" for="feeShare">60%</output></label>
+        <label for="feeShare">Share for buyers <output id="feePercent" for="feeShare">60%</output></label>
         <input type="range" id="feeShare" min="1" max="100" value="60" aria-describedby="splitSummary">
-        <a href="#cashback" class="cta ghost">Calculate a buyer’s reward</a>
+        <a href="#cashback" class="cta ghost">Estimate buyer rewards</a>
       </div>
     </div>
   </section>
   <section id="cashback" class="split">
-    <div class="copy reveal"><div class="micro">Reward calculator</div>
-      <h2>What’s my<br>reward?</h2>
-      <p>Enter the purchase amount and reward rate. The estimate is capped at the available locked fees.</p>
+    <div class="copy reveal"><div class="micro">Buyer rewards</div>
+      <h2>Reward<br>per buy</h2>
+      <p>Set the purchase amount and reward rate. The locked fees set the maximum reward.</p>
       <div class="numbers">
         <label>Coin<select id="estimateCoin" aria-label="Coin for estimate"></select></label>
         <label>Purchase <span><input id="purchase" aria-label="Purchase in SOL" type="number" step="any" min="0" max="1000000" value="1"> SOL</span></label>
@@ -228,19 +233,19 @@
         <select id="sort" aria-label="Sort coins"><option value="latest">All coins</option><option value="rate">Highest reward rate</option><option value="share">Highest fee lock</option><option value="mine">My launches</option></select>
       </div>
     </div>
-    <div class="columns micro"><span>Coin</span><span>Supply</span><span>Fee lock</span><span>Reward rate</span><span>Source</span></div>
+    <div class="columns micro"><span>Coin</span><span>Supply</span><span>Fee lock</span><span>Est. rate</span><span>Source</span></div>
     <div id="rows" aria-live="polite"></div>
-    <small>Select a coin to edit its reward calculation or view a launch. Rates are calculator inputs.</small>
+    <small>Select a coin to adjust the reward estimate or view your launch details.</small>
   </section>
   <section class="pad" id="faq">
     <h2>Questions<span class="question-mark" aria-hidden="true">?</span></h2>
     <div class="answers">
-      <details><summary>Where do buyer rewards come from?</summary><p>The calculator uses a share of the creator’s trading fees to fund buyer rewards. A 60% lock on 10 SOL puts 6 SOL in the reward pool and leaves 4 SOL for the creator.</p></details>
-      <details><summary>How is the reward calculated?</summary><p>Multiply the purchase amount by the reward rate. A 1 SOL purchase at 2% gives an estimated reward of 0.02 SOL.</p></details>
-      <details><summary>What if the locked fees run low?</summary><p>The available pool sets the limit. If the calculation comes to 0.02 SOL and the pool holds 0.01 SOL, the estimate is capped at 0.01 SOL.</p></details>
-      <details><summary>How does the 10% seller fee work?</summary><p>In the fee model, a 1 SOL sale carries a 0.10 SOL seller fee. In cent doesn’t collect this fee on trades.</p></details>
-      <details><summary>Do terminal buys earn rewards?</summary><p>No. The terminal swaps SOL for tokens through Jupiter on Solana Mainnet. The calculator and printed receipts show estimates. They don’t lock fees or send payments.</p></details>
-      <details><summary>How do I launch on Pump.fun?</summary><p>Choose Pump.fun, add your coin details and connect a Solana wallet. Review the launch and sign in your wallet. You pay network fees and account rent in SOL. Launching a coin doesn’t activate fee locks or buyer rewards.</p></details>
+      <details><summary>How do creator fees fund buyer rewards?</summary><p>In the fee model, the creator chooses a share of trading fees to lock for buyers. A 60% split puts 6 SOL of every 10 SOL into the buyer pool and leaves the creator 4 SOL.</p></details>
+      <details><summary>How much is the reward per buy?</summary><p>Multiply the amount spent by the reward rate. At 2%, a 1 SOL buy gives a reward estimate of 0.02 SOL.</p></details>
+      <details><summary>What if the pool runs low?</summary><p>The pool balance sets the limit. If a purchase qualifies for 0.02 SOL but the pool holds 0.01 SOL, the estimated reward is 0.01 SOL.</p></details>
+      <details><summary>How does the 10% seller fee work?</summary><p>Under the fee model, the seller’s share of a 1 SOL sale is 0.90 SOL and the fee is 0.10 SOL. <span data-product-status="seller"></span></p></details>
+      <details><summary>What happens when I buy a token?</summary><p>Jupiter finds a route from SOL to your chosen token. Review the mint, minimum amount and fees before you sign. After confirmation, the tokens go to your wallet. <span data-product-status="swap"></span></p></details>
+      <details><summary>How do I launch on Pump.fun?</summary><p>Choose Pump.fun, add your coin details and connect a Solana wallet. Review the launch and sign in your wallet. You pay network fees and account rent in SOL.</p></details>
     </div>
   </section>
   <footer id="close">
@@ -269,8 +274,8 @@
         <fieldset hidden disabled>
           <h1 id="settingsTitle">Connect a wallet</h1>
           <div id="rewardSettings">
-            <p>Choose a share of creator fees and a reward rate for the calculator. These settings stay in your browser.</p>
-            <label class="slider">Creator fees to lock <output id="shareText">60%</output><input type="range" min="1" max="100" value="60" id="share"></label>
+            <p>Set the share of creator fees and the reward rate for this estimate. Your settings stay in this browser.</p>
+            <label class="slider">Share for buyers <output id="shareText">60%</output><input type="range" min="1" max="100" value="60" id="share"></label>
             <label>Buyer reward (% of purchase)<input type="number" step=".1" min="0.1" max="10" value="2" id="reward" required></label>
           </div>
           <p id="netInfo"></p>
@@ -328,14 +333,14 @@
 <dialog id="pick" aria-labelledby="pickTitle">
   <button class="hide" aria-label="Close" type="button"><img src="assets/x.svg" alt=""></button>
   <div class="micro">Buyer reward estimate</div>
-  <h2 id="pickTitle">Print an estimate</h2>
+  <h2 id="pickTitle">Print a receipt</h2>
   <form id="pickForm">
     <label>Coin<select id="pickCoin" aria-label="Select coin"></select></label>
     <label>Purchase in SOL<input type="number" step="any" min="0.000001" max="1000000" id="pickAmount" inputmode="decimal" value="1" required></label>
     <div class="prop"><span>Reward rate</span><b id="pickRate"></b></div>
     <div class="prop"><span>Estimated reward</span><b id="pickTotal"></b></div>
     <small id="poolNote">60% of 10 SOL in creator fees gives a 6 SOL reward pool.</small>
-    <button class="cta" type="submit">Print estimate</button>
+    <button class="cta" type="submit">Print receipt</button>
   </form>
 </dialog>
 </body></html>

@@ -177,7 +177,7 @@
     const pool=c.share/10
     const amount=field.value*c.rate/100
     out('#pickTotal',field.validity.valid?'+'+sol(Math.min(amount,pool)):'N/A')
-    out('#poolNote',num(c.share)+'% of 10 SOL in creator fees gives a reward pool of '+sol(pool)+'.')
+    out('#poolNote','Buyer pool · '+sol(pool)+' from '+num(c.share)+'% of 10 SOL in creator fees.')
   }
   function sync(c,a){
     $('#estimateCoin').value=c.symbol;$('#purchase').value=a;$('#percent').value=c.rate;$('#pool').value=c.share/10

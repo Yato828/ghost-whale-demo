@@ -183,7 +183,7 @@
       prop('Slippage / impact',p.slippageBps/100+'% / '+percent(r.impact))+
       prop('Route',route)+prop('Network fee',payment(r.fee))+prop('Account deposits',payment(r.deposit))+
       prop('Total SOL debit',payment(r.debit))+
-      '<p>This swap spends SOL and earns no buyer rewards. Check the amounts in your wallet before signing.</p>'+
+      '<p>'+esc(inCentStatus.swap)+' Check the SOL amount in your wallet before signing.</p>'+
       (warnings?'<label class="risk"><input type="checkbox" id="riskConsent"> '+esc(warnings)+' I have checked this order.</label>':'')
     const consent=$('#riskConsent')
     const tick=()=>{

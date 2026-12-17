@@ -74,7 +74,7 @@ const rewardPresets=[
   ['Bonk','BONK','bonk.jpg',80,4,87994e9],
   ['Pudgy Penguins','PENGU','pengu.png',40,1.5,76.72e9],
   ['Popcat','POPCAT','popcat.jpg',65,2.5,979.98e6]
-].map(([name,symbol,file,share,rate,supply])=>({name,symbol,share,rate,supply,net:'Calculator',art:'assets/projects/'+file}))
+].map(([name,symbol,file,share,rate,supply])=>({name,symbol,share,rate,supply,net:'Estimate',art:'assets/projects/'+file}))
 const compactSupply=new Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigits:2})
 const key='slip.studio.launches.v3'
 let mine=[]
@@ -115,7 +115,7 @@ function openCoin(c){
     detail.showModal()
     return
   }
-  $('#inside').innerHTML='<div class="micro">'+esc(c.net)+'</div><h2 id="coinTitle">$'+esc(c.symbol)+'</h2><p>'+esc(c.name)+'</p>'+(c.desc?'<p>'+esc(c.desc)+'</p>':'')+prop(rewardPresets.includes(c)?'Approx. supply':'Fixed supply',num(c.supply))+prop('Creator fees to lock',c.share+'%')+prop('For buyers per 10 SOL in fees',sol(c.share/10))+prop('Reward per purchase',c.rate+'%')+prop('Estimate per 1 SOL buy',sol(c.rate/100))+'<div class="links">'+explorer(c)+safeLink(c.website,'Website')+safeLink(c.twitter,'X profile')+'</div><small>Change the purchase amount and rates in the reward calculator.</small><button class="cta" id="try">Calculate buyer reward</button>'
+  $('#inside').innerHTML='<div class="micro">'+esc(c.net)+'</div><h2 id="coinTitle">$'+esc(c.symbol)+'</h2><p>'+esc(c.name)+'</p>'+(c.desc?'<p>'+esc(c.desc)+'</p>':'')+prop(rewardPresets.includes(c)?'Approx. supply':'Fixed supply',num(c.supply))+prop('Creator fees to lock',c.share+'%')+prop('For buyers per 10 SOL in fees',sol(c.share/10))+prop('Reward per purchase',c.rate+'%')+prop('Estimate per 1 SOL buy',sol(c.rate/100))+'<div class="links">'+explorer(c)+safeLink(c.website,'Website')+safeLink(c.twitter,'X profile')+'</div><small>Choose a purchase amount to see the reward at this rate.</small><button class="cta" id="try">Estimate reward</button>'
   $('#try').onclick=()=>{
     detail.close()
     $('#estimateCoin').value=c.symbol
@@ -162,7 +162,7 @@ function refresh(){
   show('#chooseWallet',c.net!=='Local')
   out('#settingsTitle',pump?'Your wallet':'Plan your fee split')
   out('#shareText',val('share')+'%')
-  out('#netInfo',pump?'This wallet will be the creator on Pump.fun. You’ll pay Mainnet fees and account rent. Launching does not lock creator fees or pay buyers.':
+  out('#netInfo',pump?'This wallet will be the creator on Pump.fun. It pays network fees and account rent in SOL.':
     c.net==='Local'?'Save a listing in this browser without a wallet or an on-chain mint.':'Mint a Token-2022 coin on Solana Devnet. This uses Devnet SOL and leaves your Mainnet balance untouched.')
   $('#preview').dispatchEvent(new CustomEvent('updateReceipt',{detail:{...c,amount:1,total:(c.rate||0)/100,launch:true}}))
 }
@@ -207,10 +207,10 @@ function review(c){
   $('#review').innerHTML=prop('Coin',c.name+' · $'+c.symbol)+prop('Supply',num(c.supply))+
     prop('Network',pump?'Pump.fun · Solana Mainnet':c.net)+
     (pump?prop('Initial purchase','0 SOL')+prop('Balance',num(plan.balance)+' SOL'):
-      prop('Fee share for calculations',c.share+'%')+prop('Reward rate for calculations',c.rate+'%'))+
+      prop('Estimated fee split',c.share+'%')+prop('Estimated reward rate',c.rate+'%'))+
     (c.net==='Local'?'':prop(esc(wallet.name),wallet.address))+
     (pump?[['Description',c.desc],['Website',c.website],['X profile',c.twitter]].filter(x=>x[1]).map(([k,v])=>prop(k,v)).join(''):'')
-  out('#terms',pump?'Signing creates a public Pump.fun coin. Your wallet pays real SOL for account rent and network fees. Check the amounts in your wallet before signing. This launch does not lock your creator fees, pay buyers or charge sellers an In cent fee.':
+  out('#terms',pump?'Signing creates a public Pump.fun coin. Your wallet pays real SOL for account rent and network fees. Check the amounts in your wallet before signing. '+inCentStatus.launch:
     c.net==='Devnet'?'Mint the full supply to your wallet on Devnet and revoke mint authority. Devnet SOL covers fees and rent. Calculator settings stay in your browser.':
     'Save this listing in your browser without a transaction, fee lock or payout.')
   $('#consent').checked=false
@@ -222,7 +222,7 @@ function step(n){
   const c=coin(),pump=isPump(c)
   out('#error','')
   out('#step','0'+(n+1)+' / 03')
-  out('#phase',['Coin details',pump?'Wallet':'Fee calculator','Review'][n])
+  out('#phase',['Coin details',pump?'Wallet':'Fee split','Review'][n])
   all('#create fieldset').forEach((el,i)=>el.disabled=el.hidden=i!==n)
   show('#back',n>0)
   out('#next',n<2?'Continue':pump?'Launch on Pump.fun':c.net==='Local'?'Save locally':'Mint on Devnet')

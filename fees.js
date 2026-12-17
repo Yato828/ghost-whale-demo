@@ -47,7 +47,7 @@
     out('#creatorShare', 100 - percent + '%')
     out('#buyerTotal', buyers)
     out('#creatorTotal', creator)
-    out('#splitSummary', 'Locking ' + percent + '% of 10 SOL in creator fees sets aside ' + buyers + ' for buyers and leaves you ' + creator + '.')
+    out('#splitSummary', 'At ' + percent + '%, buyers get ' + buyers + ' of every 10 SOL in creator fees. You keep ' + creator + '.')
     share.setAttribute('aria-valuetext', percent + '%')
     share.style.setProperty('--fill', (percent - 1) / 99 * 100 + '%')
   }

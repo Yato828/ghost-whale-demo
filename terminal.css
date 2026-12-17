@@ -75,7 +75,7 @@
   .hero-copy {font-size:13px}
 }
 
-/* The market strip doubles as the demo's pair selector. */
+/* The market strip also selects the active trading pair. */
 #terminal {
   --rule:#ffffff17;--panel-head:50px;--strip:53px;--space:20px;
   --trade-row:clamp(46px,3vw + 3px,49px);--column-head:34px;
@@ -380,4 +380,29 @@
   .hero-intro {--art:84px;padding-block:8px 11px}
   .hero-copy {font-size:13px;margin-top:6px}
   .plot {min-height:312px}
+}
+
+/* One shared notice for the market and the fee estimates. */
+.product-status {
+  display:flex;align-items:center;justify-content:center;gap:clamp(16px,1.6vw,28px);
+  padding:14px var(--gutter);margin:0 0 16px;
+  background:linear-gradient(100deg,#365bee21,#799fff0e);
+  border:1px solid #7b9cff3d;border-radius:12px;
+  font-size:clamp(14px,1.04vw,16px);line-height:1.4;color:#d2dcf1;
+}
+.product-status strong {
+  display:flex;align-items:center;gap:10px;color:#f5f7ff;
+  font-size:clamp(16px,1.22vw,19px);font-weight:580;letter-spacing:-.035em;white-space:nowrap;
+}
+.product-status .icon {width:21px;height:21px;color:var(--accent);flex:none}
+.product-status p {padding-left:clamp(16px,1.6vw,28px);border-left:1px solid #90acfa4d;text-wrap:balance}
+@media(max-width:759px) {
+  .product-status {display:block;padding:13px 14px;margin-bottom:13px;font-size:13px}
+  .product-status strong {gap:7px;font-size:16px;white-space:normal}
+  .product-status .icon {width:18px;height:18px}
+  .product-status p {margin-top:5px;border:0;padding:0;text-wrap:pretty}
+  #home h1 {font-size:min(9.65vw,6.1svh,55px)}
+  #home h1 span:first-child {justify-self:start}
+  .stage .a {--l:57%;--t:18%}
+  .stage .b {--l:56%;--t:56%}
 }
