@@ -1,0 +1,4 @@
+:HL["/ghost-whale-demo/_next/static/css/a4b1ce0287bc0c1c.css","style"]
+2:[["children",{"s":"__PAGE__","h":160}]]
+1:[["children",{"s":{"n":"route","t":"oc","k":"how-it-works","s":["_not-found","_global-error"]},"h":96,"c":"$Q2"}]]
+0:{"b":"uBpBZjup5xVhuParjVR9t","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
