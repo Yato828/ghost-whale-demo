@@ -154,11 +154,11 @@ function pickHeroToken(index){
     const row=document.createElement('button')
     row.type='button'
     row.disabled=tokens.some(v=>v.mint&&mint?v.mint===mint:v.t.toUpperCase()===t.toUpperCase())
-    row.title=mint||'Example token'
+    row.title=mint||'Preset token'
     row.innerHTML='<div><b></b><small></small></div><span></span>'+symbol(row.disabled?'check':'plus')
     row.querySelector('b').textContent=t
-    row.querySelector('small').textContent=mint?coin.name+' · '+mint.slice(0,5)+'…'+mint.slice(-5):'Example token'
-    row.querySelector('span').textContent=hasCap?capUSD.format(coin.cap):'Sample cap'
+    row.querySelector('small').textContent=mint?coin.name+' · '+mint.slice(0,5)+'…'+mint.slice(-5):'Preset token'
+    row.querySelector('span').textContent=hasCap?capUSD.format(coin.cap):'Preset cap'
     row.onclick=()=>{
       tokens[index]={t,mint,m:current.m,base:hasCap?coin.cap:sampleCaps[index],snapshot:hasCap}
       dismiss()
@@ -178,12 +178,12 @@ function pickHeroToken(index){
         for(const t of names)if(t.includes(q.toUpperCase().replace(/^\$/,'')))option({symbol:t})
       }
       if(!menu.childElementCount)note.textContent='No matches. Try the full mint address.'
-      else note.textContent='Market cap snapshots or sample values set the starting point. Your multiplier stays the same'
+      else note.textContent='Switch tokens without changing your multiplier. Preset caps apply when market data is unavailable'
     }catch{
       if(version!==revision||!query.isConnected)return
       menu.replaceChildren()
       for(const t of names)if(t.includes(q.toUpperCase().replace(/^\$/,'')))option({symbol:t})
-      note.textContent='Search unavailable. Only example tokens are available'
+      note.textContent='Search unavailable. Choose a preset token or try again'
     }
   }
   query.oninput=()=>{
@@ -217,14 +217,14 @@ function openPanel(type,focus=-1){
     <p>Compare each market cap with its value at index launch. A double gives 2× and a 50% drop gives 0.5×</p>
     <h3>Multiply them together</h3>
     <p>If one market cap doubles and another triples, the index reaches 6×</p>
-    <p class="small">The simulation starts from sample values or market cap snapshots. It makes no trades or payouts</p>
+    <p class="small">The calculator uses market snapshots or preset values. It makes no trades or payouts</p>
     <button class="primary action" data-open="build">Build index ${symbol('plus')}</button>`
   if(type==='formula')area.innerHTML=`
     <p>Multiplicative Index Engine</p>
     <div class="math"><i>R</i><sub>i</sub>(<i>t</i>) = <span class="frac"><span><i>MC</i><sub>i</sub>(<i>t</i>)</span><span><i>MC</i><sub>i</sub>(0)</span></span></div>
     <p>Divide each token’s current market cap by its market cap at index launch to get its multiplier</p>
     <div class="math"><i>G</i>(<i>t</i>) = <i>G</i><sub>0</sub> × <span style="display:inline-grid;vertical-align:middle;line-height:1.12"><i style="font-size:.55em">n</i><span>∏</span><span style="font-size:.5em">i=1</span></span> <i>R</i><sub>i</sub>(<i>t</i>)</div>
-    <p>Multiply the starting index by every selected ratio. In this example the index starts at 1</p>
+    <p>Multiply the starting index by every selected ratio. The index starts at 1×</p>
     <div class="summary">${nums.length?nums.join(' × ')+' '+sign+' '+esc(label(product(nums))):'Add a token to preview your index'}</div>
     ${inBuilder?'':'<button class="primary action" data-open="edit">Edit multipliers '+symbol('controls')+'</button>'}`
   if(type==='edit')edit()
@@ -236,7 +236,7 @@ function openPanel(type,focus=-1){
   else $('#close').focus({preventScroll:true})
 }
 function edit(source=tokens, apply=null){
-  area.innerHTML='<p>Enter a simulated market cap multiplier for each token, for example 2.25 or 10. Results are rounded to three decimal places</p><form id="editor" novalidate>'+
+  area.innerHTML='<p>Set each token’s market cap multiplier to two decimal places. The calculator rounds the result to three decimal places</p><form id="editor" novalidate>'+
     source.map(({t,m},i)=>`<div class="lined row"><label for="m${i}">${esc(t)}</label><div class="step">
     <button type="button" data-delta="-0.25" aria-label="Lower ${esc(t).replaceAll('"','&quot;')}">−</button>
     <input id="m${i}" type="text" inputmode="decimal" maxlength="12" autocomplete="off" value="${m}"><span class="times">×</span>

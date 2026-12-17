@@ -39,7 +39,7 @@
       ticker.textContent=token.t
       ticker.title=token.mint||token.t
       f.setAttribute('aria-label',token.t+' market cap multiplier')
-      f.previousElementSibling.title=token.snapshot?'Starting cap from a market snapshot':'Illustrative starting cap'
+      f.previousElementSibling.title=token.snapshot?'Starting cap from a market snapshot':'Preset starting cap'
       if(+f.value!==values[i]) f.max=Math.max(10,Math.ceil(values[i]))
       f.value=values[i]
       f.previousElementSibling.textContent=capUSD.format(launchCaps[i])+(snapshots&&!token.snapshot?'*':'')+' → '+capUSD.format(currentCaps[i])
@@ -53,7 +53,7 @@
     $('#expression').textContent=values.join(' × ')+(Math.abs(value-Number(decimals(value)))>1e-10?' ≈ ':' = ')+label(value)
     const live=[tokens[index].t+' · '+capUSD.format(currentCaps[index])+' / '+capUSD.format(launchCaps[index])+' = '+label(factor),factor?decimals(Math.log(factor)):'Undefined',value?decimals(sum):'Undefined',value?label(value):'Direct product: 0×',label(value)]
     $$('#engine .formula-line output').forEach((o,i)=>o.textContent=live[i])
-    $('#factors .cap-key').textContent=snapshots?'Market cap · Snapshot → Simulation'+(tokens.some(v=>!v.snapshot)?' · * Sample':''):'Simulated market cap · Launch → Now'
+    $('#factors .cap-key').textContent=snapshots?'Market cap · Snapshot → Simulation'+(tokens.some(v=>!v.snapshot)?' · * Preset':''):'Market cap · Preset → Simulation'
     $('#log-note').textContent='MCᵢ(0) is the market cap at index launch. MCᵢ(t) is the current market cap. G₀ = 1. '+(value?'Current market caps and index values are simulated.':'A zero multiplier has no real logarithm. The direct product is zero.')
   }
   $$('[data-preset]').forEach(btn=>btn.onclick=()=>{

@@ -164,7 +164,7 @@ const Composer = (() => {
     }
     $('#capacity').textContent=draft.tokens.length+' of 5'
     $('#length').textContent=draft.thesis.length+' / 140'
-    $('#clear-draft').textContent=(!draft.tokens.length&&!draft.name&&!draft.ticker&&!draft.thesis)?'Load example':'Start over'
+    $('#clear-draft').textContent=(!draft.tokens.length&&!draft.name&&!draft.ticker&&!draft.thesis)?'Load Cat Season':'Start over'
     $('.ticker-input').classList.toggle('long',draft.ticker.length>6)
     fitText()
   }
@@ -334,7 +334,7 @@ const Composer = (() => {
     create()
   }
   $('#clear-draft').onclick=()=>{
-    draft=$('#clear-draft').textContent==='Load example'?sample():empty()
+    draft=$('#clear-draft').textContent==='Load Cat Season'?sample():empty()
     model=draft;sim=true;remember();refresh()
   }
   $('#preview-motion').onclick=$('#index-core').onclick=runPreview

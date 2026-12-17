@@ -62,12 +62,12 @@ if((!location.hash || location.hash==='#/') && !matchMedia('(prefers-reduced-mot
     <section id="concept">
       <h2>How Index works</h2>
       <p>Choose up to five Solana tokens. Each starts at 1× when the index launches. If a token’s market cap doubles, its multiplier becomes 2×. If it halves, the multiplier becomes 0.5×. Multiply those values together to get the index value relative to launch.</p>
-      <p>For example, Cat Season could combine POPCAT, MEW and WEN. Launching CATS creates a standard pump.fun token. The simulated index does not set its market price. Buying CATS gives you no ownership of those three tokens or right to a payout.</p>
+      <p>Search Solana tokens, compare market cap changes and save your index in this browser. You can also launch a token on pump.fun with your Solana wallet. The index does not set the token’s market price or give holders ownership of the selected tokens or a right to payouts.</p>
     </section>
     <section id="calculator">
       <h2>Using the calculator</h2>
       <p>Select a circle on the home page. Search by token name, ticker or mint address. Choosing a replacement keeps the multiplier for that circle.</p>
-      <p>Move a slider to change the simulated market cap. The calculator updates the token’s multiplier and the combined index. Each starting value comes from a market snapshot or an illustrative example.</p>
+      <p>Move a slider to change a simulated market cap. The calculator updates the multiplier, formula and index value together. It uses a market snapshot when available and a preset starting value otherwise.</p>
     </section>
     <section id="doc-formula">
       <h2>The formula</h2>
@@ -76,13 +76,13 @@ if((!location.hash || location.hash==='#/') && !matchMedia('(prefers-reduced-mot
       <p>Here n is the number of tokens and G₀ is the starting index value. A ratio of 1 leaves the result unchanged. If any ratio reaches zero, the product is zero. The logarithmic steps apply only to positive ratios.</p>
     </section>
     <section id="examples">
-      <h2>Index examples</h2>
-      <p>Each example starts at 1×. The result depends on the combination of market cap changes. There is no fixed maximum in the formula.</p>
+      <h2>How multipliers combine</h2>
+      <p>The index starts at 1×. The result depends on the combination of market cap changes. There is no fixed maximum in the formula.</p>
       <div class="sample"><span>2 × 2 × 2 × 2 × 2</span><b>= 32×</b></div>
       <div class="sample"><span>2 × 3 × 4 × 2 × 5</span><b>= 240×</b></div>
       <div class="sample"><span>2 × 3 × 0.5</span><b>= 3×</b></div>
       <div class="sample"><span>0.5 × 0.5 × 0.5</span><b>= 0.125×</b></div>
-      <p>In the third example, one market cap halves and cuts the result from 6× to 3×. In the last example, three declines leave 12.5% of the starting index value. These scenarios do not predict or guarantee returns.</p>
+      <p>When one market cap halves, it cuts the combined multiplier in half. Three successive factors of 0.5 leave 12.5% of the starting index value. Index values do not predict or guarantee returns.</p>
     </section>
     <section id="creation">
       <h2>Launch a token</h2>
@@ -203,14 +203,14 @@ if((!location.hash || location.hash==='#/') && !matchMedia('(prefers-reduced-mot
       <p class="engine-title">Multiplicative Index Engine</p>
       <h2><span class="lift-mask"><span>Where do</span></span> <span class="lift-mask"><span>your Xs</span></span> <span class="lift-mask"><span>come from?</span></span></h2>
       <p id="reason">Each token generates a multiplier based on how its market cap changes from launch. Multiply those Xs together and you get your index value</p>
-      <div id="factors" aria-label="Simulated market caps"><div class="cap-key">Simulated market cap · Launch → Now</div></div>
+      <div id="factors" aria-label="Simulated market caps"><div class="cap-key">Market cap · Preset → Simulation</div></div>
       <div id="expression"></div>
       <div class="presets"><button data-preset="double">Five doubles</button><button data-preset="growth">240×</button><button data-preset="surge">1,000×</button><button data-preset="half">One falls 50%</button><button data-preset="loss">All fall 20%</button></div>
     </div>
     <div class="derivation">
       <div class="row"><h3>Inside the formula</h3><a href="#/docs">Docs ↗</a></div>
       <div class="math-list"></div>
-      <p id="log-note">The example starts at G₀ = 1. Values are simulated.</p>
+      <p id="log-note">G₀ = 1. Market cap changes are simulated.</p>
       <button class="quiet" data-scroll="market">Explore migrated tokens ↓</button>
     </div>
   </section>
@@ -267,12 +267,12 @@ if((!location.hash || location.hash==='#/') && !matchMedia('(prefers-reduced-mot
 <script src="wallet.js?v=64dad36690"></script>
 <script src="motion.js?v=a2000c8ae5"></script>
 <script src="entrance.js?v=8aa9e3bb68"></script>
-<script src="app.js?v=623fa1708b"></script>
-<script src="build.js?v=9966acb872"></script>
+<script src="app.js?v=e0e1623bfa"></script>
+<script src="build.js?v=57844bdedb"></script>
 <script src="field.js?v=e3396aa3a7"></script>
 <script src="pages-market.js?v=85e7b067a4"></script>
 <script src="journey.js?v=c6fc5f768b"></script>
 <script src="launch.js?v=1b4590c772"></script>
-<script src="engine.js?v=daf8a83a62"></script>
+<script src="engine.js?v=14824c76bd"></script>
 </body>
 </html>
