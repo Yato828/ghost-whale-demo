@@ -2,345 +2,274 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="theme-color" content="#090b11">
-<meta name="color-scheme" content="dark">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>In cent | Trade and launch coins on Solana</title>
-<meta name="description" content="Buy tokens with SOL, launch a coin on Pump.fun and plan how to share creator fees with buyers.">
-<link rel="icon" type="image/svg+xml" href="assets/in-cent.svg">
-<link rel="preload" href="assets/thermal.webp?v=incent1" as="image">
-<link rel="preload" href="assets/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="studio.css?v=brand1">
-<link rel="stylesheet" href="form.css?v=bdff352db834">
-<link rel="stylesheet" href="press.css?v=incent1">
-<link rel="stylesheet" href="terminal.css?v=release1">
-<link rel="stylesheet" href="fees.css?v=incent1">
-<link rel="stylesheet" href="ending.css?v=brand1">
-<link rel="stylesheet" href="launch-theme.css?v=incent1">
-<link rel="stylesheet" href="trading.css?v=incent1">
-<link rel="preload" href="assets/code.svg?v=incent1" as="image">
-<script defer src="product-status.js"></script>
-<script defer src="contract.js?v=incent1"></script>
-<script defer src="wallet.js?v=incent1"></script>
-<script defer src="studio.js?v=release1"></script>
-<script defer src="printer.js?v=release1"></script>
-<script defer src="token-search.js?v=incent1"></script>
-<script defer src="chart.js?v=incent1"></script>
-<script defer src="live-market.js?v=incent1"></script>
-<script defer src="buy.js?v=release1"></script>
-<script defer src="terminal.js?v=incent1"></script>
-<script defer src="fees.js?v=release1"></script>
-<script defer src="ending.js?v=incent1"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GODMODE · Solana Index Launchpad</title>
+<meta name="description" content="Build a sample index from up to five Solana tokens. Change their price ratios to see the result of multiplying them.">
+<link rel="icon" type="image/svg+xml" href="mark.svg">
+<script>
+if((!location.hash || location.hash==='#/') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  let first=true
+  try { first = !sessionStorage.getItem('godmode:entered') } catch {}
+  if(first) {
+    document.documentElement.classList.add('pre-entry')
+    setTimeout(()=>document.documentElement.classList.remove('pre-entry'),3500)
+  }
+}
+</script>
+<style>html.pre-entry{background:#101010}html.pre-entry .page{visibility:hidden}</style>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="build.css">
+<link rel="stylesheet" href="journey.css">
+<link rel="stylesheet" href="launch.css">
+<link rel="stylesheet" href="engine.css">
 </head>
 <body>
-<header id="top">
-  <a class="brand site-brand" href="#home" aria-label="In cent home"><img src="assets/in-cent.svg" width="38" height="38" alt=""><span>In cent</span></a>
-  <div class="primary-links">
-    <a href="#terminal">Terminal</a><a href="#fees">Fee lock</a><a href="#cashback">Rewards</a><a href="#coins">Coins</a><a href="#faq">Questions</a>
-  </div>
-  <div class="top-actions">
-    <button id="contractBadge" type="button" disabled aria-label="Contract address not announced">
-      <span class="ca-key">CA</span>
-      <span class="ca-value">TBA</span>
-      <svg class="icon" aria-hidden="true" viewBox="0 0 20 20"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M4 13H3.8A1.8 1.8 0 0 1 2 11.2V4a2 2 0 0 1 2-2h7.2A1.8 1.8 0 0 1 13 3.8V4"/></svg>
-    </button>
-    <span class="sr" id="caNotice" role="status"></span>
-    <button class="menu" aria-label="Menu" aria-expanded="false" aria-controls="navigation"><img src="assets/list.svg" alt=""></button>
-    <button class="cta ghost" type="button" id="walletButton" aria-haspopup="dialog">Connect wallet</button>
-    <a class="cta" id="start" href="#launch">Launch app</a>
-  </div>
-  <nav id="navigation" hidden>
-    <a href="#home">Home</a><a href="#terminal">Terminal</a><a href="#about">About In cent</a>
-    <a href="#fees">Fee lock</a><a href="#cashback">Buyer rewards</a>
-    <a href="#coins">Explore coins</a><a href="#faq">Questions</a>
-  </nav>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol viewBox="0 0 24 24" id="plus"><path d="M12 3v18M3 12h18"/></symbol>
+<symbol viewBox="0 0 24 24" id="cross"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+<symbol viewBox="0 0 24 24" id="replay"><path d="M3 9a9.1 9.1 0 1 1 .7 8M3 3v6h6"/></symbol>
+<symbol viewBox="0 0 24 24" id="controls"><path d="M2 7h11m5 0h4M2 17h4m5 0h11"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></symbol>
+<symbol viewBox="0 0 24 24" id="check"><path d="M3 12l6 6 12-12"/></symbol>
+<symbol viewBox="0 0 24 24" id="info"><circle cx="12" cy="12" r="9.5"/><path d="M12 16v-5m0-3.4v.15" stroke-width="2"/></symbol>
+<symbol viewBox="0 0 24 24" id="bin"><path d="M3 6h18M5 6l1 15h12l1-15M9 6V3h6v3m-5 4v7m4-7v7"/></symbol>
+</defs></svg>
+<div class="page">
+<header>
+<button class="brand" aria-label="GODMODE, rotate logo"><img src="mark.svg" alt="" width="44" height="44">GODMODE</button>
+<nav aria-label="Main"><a href="#/docs">Docs</a><button data-launch class="primary">Launch <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><path d="M5 19 19 5M6 5h13v13"/></svg></button></nav>
 </header>
-<main id="landing">
-  <section id="home">
-    <div class="hero-intro">
-      <div class="stage" aria-hidden="true">
-        <div class="float a"><div class="medallion"><span><img src="assets/projects/pepe.jpg" alt=""></span></div></div>
-        <div class="float b"><div class="medallion"><span><img src="assets/projects/btc.png" alt=""></span></div></div>
-        <div class="float c"><div class="medallion"><span><img src="assets/projects/doge.png" alt=""></span></div></div>
-        <div class="float d"><div class="medallion"><span><img src="assets/projects/ansem.png" alt=""></span></div></div>
-        <div class="float e ether"><div class="medallion"><span><img src="assets/projects/eth.png" alt=""></span></div></div>
-        <div class="float f"><div class="medallion"><span><img src="assets/projects/bonk.jpg" alt=""></span></div></div>
-      </div>
-      <div class="device" id="heroPress">
-        <button type="button" class="printer" aria-label="Print the next reward estimate" title="Print the next reward estimate">
-          <img class="chassis" src="assets/thermal.webp?v=incent1" width="1254" height="1254" alt="" fetchpriority="high">
-          <canvas width="1420" height="1720" aria-hidden="true"></canvas>
-        </button>
-        <span class="sr" role="status"></span>
-      </div>
-      <h1><span>Buy a coin</span> <span>Launch one</span></h1>
-      <p class="hero-copy">Launch on Pump.fun, trade on Solana and plan how to reward buyers with your creator fees.</p>
-    </div>
-    <section id="terminal" aria-label="Solana trading terminal">
-      <aside class="product-status" aria-labelledby="productStatusTitle" hidden>
-        <strong id="productStatusTitle"><svg class="icon" aria-hidden="true"><use href="assets/terminal-icons.svg#ReceiptText"/></svg><span data-product-status="title"></span></strong>
-        <p><span data-product-status="rewards"></span> <span data-product-status="seller"></span></p>
-      </aside>
-      <div class="terminal-frame">
-        <div class="launches" aria-label="Solana markets">
-          <h2 class="sr">Trading terminal</h2>
-          <div id="markets"></div>
-          <div class="market-tools">
-            <button class="icon-key" id="nextMarkets" aria-label="More coins" aria-controls="markets"><svg class="icon" aria-hidden="true"><use href="assets/terminal-icons.svg#ChevronDown"/></svg></button>
-            <button id="findMarket" aria-label="Search Solana tokens" aria-haspopup="dialog" aria-controls="tokenDialog"><svg class="icon" aria-hidden="true"><use href="assets/terminal-icons.svg#Search"/></svg>Search</button>
-          </div>
-          <a class="create-coin cta ghost" href="#launch"><img src="assets/plus.svg" alt="">Launch coin</a>
-        </div>
-        <div class="desk">
-          <section class="trading" aria-label="Market chart">
-            <div class="stats">
-              <button id="pairInfo" title="Coin details"></button>
-              <div>Market cap<strong id="marketCap"></strong></div>
-              <div>Volume 1h<strong id="marketVolume"></strong></div>
-            </div>
-            <div class="chart-tools">
-              <div role="group" aria-label="Chart interval" id="timeframes">
-                <button data-seconds="60" aria-pressed="true">1m</button>
-                <button data-seconds="300" aria-pressed="false">5m</button>
-                <button data-seconds="900" aria-pressed="false">15m</button>
-                <button data-seconds="3600" aria-pressed="false">1h</button>
-              </div>
-              <button id="markers" aria-label="Show buy markers" aria-pressed="true">Buys</button>
-              <button class="icon-key" id="chartMode" aria-pressed="true" title="Candlestick chart" aria-label="Candlestick chart"><svg class="icon" aria-hidden="true"><use href="assets/terminal-icons.svg#ChartCandlestick"/></svg></button>
-              <button id="expandChart" class="icon-key" aria-label="Expand chart" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="assets/terminal-icons.svg#Maximize"/></svg></button>
-            </div>
-            <div class="plot"><canvas id="candles" role="img" aria-label="Token price and volume"></canvas><span id="plotStatus" role="status">Loading chart…</span></div>
-          </section>
-          <form id="order">
-            <h3><label for="size">Buy <bdi id="orderSymbol"></bdi></label><span class="network">Mainnet</span></h3>
-            <div class="order-controls">
-              <div class="balance"><label for="size">You pay</label><button type="button" id="balance" title="Wallet balance">Wallet</button></div>
-              <label class="sol-input">
-                <input id="size" type="text" aria-label="Purchase in SOL" required maxlength="21" value="0.01" inputmode="decimal" autocomplete="off"> SOL
-              </label>
-              <div id="presets" role="group" aria-label="SOL presets">
-                <button type="button">0.01</button><button type="button">0.05</button><button type="button">0.1</button><button type="button">0.5</button>
-              </div>
-            </div>
-            <div class="swap-details">
-              <div class="slippage">Slippage
-                <div id="slippage" role="group" aria-label="Slippage tolerance">
-                  <button type="button" data-bps="50" aria-pressed="false">0.5%</button>
-                  <button type="button" data-bps="100" aria-pressed="true">1%</button>
-                  <button type="button" data-bps="300" aria-pressed="false">3%</button>
-                </div>
-              </div>
-              <div>Price impact<strong id="impact">—</strong></div>
-              <div>Minimum received<strong id="minimum">—</strong></div>
-              <div>Token mint<button type="button" id="viewMint" title="Check token address">—</button></div>
-            </div>
-            <div class="order-summary">
-              <div class="estimate">You receive <button type="button" id="refreshPrice" title="Refresh quote">Jupiter ↻</button></div>
-              <output id="quote" for="size">—</output>
-              <p id="buyNote" role="status"></p>
-              <button id="buy" class="cta" type="submit" disabled>Connect wallet</button>
-            </div>
-          </form>
-          <section class="tape" aria-label="Market trades">
-            <div class="tape-controls">
-              <h2><span class="signal"></span>Trades</h2>
-              <label class="filter-wrap">
-                <select id="feedFilter" aria-label="Filter trades">
-                  <option value="all">All trades</option><option value="buy">Buys</option><option value="sell">Sells</option><option value="mine">My buys</option>
-                </select>
-                <svg class="icon" aria-hidden="true"><use href="assets/terminal-icons.svg#ChevronDown"/></svg>
-              </label>
-              <button id="tapeToggle" type="button" aria-expanded="false" aria-controls="buys" aria-label="Trade history">
-                <span id="lastTrade"></span>
-                <svg class="icon" aria-hidden="true"><use href="assets/terminal-icons.svg#ChevronDown"/></svg>
-              </button>
-            </div>
-            <div class="trade-grid tape-labels"><span>Wallet</span><span>Size (USD)</span><span>Price</span></div>
-            <div id="buys" role="region" aria-label="Market transactions" tabindex="0"></div>
-            <button id="jumpLatest" hidden>Latest ↑</button>
-          </section>
-        </div>
-      </div>
-      <div class="terminal-caption">
-        <p>Solana Mainnet · Swaps via Jupiter</p>
-        <button id="customize" type="button"><svg class="icon" aria-hidden="true"><use href="assets/terminal-icons.svg#Printer"/></svg>Print estimate</button>
-        <a class="learn" href="#about">How it works<img src="assets/caret-down.svg" alt=""></a>
-      </div>
+<main id="home">
+<section class="copy">
+<h1><span class="title-mask"><span class="title-a" id="count">Five tokens</span></span><span class="title-mask"><span class="title-b">One index</span></span></h1>
+<p class="lead">Pick up to five Solana tokens. Multiply their price ratios to see how they move together.</p>
+<div class="ctas"><button data-launch class="primary">Launch token <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><use href="#plus"/></svg></button><button data-scroll="engine" class="secondary quiet">How it works ↓</button><button data-open="about" class="secondary quiet about-nav"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><use href="#info"/></svg> How it works</button></div>
+</section>
+<section class="canvas" id="diagram" aria-label="Index simulation">
+<canvas id="motion" width="900" height="900" aria-hidden="true"></canvas>
+<button id="hub" aria-label="Replay index animation"></button>
+</section>
+</main>
+<main id="docs" hidden>
+  <aside><h1>Docs</h1>
+    <div class="doc-links"><button data-topic="concept">Overview</button><button data-topic="doc-formula">The formula</button><button data-topic="examples">Examples</button><button data-topic="creation">Launch a token</button><button data-topic="storage">Data &amp; storage</button></div>
+  </aside>
+  <article>
+    <section id="concept">
+      <h2>How GODMODE works</h2>
+      <p>GODMODE pairs a token launch on Solana with a custom index. Choose one to five tokens whose moves you want to track together. The Multiplicative Index Engine (MIE) multiplies their price ratios.</p>
+      <p>For example, Cat Season could use POPCAT, MEW and WEN. Launching CATS creates a regular pump.fun token. Its market price is independent of the index. Buying CATS gives no ownership of the three tokens or right to a payout.</p>
+      <button class="quiet" data-scroll="engine">Try the calculator ↗</button>
+      <button class="quiet" data-open="build">Open index simulator ↗</button>
     </section>
-  </section>
-  <section id="about" class="statement">
-    <div class="reveal"><h2>A share of your <em>creator fees</em> for the people who buy your coin</h2>
-    <a class="cta" href="#fees">Plan the split</a></div>
-  </section>
-  <section id="fees" class="split">
-    <figure class="fee-stage" aria-label="Split of 10 SOL in creator fees">
-      <div class="split-receipt">
-        <div class="stub buyers">
-          <div class="paper">
-            <div class="stub-heading"><span class="brand">In cent</span><span>10 SOL in fees</span></div>
-            <div class="stub-share">For buyers<span id="buyerShare">60%</span></div>
-            <strong id="buyerTotal">6 SOL</strong>
+    <section id="doc-formula">
+      <h2>The formula</h2>
+      <p>For each token i, compare its price at time t with its starting price. A price change from 4 to 6 gives a ratio of 1.5. The starting price must be positive.</p>
+      <div class="math-list"></div>
+      <p>Here n is the number of tokens and G₀ is the starting index value. A ratio of 1 leaves the result unchanged. If any ratio reaches zero, the product is zero. The logarithmic steps apply only to positive ratios.</p>
+    </section>
+    <section id="examples">
+      <h2>Gains and losses</h2>
+      <p>With a starting value of 1, five tokens doubling gives an index value of 32. If one halves instead, the same index ends at 8.</p>
+      <div class="sample"><span>2 × 2 × 2 × 2 × 2</span><b>32×</b></div>
+      <div class="sample"><span>2 × 2 × 2 × 2 × 0.5</span><b>8×</b></div>
+      <div class="sample"><span>0.8 × 0.8 × 0.8 × 0.8 × 0.8</span><b>≈ 0.328×</b></div>
+      <p>Losses compound too. Five declines of 20% reduce the index by about 67.2%. The calculator models scenarios, without forecasting returns or setting a maximum.</p>
+    </section>
+    <section id="creation">
+      <h2>Launch a token</h2>
+      <ol>
+        <li>Enter the project name and ticker. Add a logo, description and social links. If automatic upload is unavailable, publish your image and metadata JSON and paste the public URI on the next step.</li>
+        <li>Choose up to five tokens. Check their mint addresses because tickers can repeat. Your selection stays in GODMODE.</li>
+        <li>Press Launch. Connect your Solana wallet if needed. With automatic uploads enabled, your logo and project metadata are published to IPFS before signing. Cancelling the wallet request cannot undo that upload.</li>
+        <li>Check the wallet request and SOL costs. Sign to create the token on mainnet. There is no initial purchase. After confirmation, open the transaction or your saved index.</li>
+      </ol>
+      <button data-launch class="primary">Launch ↗</button>
+    </section>
+    <section id="storage">
+      <h2>Data &amp; storage</h2>
+      <p>Explorer shows indexed pump.fun migrations. Its archive is partial. Launch also searches Solana tokens beyond this catalog. Token prices in Explorer are snapshots. The index simulator uses the multipliers you enter.</p>
+      <p>Historical records extracted and joined by mint from <a href="https://huggingface.co/datasets/Slinky21/Pumpfun_v2_dataset" target="_blank" rel="noopener">Slinky21 · Pumpfun v2</a> under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</p>
+      <p>GODMODE saves index compositions in this browser. Clearing site data can remove them. Removing a local index leaves the launched token on Solana.</p>
+      <button class="quiet" data-open="saved">My indices ↗</button>
+    </section>
+  </article>
+</main>
+<main id="launch" hidden>
+  <section class="launch-copy">
+    <div class="steps" aria-label="Launch progress">
+      <button data-phase="0">Token</button><i></i><button data-phase="1">Index</button><button class="primary" id="wallet-button" aria-haspopup="dialog" aria-controls="wallet-dialog">Connect Wallet</button>
+
+    </div>
+    <form id="issue" autocomplete="off" novalidate>
+      <section class="phase">
+        <h1>Create token</h1>
+        <div class="identity-grid">
+          <label class="artwork"><input type="file" name="image" accept="image/png,image/jpeg,image/webp" aria-label="Logo">
+            <span>＋<small>Logo</small></span><img hidden alt="Selected logo"></label>
+          <div class="project-fields">
+            <label>Name<input name="name" maxlength="32" placeholder="Cat Season" required></label>
+            <label>Ticker<span class="currency">$<input name="symbol" maxlength="13" placeholder="CATS" required></span></label>
           </div>
         </div>
-        <div class="stub creator">
-          <div class="paper">
-            <div class="stub-share">You keep<span id="creatorShare">40%</span></div>
-            <strong id="creatorTotal">4 SOL</strong>
-            <img class="barcode" src="assets/code.svg?v=incent1" alt="">
-          </div>
+        <div class="hint row"><span>PNG, JPG or WebP · Up to 2 MB</span><button id="remove-image" type="button" hidden>Remove logo</button></div>
+        <label class="description">Description <textarea rows="2" name="description" maxlength="500" placeholder="What is your project about?"></textarea></label>
+        <div class="socials">
+          <label>Website<input type="url" name="website" placeholder="https://" maxlength="300"></label>
+          <label>X<input type="url" name="twitter" placeholder="https://x.com/" maxlength="300"></label>
+          <label>Telegram<input type="url" name="telegram" placeholder="https://t.me/" maxlength="300"></label>
         </div>
-      </div>
-    </figure>
-    <div class="copy">
-      <div class="fee-intro">
-        <div class="micro">Fee split estimate</div>
-        <h2>Split your<br>creator fees</h2>
-        <p id="splitSummary">At 60%, buyers get 6 SOL of every 10 SOL in creator fees. You keep 4 SOL.</p>
-      </div>
-      <div class="fee-controls">
-        <label for="feeShare">Share for buyers <output id="feePercent" for="feeShare">60%</output></label>
-        <input type="range" id="feeShare" min="1" max="100" value="60" aria-describedby="splitSummary">
-        <a href="#cashback" class="cta ghost">Estimate buyer rewards</a>
-      </div>
-    </div>
-  </section>
-  <section id="cashback" class="split">
-    <div class="copy reveal"><div class="micro">Buyer rewards</div>
-      <h2>Reward<br>per buy</h2>
-      <p>Set the purchase amount and reward rate. The locked fees set the maximum reward.</p>
-      <div class="numbers">
-        <label>Coin<select id="estimateCoin" aria-label="Coin for estimate"></select></label>
-        <label>Purchase <span><input id="purchase" aria-label="Purchase in SOL" type="number" step="any" min="0" max="1000000" value="1"> SOL</span></label>
-        <label>Reward rate <span><input id="percent" aria-label="Reward rate" type="number" min="0" max="10" step=".1" value="2"> %</span></label>
-        <label>Locked fees <span><input id="pool" aria-label="Locked creator fees available in SOL" type="number" min="0" max="1000000" step="any" value="6"> SOL</span></label>
-      </div>
-      <small id="estimate" aria-live="polite">Estimated reward</small>
-    </div>
-    <div class="printplace">
-      <div class="device" id="sample">
-          <div class="printer" aria-hidden="true">
-            <img class="chassis" src="assets/thermal.webp?v=incent1" width="1254" height="1254" alt="" fetchpriority="high">
-            <canvas width="1420" height="1720" aria-hidden="true"></canvas>
-          </div>
-          <span class="sr" role="status"></span>
+      </section>
+      <section class="phase" hidden>
+        <h1>Build index</h1>
+        <p class="explain">Choose 1–5 Solana tokens to track in GODMODE. Your selection stays off-chain.</p>
+        <div class="row"><b id="amount">0 of 5</b><button type="button" id="cats">Try Cat Season ↗</button></div>
+        <div id="members"></div>
+        <input type="search" id="asset-query" placeholder="Search name, ticker or mint address" aria-label="Search Solana tokens">
+        <div id="asset-options"></div>
+        <div id="manual" hidden>
+          <p class="explain">Automatic uploads are unavailable. Host your logo, paste its URL and download your token JSON. Publish that file and enter its URI below.</p>
+          <label>Public logo URL<input name="art" placeholder="https://… or ipfs://…"></label>
+          <button type="button" id="download">Download metadata.json ↓</button>
+          <label>Published metadata URI<input name="uri" maxlength="200" placeholder="https://… or ipfs://…"></label>
         </div>
+        <p class="explain" id="storage-note"></p>
+        <p class="explain">Solana mainnet · No initial buy. Fees and rent apply. Signing creates your token permanently.</p>
+      </section>
+      <p id="launch-result" role="status"></p>
+      <div class="launch-actions"><button class="primary" id="submit-launch">Choose tokens →</button><button type="button" id="phase-back" hidden>Back</button><button type="button" id="new-launch" hidden>Start another launch</button></div>
+    </form>
+  </section>
+  <aside class="constellation" aria-label="Token preview">
+    <div class="map">
+      <svg viewBox="-250 -250 500 500" aria-hidden="true">
+        <circle r="195" class="guide"/><circle r="144" class="guide"/>
+        <g id="spokes"></g>
+      </svg>
+      <div id="center-token"><img src="mark.svg" alt=""><strong></strong></div>
+      <div id="satellite-tokens"></div>
+    </div>
+    <div class="project-label"><strong id="project-name">Your token</strong><span id="project-symbol">$TICKER</span></div>
+  </aside>
+</main>
+<main id="builder" hidden>
+  <section class="build-copy" aria-labelledby="build-title">
+    <form id="draft">
+      <h1 id="build-title">Build index</h1>
+      <div class="id-fields">
+        <label>Index name<input id="index-name" required maxlength="32" placeholder="Name your index" autocomplete="off"></label>
+        <label>Ticker<span class="ticker-input"><span>$</span><input aria-label="Ticker without dollar sign" id="index-ticker" required maxlength="8" placeholder="TICKER" autocomplete="off" spellcheck="false"></span></label>
+      </div>
+      <div class="thesis">
+        <div class="row"><label for="thesis">Thesis <span>Optional</span></label><span id="length"></span></div>
+        <textarea rows="1" id="thesis" maxlength="140" placeholder="Why do these tokens belong together?"></textarea>
+      </div>
+      <div class="composition">
+        <div class="row"><span>Tokens</span><span id="capacity"></span></div>
+        <div id="chosen-tokens"></div>
+      </div>
+      <p id="build-warning" class="warning" role="alert"></p>
+      <div class="ctas"><button class="primary">Save demo index</button><button class="quiet" id="clear-draft" type="button">Start over</button></div>
+    </form>
+    <div id="review" hidden></div>
+  </section>
+  <section class="diagram-col" aria-label="Preview your index">
+    <div id="build-stage">
+      <canvas id="build-canvas" width="900" height="900" aria-hidden="true"></canvas>
+      <button type="button" id="index-core" aria-label="Run simulation"></button>
+    </div>
+    <div id="mode" role="group" aria-label="Preview mode">
+      <button id="baseline" aria-pressed="false">At launch</button>
+      <button id="scenario" aria-pressed="true">Simulation</button>
+    </div>
+    <p id="at-start" hidden>All tokens start at 1×</p>
+    <div id="announce" aria-live="polite" class="sr"></div>
+  </section>
+</main>
+<footer id="build-footer" hidden>
+  <button id="preview-motion" class="quiet"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><use href="#replay"/></svg> Run simulation</button>
+  <div id="calculation"></div>
+  <button id="preview-edit" class="quiet"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><use href="#controls"/></svg> Edit multipliers</button>
+</footer>
+<div id="status" role="status" class="sr"></div>
+</div>
+<div class="track" aria-hidden="true"></div>
+<div id="journey">
+  <div id="merge-gap" aria-hidden="true">
+    <svg viewBox="-300 -55 600 110">
+      <circle r="7"/><circle r="7"/><circle r="7"/><circle r="7"/><circle r="7"/>
+      <path d="M-10 -10L10 10M10 -10L-10 10"/>
+    </svg>
+  </div>
+  <section id="engine">
+    <div class="engine-demo reveal">
+      <p class="engine-title">Multiplicative Index Engine</p>
+      <h2>What makes<br><output id="multiple">32×</output>?</h2>
+      <p id="reason">Five tokens double. Each contributes a factor of two.</p>
+      <div id="factors" aria-label="Example token multipliers"></div>
+      <div id="expression"></div>
+      <div class="presets"><button data-preset="double">Five doubles</button><button data-preset="half">One falls 50%</button><button data-preset="loss">All fall 20%</button></div>
+    </div>
+    <div class="derivation">
+      <div class="row"><h3>Inside the formula</h3><a href="#/docs">Docs ↗</a></div>
+      <div class="math-list"></div>
+      <p id="log-note">The example starts at G₀ = 1. Values are simulated.</p>
+      <button class="quiet" data-scroll="market">Explore migrated tokens ↓</button>
     </div>
   </section>
-  <section id="coins" class="pad">
-    <div class="index-head"><h2>Coins</h2>
-      <div class="tools">
-        <label class="search"><img src="assets/magnifying-glass.svg" alt=""><input id="query" type="search" aria-label="Search coins" placeholder="Search coins"></label>
-        <select id="sort" aria-label="Sort coins"><option value="latest">All coins</option><option value="rate">Highest reward rate</option><option value="share">Highest fee lock</option><option value="mine">My launches</option></select>
+
+  <section id="discover" class="night">
+    <div class="sky">
+      <div class="skytext reveal">
+        <p class="eyebrow"><i></i> pump.fun migrations</p>
+        <h2>After the<br>curve.</h2>
+        <p>Explore tokens that graduated from pump.fun. Pick up to five to try in your own index.</p>
+        <button data-scroll="market" class="light">Find a token ↓</button>
+      </div>
+      <div id="system">
+        <div class="orbit-ring"></div><div class="orbit-ring outer"></div>
+        <div id="core"><strong id="size">—</strong>indexed</div>
+        <div id="satellites"></div>
       </div>
     </div>
-    <div class="columns micro"><span>Coin</span><span>Supply</span><span>Fee lock</span><span>Est. rate</span><span>Source</span></div>
-    <div id="rows" aria-live="polite"></div>
-    <small>Select a coin to adjust the reward estimate or view your launch details.</small>
-  </section>
-  <section class="pad" id="faq">
-    <h2>Questions<span class="question-mark" aria-hidden="true">?</span></h2>
-    <div class="answers">
-      <details><summary>How do creator fees fund buyer rewards?</summary><p>In the fee model, the creator chooses a share of trading fees to lock for buyers. A 60% split puts 6 SOL of every 10 SOL into the buyer pool and leaves the creator 4 SOL.</p></details>
-      <details><summary>How much is the reward per buy?</summary><p>Multiply the amount spent by the reward rate. At 2%, a 1 SOL buy gives a reward estimate of 0.02 SOL.</p></details>
-      <details><summary>What if the pool runs low?</summary><p>The pool balance sets the limit. If a purchase qualifies for 0.02 SOL but the pool holds 0.01 SOL, the estimated reward is 0.01 SOL.</p></details>
-      <details><summary>How does the 10% seller fee work?</summary><p>Under the fee model, the seller’s share of a 1 SOL sale is 0.90 SOL and the fee is 0.10 SOL. <span data-product-status="seller"></span></p></details>
-      <details><summary>What happens when I buy a token?</summary><p>Jupiter finds a route from SOL to your chosen token. Review the mint, minimum amount and fees before you sign. After confirmation, the tokens go to your wallet. <span data-product-status="swap"></span></p></details>
-      <details><summary>How do I launch on Pump.fun?</summary><p>Choose Pump.fun, add your coin details and connect a Solana wallet. Review the launch and sign in your wallet. You pay network fees and account rent in SOL.</p></details>
+    <div id="tape" aria-hidden="true"></div>
+    <div id="market">
+      <div class="row reveal"><h2>Explorer</h2><button id="refresh">Refresh ↻</button></div>
+      <div class="filters">
+        <label><svg viewBox="0 0 24 24" width="24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg><input id="lookup" type="search" placeholder="Name, ticker or mint address" aria-label="Find graduated tokens"></label>
+        <select id="ranking" aria-label="Order tokens"><option value="date">Latest migrations</option><option value="cap">Market cap</option></select>
+      </div>
+      <div id="feed" role="status"></div>
+      <div class="marketrow headings"><span>Token</span><span>Migrated</span><span>Price</span><span>24h</span><span>Market cap</span><span>Index</span></div>
+      <div id="coins"></div>
+      <div class="bottomline"><button id="prev">← Previous</button><span id="where"></span><button id="next">Next →</button></div>
+      <button id="history" hidden>Import older migrations</button>
+      <div id="basket" hidden><div id="picked"></div><button id="compose" class="light">Launch token →</button></div>
     </div>
   </section>
-  <footer id="close">
-      <a class="brand site-brand" href="#home" aria-label="In cent home"><img src="assets/in-cent.svg" width="38" height="38" alt=""><span>In cent</span></a>
-      <span class="micro">Solana launchpad</span>
-      <a class="micro" href="#home">Back to top <svg class="icon" aria-hidden="true"><use href="assets/terminal-icons.svg#ArrowUpRight"/></svg></a>
+  <footer class="end">
+    <button data-scroll="top"><img src="mark.svg" alt="" width="32">Back to top ↑</button>
+    <a href="#/docs">Docs</a>
+    <button data-launch>Launch</button>
   </footer>
-</main>
-<main id="app" hidden>
-  <section class="build">
-    <div class="work">
-      <div class="progress micro"><span id="step">01 / 03</span><span id="phase">Coin details</span></div>
-      <form id="create">
-        <fieldset>
-          <h1>Create a coin</h1>
-          <label>Launch on<select id="net"><option value="Pump.fun">Pump.fun · Solana Mainnet</option><option value="Local">Local · Save in browser</option><option value="Devnet">Solana Devnet</option></select></label>
-          <label class="upload"><img id="avatar" src="assets/upload-simple.svg" alt=""><span><b>Upload artwork</b><small>PNG, JPG or WebP up to 3 MB</small></span><input type="file" id="file" accept="image/png,image/jpeg,image/webp"></label>
-          <div class="pair">
-            <label>Coin name<input id="name" required maxlength="32" placeholder="My coin" autocomplete="off"></label>
-            <label>Ticker<input id="symbol" required minlength="2" maxlength="8" pattern="[a-zA-Z0-9]{2,8}" placeholder="TICKER" autocomplete="off"></label>
-          </div>
-          <label id="supplyLabel" hidden>Supply<input type="number" id="supply" min="1" max="1000000000000" step="1" required value="1000000000"></label>
-          <label>Description <span>Optional</span><textarea rows="2" id="desc" maxlength="240" placeholder="What makes your coin yours?"></textarea></label>
-          <details class="social"><summary>Social links</summary><label>Website<input type="url" id="website" maxlength="300" placeholder="https://"></label><label>X profile<input type="url" id="twitter" maxlength="300" placeholder="https://x.com/"></label></details>
-        </fieldset>
-        <fieldset hidden disabled>
-          <h1 id="settingsTitle">Connect a wallet</h1>
-          <div id="rewardSettings">
-            <p>Set the share of creator fees and the reward rate for this estimate. Your settings stay in this browser.</p>
-            <label class="slider">Share for buyers <output id="shareText">60%</output><input type="range" min="1" max="100" value="60" id="share"></label>
-            <label>Buyer reward (% of purchase)<input type="number" step=".1" min="0.1" max="10" value="2" id="reward" required></label>
-          </div>
-          <p id="netInfo"></p>
-          <button class="cta ghost" type="button" id="chooseWallet" aria-haspopup="dialog">Connect wallet</button>
-        </fieldset>
-        <fieldset hidden disabled>
-          <h1>Review launch</h1>
-          <div id="review"></div>
-          <p id="terms"></p>
-          <label id="consentLabel" hidden><input id="consent" type="checkbox">I understand that my artwork, links and coin details will be published permanently to Arweave before I sign, even if I cancel the transaction.</label>
-        </fieldset>
-        <div id="error" role="alert"></div>
-        <div id="pendingTx" hidden></div>
-        <div class="form-actions"><button type="button" class="cta ghost" id="back" hidden>Back</button><button type="submit" class="cta" id="next">Continue</button></div>
-      </form>
-      <div id="success" hidden></div>
-    </div>
-    <div class="proof">
-      <div class="device" id="preview">
-          <div class="printer" aria-hidden="true">
-            <img class="chassis" src="assets/thermal.webp?v=incent1" width="1254" height="1254" alt="" fetchpriority="high">
-            <canvas width="1420" height="1720" aria-hidden="true"></canvas>
-          </div>
-          <span class="sr" role="status"></span>
-        </div>
-    </div>
-  </section>
-</main>
-<dialog id="walletDialog" aria-labelledby="walletTitle">
-  <button type="button" class="hide" id="walletDismiss" aria-label="Close wallet menu"><img src="assets/x.svg" alt=""></button>
-  <div class="micro">Solana</div>
-  <h2 id="walletTitle">Wallet</h2>
-  <div id="walletAccount" hidden></div>
-  <div id="walletList"></div>
-  <p role="status" id="walletMessage"></p>
-  <button class="cta ghost" type="button" id="walletDisconnect" hidden>Disconnect</button>
+</div>
+<dialog id="sheet" aria-labelledby="sheetTitle">
+<div class="row"><h2 id="sheetTitle"></h2><button class="close" aria-label="Close" id="close"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><use href="#cross"/></svg></button></div><div id="content"></div>
 </dialog>
-<dialog id="detail" aria-labelledby="coinTitle"><button class="hide" aria-label="Close"><img src="assets/x.svg" alt=""></button><div id="inside"></div></dialog>
-<dialog id="tokenDialog" aria-labelledby="searchTitle">
-  <button class="hide" aria-label="Close search"><img src="assets/x.svg" alt=""></button>
-  <div class="micro">Solana · Mainnet</div>
-  <h2 id="searchTitle">Find a token</h2>
-  <input type="search" id="marketSearch" autofocus aria-label="Search Solana tokens" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="Name, ticker, mint or Pump.fun link">
-  <p id="searchStatus" role="status"></p>
-  <div id="tokenResults"></div>
+<dialog id="wallet-dialog" aria-labelledby="wallet-title">
+  <div class="row"><h2 id="wallet-title">Connect Wallet</h2><button class="close" aria-label="Close"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.75"><use href="#cross"/></svg></button></div>
+  <p id="wallet-info"></p>
+  <div id="wallet-list"></div>
+  <p id="wallet-status" role="status"></p>
 </dialog>
-<dialog id="tradeReview" aria-labelledby="tradeTitle">
-  <button class="hide" aria-label="Close order"><img src="assets/x.svg" alt=""></button>
-  <div class="micro">Jupiter · Solana Mainnet</div>
-  <h2 id="tradeTitle">Review buy</h2>
-  <div id="tradeDetails"></div>
-  <p id="tradeStatus" role="status"></p>
-  <button class="cta" id="issueBuy" disabled>Review in wallet</button>
-</dialog>
-<dialog id="pick" aria-labelledby="pickTitle">
-  <button class="hide" aria-label="Close" type="button"><img src="assets/x.svg" alt=""></button>
-  <div class="micro">Buyer reward estimate</div>
-  <h2 id="pickTitle">Print a receipt</h2>
-  <form id="pickForm">
-    <label>Coin<select id="pickCoin" aria-label="Select coin"></select></label>
-    <label>Purchase in SOL<input type="number" step="any" min="0.000001" max="1000000" id="pickAmount" inputmode="decimal" value="1" required></label>
-    <div class="prop"><span>Reward rate</span><b id="pickRate"></b></div>
-    <div class="prop"><span>Estimated reward</span><b id="pickTotal"></b></div>
-    <small id="poolNote">60% of 10 SOL in creator fees gives a 6 SOL reward pool.</small>
-    <button class="cta" type="submit">Print receipt</button>
-  </form>
-</dialog>
-</body></html>
+<script src="wallet.js"></script>
+<script src="motion.js"></script>
+<script src="entrance.js"></script>
+<script src="app.js"></script>
+<script src="build.js"></script>
+<script src="field.js"></script>
+<script src="pages-market.js"></script>
+<script src="journey.js"></script>
+<script src="launch.js"></script>
+<script src="engine.js"></script>
+</body>
+</html>

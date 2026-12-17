@@ -1,0 +1,226 @@
+'use strict'
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s))
+const symbol=name=>'<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><use href="#'+name+'"/></svg>'
+const names=['BONK','WIF','POPCAT','PENGU','MEW','JUP','PYTH','JTO','ORCA','WEN']
+const choose=n=>names.slice(0,n).map(t=>({t,m:2}))
+let tokens=choose(5), frame, playing=false
+const sheet=$('#sheet'), area=$('#content'), diagram=$('#diagram')
+const defaults=()=>tokens.map(o=>o.m)
+const product=values=>values.reduce((a,b)=>a*b,1)
+const label = IndexMotion.label
+const canvas = $('#motion')
+const ctx = canvas.getContext('2d')
+const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+const small = matchMedia('(max-width: 760px)')
+let points, elapsed = 0, hover = -1, shown = -1
+
+function paint() {
+  ctx.setTransform(1,0,0,1,0,0)
+  ctx.clearRect(0,0,canvas.width,canvas.height)
+  const k = canvas.width/600
+  ctx.setTransform(k,0,0,k,0,0)
+  const done = IndexMotion.paint(ctx,tokens,points,elapsed,{small:small.matches,hover})
+  if (done === shown) return
+  shown = done
+  const complete = done === tokens.length
+  if (complete) $('#status').textContent = 'Simulated index ' + label(product(defaults()))
+}
+function sizeCanvas() {
+  const target = Math.round(canvas.getBoundingClientRect().width * Math.min(devicePixelRatio || 1, 3))
+  const pixels = Math.min(2400,Math.max(600,target))
+  if (canvas.width !== pixels) canvas.width = canvas.height = pixels
+  paint()
+}
+function draw() {
+  cancelAnimationFrame(frame)
+  playing = false
+  shown = hover = -1
+  const n = tokens.length
+  points = IndexMotion.layout(n)
+  $('#count').toggleAttribute('data-long', n===3)
+  elapsed = IndexMotion.length(n)
+  $('#count').textContent = ['','One token','Two tokens','Three tokens','Four tokens','Five tokens'][n]
+  $$('.node').forEach(el => el.remove())
+  tokens.forEach(({t,m},i) => {
+    const {x,y} = points[i]
+    const button = document.createElement('button')
+    button.className = 'node'
+    button.style.left = (300+x)/6+'%'
+    button.style.top = (310.2+y)/6+'%'
+    button.setAttribute('aria-label', 'Edit '+t+' multiplier, currently '+m+' times')
+    button.onclick = () => openPanel('edit',i)
+    button.onpointerenter = e => {
+      if (e.pointerType==='mouse' && !playing) { hover=i;paint() }
+    }
+    button.onpointerleave = () => {
+      if (hover===i) { hover=-1;paint() }
+    }
+    diagram.append(button)
+  })
+  sizeCanvas()
+}
+function finished() {
+  cancelAnimationFrame(frame)
+  playing = false
+  hover = -1
+  elapsed = IndexMotion.length(tokens.length)
+  paint()
+}
+function run(auto=false) {
+  cancelAnimationFrame(frame)
+  if (reduced.matches) {finished();return}
+  playing = true
+  hover = shown = -1
+  $('#status').textContent = 'Multiplying '+tokens.length+' price ratios'
+  const start = performance.now() + (auto?65:110)
+  const end = IndexMotion.length(tokens.length)
+  function tick(now) {
+    elapsed = Math.max(0, now - start) * (auto?Entrance.speed:1)
+    if (elapsed >= end) { finished();return }
+    paint()
+    frame = requestAnimationFrame(tick)
+  }
+  tick(performance.now())
+}
+$('#hub').onclick = () => run()
+reduced.addEventListener('change', finished)
+small.addEventListener('change', sizeCanvas)
+new ResizeObserver(sizeCanvas).observe(canvas)
+
+const acceptable=v=>names.includes(v?.t)||(
+  typeof v?.t==='string' && v.t.length>0 && v.t.length<=24 && /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(v.mint))
+const key='godmode:indices:v1'
+let saved=[]
+try{
+  const initial=JSON.parse(localStorage.getItem(key)||'[]')
+  if(Array.isArray(initial)) saved=initial.filter(o=>typeof o?.name==='string' && Array.isArray(o.tokens)&&o.tokens.length>0&&o.tokens.length<=5&&o.tokens.every(v=>acceptable(v)&&v.m>=0&&v.m<=5&&typeof v.m==='number'))
+}catch{}
+function persist(){
+  try{localStorage.setItem(key,JSON.stringify(saved));return true}catch{return false}
+}
+const copy=ar=>ar.map(t=>({...t}))
+function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML}
+function dismiss(){sheet.close()}
+$('#close').onclick=dismiss
+sheet.addEventListener('click',ev=>{
+  if(ev.target!==sheet)return
+  const b=sheet.getBoundingClientRect()
+  if(ev.clientX<b.left||ev.clientX>b.right||ev.clientY<b.top||ev.clientY>b.bottom)dismiss()
+})
+function openPanel(type,focus=-1){
+  if(type==='build'){if(sheet.open)dismiss();Composer.build();return}
+  const inBuilder=Composer.active()
+  const nums=inBuilder?Composer.values():defaults()
+  const sign=Math.abs(parseFloat(label(product(nums)))-product(nums))<1e-10?'=':'≈'
+
+  if(playing || hover!==-1)finished()
+  const titles={edit:'Edit multipliers',build:'Build index',saved:'My indices',formula:'Index formula',about:'How it works'}
+  $('#sheetTitle').textContent=titles[type]
+  area.innerHTML=''
+  if(type==='about')area.innerHTML=`
+    <h3>Choose your tokens</h3>
+    <p>Pick up to five migrated Solana tokens for one index. The simulator uses example tickers and price ratios</p>
+    <h3>Set a multiplier for each one</h3>
+    <p>2× means the token doubled from its starting price. A fall of 50% gives a multiplier of 0.5×</p>
+    <h3>Multiply them together</h3>
+    <p>Five doubles give 32×. Four doubles and one 50% drop give 8×. A zero brings the index to zero</p>
+    <p class="small">This is an index simulation. It uses no live prices and makes no trades or payouts</p>
+    <button class="primary action" data-open="build">Build index ${symbol('plus')}</button>`
+  if(type==='formula')area.innerHTML=`
+    <p>Multiplicative Index Engine</p>
+    <div class="math"><i>R</i><sub>i</sub>(<i>t</i>) = <span class="frac"><span><i>P</i><sub>i</sub>(<i>t</i>)</span><span><i>P</i><sub>i</sub>(0)</span></span></div>
+    <p>Divide each token’s current price by its starting price to get its multiplier</p>
+    <div class="math"><i>G</i>(<i>t</i>) = <i>G</i><sub>0</sub> · <span style="display:inline-grid;vertical-align:middle;line-height:1.12"><i style="font-size:.55em">n</i><span>∏</span><span style="font-size:.5em">i=1</span></span> <i>R</i><sub>i</sub>(<i>t</i>)</div>
+    <p>Multiply the starting index by every selected ratio. In this example the index starts at 1</p>
+    <div class="summary">${nums.length?nums.join(' × ')+' '+sign+' '+esc(label(product(nums))):'Add a token to preview your index'}</div>
+    ${inBuilder?'':'<button class="primary action" data-open="edit">Edit multipliers '+symbol('controls')+'</button>'}`
+  if(type==='edit')edit()
+
+  if(type==='saved')collection()
+  sheet.scrollTop=0
+  if(!sheet.open)sheet.showModal()
+  if(focus>=0){const input=$$('.step input')[focus];input.focus();input.select()}
+  else $('#close').focus({preventScroll:true})
+}
+function edit(source=tokens, apply=null){
+  area.innerHTML='<p>Try a multiplier from 0× to 5× for each token. Results are rounded to three decimal places</p><form id="editor" novalidate>'+
+    source.map(({t,m},i)=>`<div class="lined row"><label for="m${i}">${esc(t)}</label><div class="step">
+    <button type="button" data-delta="-0.25" aria-label="Lower ${t}">−</button>
+    <input id="m${i}" type="text" inputmode="decimal" maxlength="4" autocomplete="off" value="${m}"><span class="times">×</span>
+    <button type="button" data-delta="0.25" aria-label="Raise ${t}">+</button></div></div>`).join('')+
+    '<div class="summary row"><span>Index</span><output id="editTotal"></output></div><div class="warning" id="error" role="alert"></div><button type="button" class="reset" id="reset">Reset all to 2×</button><button class="action primary">Run simulation</button></form>'
+  const values=$$('.step input')
+  const read=input=>{const s=input.value.trim().replace(',','.');return /^(?:[0-5](?:\.\d{0,2})?|\.\d{1,2})$/.test(s)?Number(s):NaN}
+  function update(){
+    const nums=values.map(read)
+    const valid=nums.every(v=>Number.isFinite(v)&&v>=0&&v<=5)
+    $('#editTotal').textContent=valid?label(product(nums)):''
+    $('#error').textContent=valid?'':'Enter a number from 0 to 5 with up to two decimal places'
+    $('#editor .primary').disabled=!valid
+  }
+  area.querySelectorAll('[data-delta]').forEach(btn=>btn.onclick=()=>{
+    const input=btn.parentElement.querySelector('input')
+    input.value=Number(Math.min(5,Math.max(0,(read(input)||0)+Number(btn.dataset.delta))).toFixed(2))
+    update()
+  })
+  $('#reset').onclick=()=>{values.forEach(input=>input.value='2');update()}
+  $('#editor').oninput=update
+  $('#editor').onsubmit=e=>{
+    e.preventDefault();update();if($('#editor .primary').disabled)return
+    if(apply){apply(values.map(read));return}
+    tokens.forEach((t,i)=>t.m=read(values[i]));dismiss();draw();window.dispatchEvent(new Event('ratios-edited'));run()
+  };update()
+}
+function collection(){
+  area.innerHTML='<p>'+(saved.length?'Saved simulations in this browser':'Build an index to save your first simulation here')+'</p>'
+  saved.forEach((o,i)=>{
+    const row=document.createElement('div');row.className='saved lined row'
+    row.innerHTML=`<button><b>${esc(o.name)}</b><span class="small">${o.tokens.map(t=>esc(t.t)).join(' · ')}</span></button><b>${esc(label(product(o.tokens.map(v=>v.m))))}</b><button class="delete" aria-label="Remove saved index">${symbol('bin')}</button>`
+    row.firstChild.onclick=()=>{dismiss();Composer.openSaved(o)}
+    row.lastChild.onclick=()=>{
+      row.lastChild.innerHTML='Remove';row.lastChild.style.width='auto'
+      row.lastChild.onclick=()=>{const removed=saved.splice(i,1)[0];const ok=persist();if(removed.id && location.hash==='#/index/'+removed.id){location.replace('#/build');return}collection();if(!ok)area.querySelector('p').textContent='Change kept for this session only'}
+    }
+    area.append(row)
+  })
+  area.insertAdjacentHTML('beforeend',`<button class="action primary" data-open="build">Build index ${symbol('plus')}</button>`)
+}
+document.addEventListener('click',e=>{const button=e.target.closest('[data-open]');if(button)openPanel(button.dataset.open)})
+
+function opening() {
+  if (reduced.matches || !window.CanvasRenderingContext2D) { finished(); return }
+  finished()
+  elapsed = 0
+  paint()
+  const brand = $('.brand')
+  brand.style.pointerEvents = 'none'
+  try {
+    Entrance.start({
+      target:canvas, tokens, reduced, small,
+      onFinish(skipped) {
+        brand.style.pointerEvents = ''
+        if(skipped) finished()
+        else run(true)
+      }
+    })
+  } catch (error) {
+    brand.style.pointerEvents = ''
+    document.getElementById('gm-intro')?.remove()
+    document.documentElement.classList.remove('entering')
+    finished()
+    console.warn(error)
+  }
+}
+
+draw()
+let logoTurns = 0
+$('.brand').onclick = () => {
+  if (!reduced.matches) $('.brand img').style.transform = 'rotate(' + (++logoTurns * 180) + 'deg)'
+  if ($('#home').hidden) location.hash = '#/'
+}
+const root = document.documentElement
+if(root.classList.contains('pre-entry')) {
+  root.classList.remove('pre-entry')
+  try {sessionStorage.setItem('godmode:entered','1')}catch{}
+  opening()
+}

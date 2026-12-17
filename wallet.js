@@ -1,206 +1,188 @@
 'use strict'
-
 ;(() => {
-  const id = name => document.getElementById(name)
-  const dialog = id('walletDialog'), message = id('walletMessage')
-  const list = id('walletList'), account = id('walletAccount')
-  const header = id('walletButton'), choose = id('chooseWallet'), disconnect = id('walletDisconnect')
-  const sign = 'solana:signTransaction'
+  const button = document.getElementById('wallet-button')
+  const dialog = document.getElementById('wallet-dialog')
+  const title = document.getElementById('wallet-title')
+  const info = document.getElementById('wallet-info')
+  const list = document.getElementById('wallet-list')
+  const status = document.getElementById('wallet-status')
   const registered = new Set()
-  const missing = 'Open In cent in your wallet browser or install a Solana wallet extension.'
-  const solana = x => x.chains?.some(c => c.startsWith('solana:'))
-  const shorten = address => address.slice(0, 4) + '…' + address.slice(-4)
-  let session = null, unsubscribe, busy = false, attempt = 0
+  let current, address, pending = false, unsubscribe
+  const solana = chains => chains?.some(chain => chain.startsWith('solana:'))
+  const account = accounts => accounts?.find(a => solana(a.chains))?.address
 
-  // Prefer the Wallet Standard interface when an extension exposes both APIs.
-  function wallets() {
-    const injected = {
-      Phantom: window.phantom?.solana || (window.solana?.isPhantom && window.solana),
-      Solflare: window.solflare,
-      Backpack: window.backpack?.solana || window.backpack || window.xnft?.solana
+  function standard(wallet) {
+    const f = wallet.features
+    return {
+      name: wallet.name,
+      async sign(tx, expected) {
+        const account=wallet.accounts.find(a=>a.address===expected && a.chains.includes('solana:mainnet'))
+        const signer=f['solana:signTransaction']
+        if(!account||!signer)throw Error('Choose a wallet that supports signing Solana mainnet transactions.')
+        const [result]=await signer.signTransaction({account,chain:'solana:mainnet',transaction:tx.serialize({requireAllSignatures:false})})
+        return result.signedTransaction
+      },
+      async connect() {
+        const result = await f['standard:connect'].connect()
+        return account(result.accounts)
+      },
+      disconnect: () => f['standard:disconnect']?.disconnect(),
+      listen: update => f['standard:events']?.on('change', event => {
+        if (event.accounts) update(account(event.accounts))
+      })
     }
-    const items = new Map()
-    for (const [name, provider] of Object.entries(injected)) {
-      const available = provider?.connect && provider?.signTransaction
-      items.set(name.toLowerCase(), {name, provider: available ? provider : null})
-    }
-    for (const provider of registered) {
-      if (solana(provider) && provider.features['standard:connect'] && provider.features[sign]) {
-        items.set(provider.name.toLowerCase(), {name: provider.name, provider, standard: true})
-      }
-    }
-    return [...items.values()]
   }
 
-  function render() {
-    const address = session?.address
-    header.textContent = address ? shorten(address) : 'Connect wallet'
-    header.classList.toggle('connected', !!address)
-    header.setAttribute('aria-label', address ? 'Manage wallet ' + address : 'Connect wallet')
-    choose.textContent = address ? session.name + ' · ' + shorten(address) : 'Connect wallet'
-    account.hidden = disconnect.hidden = !address
-    disconnect.disabled = busy
-    account.replaceChildren()
-    if (address) {
-      const label = document.createElement('span'), copy = document.createElement('button')
-      label.textContent = address
-      copy.type = 'button'
-      copy.textContent = 'Copy address'
-      copy.onclick = async () => {
-        try { await navigator.clipboard.writeText(address); copy.textContent = 'Copied' }
-        catch { message.textContent = 'Select the wallet address to copy it manually.' }
-      }
-      account.append(label, copy)
-    }
-    const options = wallets()
-    if (!busy && (!message.textContent || message.textContent === missing)) {
-      message.textContent = options.some(x => x.provider) ? '' : missing
-    }
-    list.replaceChildren(...options.map(option => {
-      const current = option.provider === session?.provider
-      const button = document.createElement('button')
-      const name = document.createElement('span'), status = document.createElement('span')
-      name.textContent = option.name
-      status.textContent = current ? 'Connected' : option.provider ? 'Connect' : 'Not detected'
-      button.type = 'button'
-      button.disabled = busy || current || !option.provider
-      button.onclick = () => connect(option)
-      button.append(name, status)
-      return button
-    }))
-  }
-
-  function change(option, selected) {
-    const previous = session
-    const address = selected?.address || selected?.toString()
-    if (previous && previous.provider === option?.provider && address === previous.address) {
-      previous.selected = selected
-      return
-    }
-    session = address ? {...option, selected, address} : null
-    if (previous?.provider !== session?.provider) {
-      unsubscribe?.()
-      unsubscribe = null
-    }
-    if (session && previous?.provider !== session.provider) {
-      const {provider, standard} = session
-      const update = next => {
-        if (session?.provider === provider) change(option, next)
-      }
-      if (standard) {
-        unsubscribe = provider.features['standard:events']?.on('change', ({accounts}) => {
-          if (accounts) update(accounts.find(solana))
-        })
-      } else {
-        const onDisconnect = () => update(null)
-        provider.on?.('accountChanged', update)
-        provider.on?.('disconnect', onDisconnect)
-        unsubscribe = () => {
-          const off = provider.off || provider.removeListener
-          off?.call(provider, 'accountChanged', update)
-          off?.call(provider, 'disconnect', onDisconnect)
+  function injected(name, provider) {
+    return {
+      name,
+      async sign(tx) {
+        if(!provider.signTransaction)throw Error('Signing unavailable in this wallet.')
+        return (await provider.signTransaction(tx)).serialize()
+      },
+      async connect() {
+        const response = await provider.connect()
+        return (response?.publicKey || provider.publicKey)?.toString()
+      },
+      disconnect: () => provider.disconnect?.(),
+      listen(update) {
+        const change = key => update(key?.toString())
+        const clear = () => update(null)
+        provider.on?.('accountChanged', change)
+        provider.on?.('disconnect', clear)
+        return () => {
+          provider.removeListener?.('accountChanged', change)
+          provider.removeListener?.('disconnect', clear)
         }
       }
     }
-    message.textContent = ''
-    render()
-    document.dispatchEvent(new Event('walletChange'))
   }
 
-  async function connect(option) {
-    if (busy) return
-    const token = ++attempt
-    const {provider, standard} = option
-    busy = true
-    message.textContent = 'Approve the connection in ' + option.name + '.'
+  function wallets() {
+    const options = [...registered].map(standard)
+    const phantom = window.phantom?.solana || window.solana
+    const legacy = [['Phantom', phantom?.isPhantom && phantom], ['Solflare', window.solflare]]
+    for (const [name, provider] of legacy) {
+      if (provider?.connect && !options.some(w => w.name.toLowerCase() === name.toLowerCase()))
+        options.push(injected(name, provider))
+    }
+    return options
+  }
+
+  function action(text, handler, style='lined') {
+    const el = document.createElement('button')
+    el.className = style
+    el.textContent = text
+    el.onclick = handler
+    el.disabled = pending
+    list.append(el)
+  }
+
+  function render(message='') {
+    button.textContent = address ? address.slice(0,4)+'…'+address.slice(-4) : 'Connect Wallet'
+    button.classList.toggle('connected', !!address)
+    title.textContent = current ? 'Wallet connected' : 'Connect Wallet'
+    status.textContent = message
+    list.replaceChildren()
+    if (current) {
+      info.textContent = current.name + ' · Solana'
+      const full = document.createElement('address')
+      full.textContent = address
+      list.append(full)
+      action('Copy address', async () => {
+        try {
+          await navigator.clipboard.writeText(address)
+          status.textContent = 'Address copied'
+        } catch { status.textContent = 'Select the address above to copy it manually.' }
+      }, 'action quiet')
+      action('Disconnect', disconnect, 'action primary')
+      return
+    }
+    const options = wallets()
+    info.textContent = options.length
+      ? 'Choose a Solana wallet to share your public address. No signatures or transactions.'
+      : 'No Solana wallet detected. Enable a wallet extension such as Phantom or Solflare, or open this page in your wallet browser.'
+    for (const wallet of options) action(wallet.name, () => connect(wallet))
+    if (!options.length) action('Check again', () => render('Wallet check complete.'), 'action primary')
+  }
+
+  window.GodWallet=Object.freeze({
+    get address(){return address},
+    sign(tx,expected){
+      if(!current||expected!==address)throw Error('Wallet changed. Try again.')
+      return current.sign(tx,expected)
+    }
+  })
+  function update(next) {
+    address = next || null
+    if (!address) {
+      current = null
+      unsubscribe?.()
+      unsubscribe = null
+    }
     render()
+  }
+
+  async function connect(wallet) {
+    if (pending) return
+    pending = true
+    render('Confirm the connection in '+wallet.name+'…')
     try {
-      const result = standard ? await provider.features['standard:connect'].connect() : await provider.connect()
-      if (token !== attempt) return
-      const selected = standard ? result.accounts.find(solana) : provider.publicKey || result?.publicKey
-      if (!selected) throw Error()
-      change(option, selected)
+      const key = await wallet.connect()
+      if (!key) throw Error('No account')
+      current = wallet
+      unsubscribe = wallet.listen(next => {
+        if (current === wallet) update(next)
+      })
+      pending = false
+      update(key)
       dialog.close()
-    } catch (err) {
-      if (token === attempt) message.textContent = err?.code === 4001
-        ? 'Connection cancelled.' : 'Could not connect. Unlock the wallet and select a Solana account.'
-    } finally {
-      if (token === attempt) { busy = false; render() }
+    } catch (error) {
+      pending = false
+      update(null)
+      render(error?.code === 4001 ? 'Connection cancelled.' : 'Could not connect. Unlock your wallet and try again.')
     }
   }
 
-  disconnect.onclick = async () => {
-    if (!session || busy) return
-    const {provider, standard} = session
-    busy = true
-    change(null, null)
+  async function disconnect() {
+    pending = true
+    render('Disconnecting…')
     try {
-      if (standard) await provider.features['standard:disconnect']?.disconnect()
-      else await provider.disconnect?.()
-    } catch { message.textContent = 'Disconnected from In cent. Check permissions in your wallet.' }
-    finally { busy = false; render() }
+      await current.disconnect()
+      update(null)
+      dialog.close()
+    } catch {
+      update(null)
+      render('Disconnected locally. Check site permissions in your wallet.')
+    } finally {
+      pending = false
+      list.querySelectorAll('button').forEach(b => b.disabled = false)
+    }
   }
-  function open() {
-    message.textContent = ''
-    render()
+
+  button.onclick = () => {
+    if (!pending) render()
     dialog.showModal()
   }
-  header.onclick = choose.onclick = open
-  id('walletDismiss').onclick = () => dialog.close()
-  dialog.onclose = () => { attempt++; busy = false }
-
-  const registry = Object.freeze({
-    register(...providers) {
-      const added = providers.filter(p => !registered.has(p))
-      added.forEach(p => registered.add(p))
-      if (dialog.open) render()
-      return () => {
-        added.forEach(p => registered.delete(p))
-        if (added.includes(session?.provider)) change(null, null)
-        else if (dialog.open) render()
-      }
-    }
-  })
-  window.addEventListener('wallet-standard:register-wallet', e => e.detail(registry))
-  window.dispatchEvent(new CustomEvent('wallet-standard:app-ready', {detail: registry}))
-
-  async function signTransaction(tx, chain) {
-    const current = session
-    if (!current) throw Error('Connect a wallet first.')
-    const {provider, standard, address, selected} = current
-    const versioned = !!tx.message
-    const payer = versioned ? tx.message.staticAccountKeys[0] : tx.feePayer
-    if (payer?.toBase58() !== address) throw Error('Wallet changed. Review the transaction again.')
-    const bytes = t => versioned ? t.message.serialize() : t.serializeMessage()
-    const original = Uint8Array.from(bytes(tx))
-    const serialize = t => t.serialize({requireAllSignatures: false, verifySignatures: false})
-    const parse = raw => versioned ? tx.constructor.deserialize(raw) : tx.constructor.from(raw)
-    let signed
-    if (standard) {
-      const feature = provider.features[sign]
-      if (!selected.chains.includes(chain) || !feature.supportedTransactionVersions.includes(tx.version ?? 'legacy')) {
-        throw Error('This wallet does not support the selected network or transaction version.')
-      }
-      const [result] = await feature.signTransaction({account: selected, chain, transaction: serialize(tx)})
-      signed = parse(result.signedTransaction)
-    } else {
-      signed = parse(serialize(await provider.signTransaction(tx)))
-    }
-    const returned = bytes(signed)
-    if (original.length !== returned.length || !original.every((b, i) => b === returned[i])) {
-      throw Error('The wallet changed the transaction. Nothing was sent.')
-    }
-    const signature = versioned ? signed.signatures[0] : signed.signature
-    const key = await crypto.subtle.importKey('raw', payer.toBytes(), 'Ed25519', false, ['verify'])
-    if (!signature || !await crypto.subtle.verify('Ed25519', key, signature, original) || session !== current) {
-      throw Error('Wallet or signature changed. Review the transaction again.')
-    }
-    return signed
+  dialog.querySelector('.close').onclick = () => dialog.close()
+  dialog.onclick = event => {
+    if (event.target !== dialog) return
+    const r = dialog.getBoundingClientRect()
+    if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) dialog.close()
   }
-  window.inCentWallet = Object.freeze({
-    get address() { return session?.address || '' },
-    get name() { return session?.name || '' },
-    open, signTransaction
+
+  // Wallet Standard supports extensions loaded both before and after this script.
+  const api = Object.freeze({
+    register(...entries) {
+      const accepted = entries.filter(w => solana(w.chains) && w.features?.['standard:connect']?.connect)
+      accepted.forEach(w => registered.add(w))
+      if (dialog.open && !pending && !current) render()
+      return () => {
+        accepted.forEach(w => registered.delete(w))
+        if (dialog.open && !pending && !current) render()
+      }
+    }
   })
-  render()
+  window.addEventListener('wallet-standard:register-wallet', event => event.detail(api))
+  window.dispatchEvent(new CustomEvent('wallet-standard:app-ready', {detail:api}))
 })()
