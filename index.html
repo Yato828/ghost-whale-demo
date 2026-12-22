@@ -16,8 +16,8 @@
     />
     <title>Rollby — Your coin on a robot</title>
     <link rel="icon" href="./brand/Rollby-Symbol-Black.svg" />
-    <script type="module" crossorigin src="./assets/index-DXZY-9Ec.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-DzfIRCWo.css">
+    <script type="module" crossorigin src="./assets/index-CwWZAG2E.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CTN8ELzj.css">
   </head>
   <body>
     <header>
@@ -65,7 +65,6 @@
         </svg>
         <span>Connect Wallet</span>
       </button>
-      <a href="#studio" class="btn create">Create ad <i>↗</i></a>
       <button type="button" class="btn launch" aria-haspopup="dialog">
         Launch Coin
       </button>
@@ -119,7 +118,7 @@
                 placeholder="Paste token CA"
                 autocomplete="off"
                 spellcheck="false"
-              /><button class="btn">Preview ad <i>↗</i></button>
+              /><button class="btn">Create ad <i>↗</i></button>
             </div>
             <span role="alert"></span>
           </form>
@@ -163,57 +162,115 @@
           ></canvas>
         </div>
         <div class="how-actions">
-          <a href="#studio" class="btn create">Preview your logo <i>↗</i></a>
+          <a href="#studio" class="btn create">Create ad <i>↗</i></a>
           <small
-            >Preview your design here. Launch Coin creates a real token on
-            Solana. Live ad bookings are not available yet.</small
+            >Submit your banner and token address for review. Placement is
+            subject to approval.</small
           >
         </div>
       </section>
       <section id="studio">
         <div class="token-panel">
-          <h2 id="studioTitle">Connect your token</h2>
-          <form id="address">
-            <label for="token">Solana token address</label>
-            <div class="connect-row">
-              <div class="token-input">
-                <svg
-                  width="22"
-                  height="20"
-                  viewBox="0 0 24 20"
-                  aria-hidden="true"
-                  fill="currentColor"
-                >
-                  <path d="M4 0H24L20 4H0ZM0 8H20L24 12H4ZM4 16H24L20 20H0Z" />
-                </svg>
-                <input
-                  id="token"
-                  placeholder="Paste token CA"
-                  spellcheck="false"
-                  autocomplete="off"
-                  aria-describedby="tokenNote tokenError"
-                />
+          <h2 id="studioTitle">Create ad</h2>
+          <div id="adSuccess" role="status" hidden>
+            <img
+              src="./brand/Rollby-Symbol-White.svg"
+              alt=""
+              width="58"
+              height="58"
+            />
+            <h3>Request received</h3>
+            <p>
+              Your banner and token address are with the ROLLBY team for review
+            </p>
+            <strong id="adReceipt"></strong>
+            <button class="btn" id="anotherAd">Create another ad</button>
+          </div>
+          <form id="address" novalidate>
+            <fieldset id="adFields">
+              <label for="token">Solana token address</label>
+              <div class="connect-row">
+                <div class="token-input">
+                  <svg
+                    width="22"
+                    height="20"
+                    viewBox="0 0 24 20"
+                    aria-hidden="true"
+                    fill="currentColor"
+                  >
+                    <path
+                      d="M4 0H24L20 4H0ZM0 8H20L24 12H4ZM4 16H24L20 20H0Z"
+                    />
+                  </svg>
+                  <input
+                    id="token"
+                    placeholder="Paste token CA"
+                    spellcheck="false"
+                    autocomplete="off"
+                    aria-describedby="tokenError"
+                    required
+                  />
+                </div>
               </div>
-              <button class="btn">Connect <i>↗</i></button>
-            </div>
-            <span id="tokenError" role="alert"></span>
-            <small id="tokenNote"
-              >We check the address format on this device. No wallet
-              needed.</small
-            >
-            <div class="coinInvite">
-              Need a token?
-              <button class="launch" type="button" aria-haspopup="dialog">
-                Launch Coin
+              <span id="tokenError" role="alert"></span>
+              <div class="bannerHeading">
+                <label for="adFile">Ad banner</label
+                ><button id="removeAdFile" type="button" hidden>Remove</button>
+              </div>
+              <div id="adDrop">
+                <input
+                  type="file"
+                  id="adFile"
+                  accept="image/png,image/jpeg,image/webp"
+                  aria-describedby="bannerNotes adError"
+                  required
+                />
+                <img id="adArt" hidden alt="Selected banner" />
+                <div id="dropLabel">
+                  <svg
+                    width="32"
+                    height="32"
+                    viewBox="0 0 32 32"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M16 21V4m-7 7 7-7 7 7M5 20v5q0 3 3 3h16q3 0 3-3v-5"
+                    />
+                  </svg>
+                  <strong>Upload banner</strong>
+                  <span>or drop a file here</span>
+                </div>
+              </div>
+              <small id="bannerNotes"
+                >1500 × 600 recommended · PNG, JPG or WebP up to 8 MB</small
+              >
+              <span role="alert" id="adError"></span>
+              <button id="sendAd" class="btn" type="submit">
+                Create ad <i>↗</i>
               </button>
-            </div>
-            <button type="button" id="cancelEdit" hidden>Cancel</button>
+              <small class="adNote"
+                >Your banner and CA go to ROLLBY for review. No payment
+                required.</small
+              >
+              <div class="coinInvite">
+                Need a token?
+                <button class="launch" type="button" aria-haspopup="dialog">
+                  Launch Coin
+                </button>
+              </div>
+            </fieldset>
           </form>
-          <div id="design" hidden>
-            <div class="token-id">
-              <span id="badge"></span
-              ><button id="editToken">Change address</button>
-            </div>
+          <details id="design">
+            <summary>Film &amp; draft tools</summary>
+            <small
+              >These tools change the film on this device. Your request uses the
+              original banner above.</small
+            >
             <div class="design-row">
               <label id="tickerLabel"
                 >Ticker<input
@@ -237,7 +294,7 @@
                 <button id="standard">Logo + ticker</button>
                 <button id="banner">Banner</button>
               </div>
-              <div id="printPreview" aria-label="Artwork preview"></div>
+              <div id="printPreview" aria-label="Artwork on the robot"></div>
               <div id="settings"></div>
               <label class="line"
                 >Print colour<input type="color" id="color"
@@ -246,7 +303,7 @@
             </details>
             <div class="actions primary-actions">
               <button id="save">Save draft</button>
-              <button class="btn" id="apply">Preview ad <i>↗</i></button>
+              <button class="btn" id="apply">Watch film <i>↗</i></button>
             </div>
             <small id="status" role="status"></small>
             <details id="manage">
@@ -259,7 +316,7 @@
               </div>
               <p id="recordStatus" role="status"></p>
             </details>
-          </div>
+          </details>
         </div>
       </section>
       <section id="faq" class="light" aria-labelledby="faqTitle">
