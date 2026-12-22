@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <base href="./" />
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link
@@ -16,8 +17,8 @@
     />
     <title>Rollby — Your coin on a robot</title>
     <link rel="icon" href="./brand/Rollby-Symbol-Black.svg" />
-    <script type="module" crossorigin src="./assets/index-odqe_gCe.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-CzEK9TV0.css">
+    <script type="module" crossorigin src="./assets/index-CC_392sb.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Bo5eJe5-.css">
   </head>
   <body>
     <header>
@@ -65,14 +66,12 @@
         </svg>
         <span>Connect Wallet</span>
       </button>
-      <button type="button" class="btn launch" aria-haspopup="dialog">
-        Launch Coin
-      </button>
+      <a class="btn launch" href="./launch/">Launch Coin</a>
       <button id="menu" aria-expanded="false" aria-controls="links">
         Menu
       </button>
     </header>
-    <main>
+    <main id="landing">
       <section id="home">
         <div class="screen" id="hero">
           <div id="player">
@@ -110,18 +109,35 @@
               See your token on a delivery robot as it rolls through the city
             </p>
           </div>
-          <form id="preview">
-            <label for="ca">Solana token address</label>
-            <div class="row">
-              <input
-                id="ca"
-                placeholder="Paste token CA"
-                autocomplete="off"
-                spellcheck="false"
-              /><button class="btn">Create ad <i>↗</i></button>
-            </div>
-            <span role="alert"></span>
-          </form>
+          <div class="pathways">
+            <a class="create" href="./create-ad/"
+              >Create ad<svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M5 19 19 5M6 5h13v13" /></svg></a
+            ><a href="./launch/"
+              >Launch Coin<svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M5 19 19 5M6 5h13v13" /></svg
+            ></a>
+          </div>
         </div>
       </section>
       <section id="how" class="light" aria-labelledby="howTitle">
@@ -161,42 +177,102 @@
             aria-label="A ROLLBY token leads to two paths, connect and launch. Both bring your logo to a delivery robot travelling around the globe."
           ></canvas>
         </div>
-        <div class="how-actions">
-          <a href="#studio" class="btn create">Create ad <i>↗</i></a>
-          <small
-            >Hold at least 1 SOL worth of ROLLBY to request a robot wrap. One
-            request per wallet.</small
-          >
+      </section>
+      <section id="end">
+        <h2>Put your ticker in motion</h2>
+        <div class="pathways">
+          <a class="create" href="./create-ad/"
+            >Create ad<svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M5 19 19 5M6 5h13v13" /></svg></a
+          ><a href="./launch/"
+            >Launch Coin<svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M5 19 19 5M6 5h13v13" /></svg
+          ></a>
         </div>
       </section>
-      <section id="studio">
-        <div class="token-panel">
-          <h2 id="studioTitle">Create ad</h2>
-          <div id="adGate">
+      <section id="faq" class="light" aria-labelledby="faqTitle">
+        <div class="faq-art">
+          <h2 id="faqTitle">FAQ</h2>
+          <button id="mascot" aria-label="Show the next question"></button>
+        </div>
+        <div id="questions"></div>
+      </section>
+    </main>
+    <footer>
+      <a href="#home"
+        ><img
+          class="logo"
+          src="./brand/Rollby-Integrated-White.svg"
+          alt="Rollby" /></a
+      ><a href="#how">How it works</a><a href="#faq">FAQ</a
+      ><a href="#home">Back to top ↑</a>
+    </footer>
+    <main
+      id="studio"
+      class="workspace light"
+      hidden
+      aria-labelledby="studioTitle"
+    >
+      <div class="workspace-layout">
+        <div class="cover">
+          <a class="back-home" href="./"
+            ><svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M20 12H4m7 7-7-7 7-7" /></svg
+            >Home</a
+          >
+          <h1 id="studioTitle" tabindex="-1">Create ad</h1>
+          <div class="cover-art wrap-art">
             <img
-              src="./brand/Rollby-Symbol-White.svg"
-              alt=""
-              width="58"
-              height="58"
+              src="./media/stills/01.jpg"
+              alt="ROLLBY wrap on a delivery robot"
+              loading="lazy"
             />
-            <h3 id="gateTitle">For ROLLBY holders</h3>
+          </div>
+        </div>
+        <div class="token-panel">
+          <div id="adGate">
+            <h2 id="gateTitle">For ROLLBY holders</h2>
             <p id="gateRule">
-              To wrap robots in your branding, hold at least 1 SOL worth of our
-              main token, ROLLBY, in your wallet.
+              Hold at least <strong>1 SOL worth of ROLLBY</strong> in your
+              Solana wallet to put your branding on delivery robots worldwide.
             </p>
             <p id="gateMessage" role="status"></p>
             <button type="button" class="btn" id="gateAction">
               Connect Wallet
             </button>
-            <small>One request per wallet · No tokens are spent</small>
+            <small>One request per wallet. No tokens are spent.</small>
           </div>
           <div id="adSuccess" hidden>
-            <img
-              src="./brand/Rollby-Symbol-White.svg"
-              alt=""
-              width="58"
-              height="58"
-            />
             <h3 id="successTitle" tabindex="-1">Request accepted</h3>
             <strong id="adReceipt"></strong>
             <p id="successText">
@@ -293,14 +369,11 @@
                 >One request per wallet. Sign a message to verify ownership. No
                 tokens will be transferred.</small
               >
-              <div class="coinInvite">
-                Need a token?
-                <button class="launch" type="button" aria-haspopup="dialog">
-                  Launch Coin
-                </button>
-              </div>
             </fieldset>
           </form>
+          <div class="coinInvite">
+            Need a token? <a href="./launch/">Launch Coin</a>
+          </div>
           <details id="design">
             <summary>Film &amp; draft tools</summary>
             <small
@@ -354,28 +427,8 @@
             </details>
           </details>
         </div>
-      </section>
-      <section id="faq" class="light" aria-labelledby="faqTitle">
-        <div class="faq-art">
-          <h2 id="faqTitle">FAQ</h2>
-          <button id="mascot" aria-label="Show the next question"></button>
-        </div>
-        <div id="questions"></div>
-      </section>
-      <section id="end">
-        <h2>Put your ticker in motion</h2>
-        <a href="#studio" class="btn create">Create ad <i>↗</i></a>
-      </section>
+      </div>
     </main>
-    <footer>
-      <a href="#home"
-        ><img
-          class="logo"
-          src="./brand/Rollby-Integrated-White.svg"
-          alt="Rollby" /></a
-      ><a href="#how">How it works</a><a href="#faq">FAQ</a
-      ><a href="#home">Back to top ↑</a>
-    </footer>
     <dialog id="walletPanel" aria-labelledby="walletTitle">
       <div class="walletTop">
         <img src="./brand/Rollby-Symbol-Black.svg" alt="" /><button

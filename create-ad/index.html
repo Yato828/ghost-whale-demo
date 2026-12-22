@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <base href="../" />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link
+      rel="preconnect"
+      href="https://rollby-ca-yato828.snugigloo12.chatgpt.site"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      as="image"
+      href="./media/poster.jpg"
+      fetchpriority="high"
+    />
+    <title>Create ad — ROLLBY</title>
+    <link rel="icon" href="./brand/Rollby-Symbol-Black.svg" />
+    <script type="module" crossorigin src="./assets/index-CC_392sb.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Bo5eJe5-.css">
+  </head>
+  <body>
+    <header>
+      <a id="brand" href="#home" aria-label="Rollby — home"
+        ><span
+          ><img
+            class="logo"
+            src="./brand/Rollby-Integrated-White.svg"
+            alt="Rollby" /></span
+      ></a>
+      <button type="button" id="contract" disabled aria-live="polite">
+        <b>CA</b><span>Loading…</span>
+        <svg
+          viewBox="0 0 24 24"
+          width="16"
+          height="16"
+          aria-hidden="true"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+        >
+          <rect x="8" y="8" width="13" height="13" rx="3" />
+          <path d="M16 5a2 2 0 0 0-2-2H6a3 3 0 0 0-3 3v8a2 2 0 0 0 2 2" />
+        </svg>
+      </button>
+      <nav id="links">
+        <a href="#how">How it works</a><a href="#faq">FAQ</a>
+      </nav>
+      <button type="button" id="wallet" aria-haspopup="dialog">
+        <svg
+          viewBox="0 0 24 24"
+          width="19"
+          height="19"
+          aria-hidden="true"
+          fill="none"
+          stroke="currentColor"
+          stroke-linejoin="round"
+          stroke-width="1.7"
+        >
+          <path
+            d="M20 10V8a2 2 0 0 0-2-2H5a2 2 0 0 1-.3-4H17v4M3 4v14a3 3 0 0 0 3 3h12a2 2 0 0 0 2-2v-3"
+          />
+          <path d="M22 10H16a3 3 0 0 0 0 6h6z" />
+          <circle cx="16.5" cy="13" r=".4" />
+        </svg>
+        <span>Connect Wallet</span>
+      </button>
+      <a class="btn launch" href="./launch/">Launch Coin</a>
+      <button id="menu" aria-expanded="false" aria-controls="links">
+        Menu
+      </button>
+    </header>
+    <main id="landing" hidden>
+      <section id="home">
+        <div class="screen" id="hero">
+          <div id="player">
+            <div class="aperture">
+              <canvas
+                width="1920"
+                height="888"
+                aria-label="Delivery robot film"
+                tabindex="0"
+                aria-keyshortcuts="Space Enter"
+              ></canvas>
+            </div>
+            <div id="fallback" hidden>
+              The film couldn’t load. Your design is still here
+              <button id="retry">Retry</button>
+            </div>
+            <div class="bar">
+              <output id="frame" hidden></output>
+              <button id="back" aria-label="Previous frame">|◁</button>
+              <button id="forward" aria-label="Next frame">▷|</button
+              ><button id="prev" aria-label="Previous shot"></button
+              ><button id="next" aria-label="Next shot"></button
+              ><button id="full" aria-label="Full screen"></button>
+            </div>
+          </div>
+          <span id="sampleLabel">Sample design</span>
+        </div>
+        <div class="intro">
+          <div>
+            <h1>
+              <span><strong>Your coin</strong></span>
+              <span><strong>on a robot</strong></span>
+            </h1>
+            <p>
+              See your token on a delivery robot as it rolls through the city
+            </p>
+          </div>
+          <div class="pathways">
+            <a class="create" href="./create-ad/"
+              >Create ad<svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M5 19 19 5M6 5h13v13" /></svg></a
+            ><a href="./launch/"
+              >Launch Coin<svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M5 19 19 5M6 5h13v13" /></svg
+            ></a>
+          </div>
+        </div>
+      </section>
+      <section id="how" class="light" aria-labelledby="howTitle">
+        <h2 id="howTitle">How it works</h2>
+        <div
+          class="steps"
+          role="group"
+          aria-label="Choose a step in the animation"
+        >
+          <button aria-controls="demo">
+            <b>Buy ROLLBY</b
+            ><span>Start your campaign with ROLLBY, our main token.</span>
+          </button>
+          <button aria-controls="demo">
+            <b>Connect or launch</b
+            ><span
+              >Connect your existing token or launch a new one through
+              Rollby.</span
+            >
+          </button>
+          <button aria-controls="demo">
+            <b>Go global</b
+            ><span
+              >Your logo rides on delivery robots through cities around the
+              world.</span
+            >
+          </button>
+        </div>
+        <div id="demo">
+          <canvas
+            id="journey"
+            tabindex="0"
+            aria-keyshortcuts="Space Enter"
+            width="800"
+            height="640"
+            role="img"
+            aria-label="A ROLLBY token leads to two paths, connect and launch. Both bring your logo to a delivery robot travelling around the globe."
+          ></canvas>
+        </div>
+      </section>
+      <section id="end">
+        <h2>Put your ticker in motion</h2>
+        <div class="pathways">
+          <a class="create" href="./create-ad/"
+            >Create ad<svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M5 19 19 5M6 5h13v13" /></svg></a
+          ><a href="./launch/"
+            >Launch Coin<svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M5 19 19 5M6 5h13v13" /></svg
+          ></a>
+        </div>
+      </section>
+      <section id="faq" class="light" aria-labelledby="faqTitle">
+        <div class="faq-art">
+          <h2 id="faqTitle">FAQ</h2>
+          <button id="mascot" aria-label="Show the next question"></button>
+        </div>
+        <div id="questions"></div>
+      </section>
+    </main>
+    <footer>
+      <a href="#home"
+        ><img
+          class="logo"
+          src="./brand/Rollby-Integrated-White.svg"
+          alt="Rollby" /></a
+      ><a href="#how">How it works</a><a href="#faq">FAQ</a
+      ><a href="#home">Back to top ↑</a>
+    </footer>
+    <main
+      id="studio"
+      class="workspace light"
+      hidden
+      aria-labelledby="studioTitle"
+    >
+      <div class="workspace-layout">
+        <div class="cover">
+          <a class="back-home" href="./"
+            ><svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M20 12H4m7 7-7-7 7-7" /></svg
+            >Home</a
+          >
+          <h1 id="studioTitle" tabindex="-1">Create ad</h1>
+          <div class="cover-art wrap-art">
+            <img
+              src="./media/stills/01.jpg"
+              alt="ROLLBY wrap on a delivery robot"
+              loading="lazy"
+            />
+          </div>
+        </div>
+        <div class="token-panel">
+          <div id="adGate">
+            <h2 id="gateTitle">For ROLLBY holders</h2>
+            <p id="gateRule">
+              Hold at least <strong>1 SOL worth of ROLLBY</strong> in your
+              Solana wallet to put your branding on delivery robots worldwide.
+            </p>
+            <p id="gateMessage" role="status"></p>
+            <button type="button" class="btn" id="gateAction">
+              Connect Wallet
+            </button>
+            <small>One request per wallet. No tokens are spent.</small>
+          </div>
+          <div id="adSuccess" hidden>
+            <h3 id="successTitle" tabindex="-1">Request accepted</h3>
+            <strong id="adReceipt"></strong>
+            <p id="successText">
+              We’ll wrap delivery robots around the world in your branding.
+              Leave your email so our team can send you photos of the finished
+              wraps.
+            </p>
+            <form id="reportForm">
+              <label for="reportEmail">Email for your campaign report</label>
+              <input
+                type="email"
+                id="reportEmail"
+                autocomplete="email"
+                placeholder="you@example.com"
+                maxlength="254"
+                required
+              />
+              <button type="submit" class="btn" id="saveEmail">
+                Save email
+              </button>
+              <span role="alert" id="emailError"></span>
+            </form>
+            <small>One request per wallet</small>
+          </div>
+          <form id="address" novalidate hidden>
+            <div id="holderInfo"></div>
+            <fieldset id="adFields">
+              <label for="token">Solana token address</label>
+              <div class="connect-row">
+                <div class="token-input">
+                  <svg
+                    width="22"
+                    height="20"
+                    viewBox="0 0 24 20"
+                    aria-hidden="true"
+                    fill="currentColor"
+                  >
+                    <path
+                      d="M4 0H24L20 4H0ZM0 8H20L24 12H4ZM4 16H24L20 20H0Z"
+                    />
+                  </svg>
+                  <input
+                    id="token"
+                    placeholder="Paste token CA"
+                    spellcheck="false"
+                    autocomplete="off"
+                    aria-describedby="tokenError"
+                    required
+                  />
+                </div>
+              </div>
+              <span id="tokenError" role="alert"></span>
+              <div class="bannerHeading">
+                <label for="adFile">Ad banner</label
+                ><button id="removeAdFile" type="button" hidden>Remove</button>
+              </div>
+              <div id="adDrop">
+                <input
+                  type="file"
+                  id="adFile"
+                  accept="image/png,image/jpeg,image/webp"
+                  aria-describedby="bannerNotes adError"
+                  required
+                />
+                <img id="adArt" hidden alt="Selected banner" />
+                <div id="dropLabel">
+                  <svg
+                    width="32"
+                    height="32"
+                    viewBox="0 0 32 32"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M16 21V4m-7 7 7-7 7 7M5 20v5q0 3 3 3h16q3 0 3-3v-5"
+                    />
+                  </svg>
+                  <strong>Upload banner</strong>
+                  <span>or drop a file here</span>
+                </div>
+              </div>
+              <small id="bannerNotes"
+                >1500 × 600 recommended · PNG, JPG or WebP up to 8 MB</small
+              >
+              <span role="alert" id="adError"></span>
+              <button id="sendAd" class="btn" type="submit">
+                Submit request <i>↗</i>
+              </button>
+              <small class="adNote"
+                >One request per wallet. Sign a message to verify ownership. No
+                tokens will be transferred.</small
+              >
+            </fieldset>
+          </form>
+          <div class="coinInvite">
+            Need a token? <a href="./launch/">Launch Coin</a>
+          </div>
+          <details id="design">
+            <summary>Film &amp; draft tools</summary>
+            <small
+              >These tools change the film on this device. Your request uses the
+              original banner above.</small
+            >
+            <div class="design-row">
+              <label id="tickerLabel"
+                >Ticker<input
+                  id="ticker"
+                  placeholder="$ROLL"
+                  autocomplete="off"
+                  spellcheck="false"
+              /></label>
+              <input
+                type="file"
+                hidden
+                id="file"
+                accept="image/png,image/jpeg,image/webp"
+              />
+              <button id="upload"></button><button id="remove">Remove</button>
+            </div>
+            <small id="fileHint"></small><span id="warning" role="alert"></span>
+            <details id="customize">
+              <summary>Design options</summary>
+              <div class="switch">
+                <button id="standard">Logo + ticker</button>
+                <button id="banner">Banner</button>
+              </div>
+              <div id="printPreview" aria-label="Artwork on the robot"></div>
+              <div id="settings"></div>
+              <label class="line"
+                >Print colour<input type="color" id="color"
+              /></label>
+              <button id="reset">Reset design</button>
+            </details>
+            <div class="actions primary-actions">
+              <button id="save">Save draft</button>
+              <button class="btn" id="apply">Watch film <i>↗</i></button>
+            </div>
+            <small id="status" role="status"></small>
+            <details id="manage">
+              <summary>Draft &amp; downloads</summary>
+              <div class="actions">
+                <button id="review">Review draft ↗</button>
+                <button id="png">Download frame</button>
+                <button id="clip">Download clip</button>
+                <button id="clear">Clear draft</button>
+              </div>
+              <p id="recordStatus" role="status"></p>
+            </details>
+          </details>
+        </div>
+      </div>
+    </main>
+    <dialog id="walletPanel" aria-labelledby="walletTitle">
+      <div class="walletTop">
+        <img src="./brand/Rollby-Symbol-Black.svg" alt="" /><button
+          class="close"
+          aria-label="Close wallet dialog"
+        >
+          ×
+        </button>
+      </div>
+      <h2 id="walletTitle">Connect Wallet</h2>
+      <p id="walletHint"></p>
+      <div id="providers"></div>
+      <div id="install" hidden>
+        <a
+          href="https://phantom.com/download"
+          target="_blank"
+          rel="noopener noreferrer"
+          >Get Phantom <span>↗</span></a
+        ><a
+          href="https://solflare.com/download/"
+          target="_blank"
+          rel="noopener noreferrer"
+          >Get Solflare <span>↗</span></a
+        >
+      </div>
+      <div id="account" hidden>
+        <button id="copyAccount">Copy address</button
+        ><button id="disconnect">Disconnect</button>
+      </div>
+      <p id="walletStatus" role="status"></p>
+    </dialog>
+    <dialog id="summary">
+      <h3>Your campaign draft</h3>
+      <img alt="Draft" id="still" />
+      <p></p>
+      <label>Preferred city<input id="city" placeholder="Optional" /></label
+      ><label
+        >Campaign length<input id="length" placeholder="Optional"
+      /></label>
+      <p>Your draft stays on this device. No placement has been booked</p>
+      <div class="actions">
+        <button class="close">Keep editing</button
+        ><button class="btn" id="download">Download draft</button>
+      </div>
+    </dialog>
+  </body>
+</html>
