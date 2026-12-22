@@ -17,18 +17,18 @@
     />
     <title>Launch Coin — ROLLBY</title>
     <link rel="icon" href="./brand/Rollby-Symbol-Black.svg" />
-    <script type="module" crossorigin src="./assets/index-BFoOO5eE.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-CwBl4i1N.css">
+    <script type="module" crossorigin src="./assets/index-C54aYwDG.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-D_QcGffI.css">
   </head>
   <body>
     <header>
-      <a id="brand" href="#home" aria-label="Rollby — home"
+      <button type="button" id="brand" aria-label="Rollby"
         ><span
           ><img
             class="logo"
             src="./brand/Rollby-Integrated-White.svg"
             alt="Rollby" /></span
-      ></a>
+      ></button>
       <button type="button" id="contract" disabled aria-live="polite">
         <b>CA</b><span>Loading…</span>
         <svg
@@ -85,7 +85,7 @@
               ></canvas>
             </div>
             <div id="fallback" hidden>
-              The film couldn’t load. Your design is still here
+              The film couldn’t load.
               <button id="retry">Retry</button>
             </div>
             <div class="bar">
@@ -97,7 +97,6 @@
               ><button id="full" aria-label="Full screen"></button>
             </div>
           </div>
-          <span id="sampleLabel">Sample design</span>
         </div>
         <div class="intro">
           <div>
@@ -218,13 +217,8 @@
       </section>
     </main>
     <footer>
-      <a href="#home"
-        ><img
-          class="logo"
-          src="./brand/Rollby-Integrated-White.svg"
-          alt="Rollby" /></a
-      ><a href="#how">How it works</a><a href="#faq">FAQ</a
-      ><a href="#home">Back to top ↑</a>
+      <img class="logo" src="./brand/Rollby-Integrated-White.svg" alt="Rollby" />
+      <a href="#how">How it works</a><a href="#faq">FAQ</a>
     </footer>
     <main
       id="studio"
@@ -233,12 +227,6 @@
       aria-labelledby="studioTitle"
     >
       <div class="workspace-layout">
-        <div class="tool-links">
-          <a class="back-home" href="./"
-            ><span aria-hidden="true">←</span> Home</a
-          >
-          <a href="./launch/">Launch Coin <span aria-hidden="true">↗</span></a>
-        </div>
         <h1 id="studioTitle" tabindex="-1">Create ad</h1>
         <div class="token-panel">
           <div id="adGate">
@@ -359,58 +347,6 @@
               >
             </fieldset>
           </form>
-          <details id="design">
-            <summary>Film &amp; draft tools</summary>
-            <small
-              >Edit the film on this device. Your ad request uses the original
-              banner you upload above.</small
-            >
-            <div class="design-row">
-              <label id="tickerLabel"
-                >Ticker<input
-                  id="ticker"
-                  placeholder="$ROLLBY"
-                  autocomplete="off"
-                  spellcheck="false"
-              /></label>
-              <input
-                type="file"
-                hidden
-                id="file"
-                accept="image/png,image/jpeg,image/webp"
-              />
-              <button id="upload"></button><button id="remove">Remove</button>
-            </div>
-            <small id="fileHint"></small><span id="warning" role="alert"></span>
-            <details id="customize">
-              <summary>Design options</summary>
-              <div class="switch">
-                <button id="standard">Logo + ticker</button>
-                <button id="banner">Banner</button>
-              </div>
-              <div id="printPreview" aria-label="Artwork on the robot"></div>
-              <div id="settings"></div>
-              <label class="line"
-                >Print colour<input type="color" id="color"
-              /></label>
-              <button id="reset">Reset design</button>
-            </details>
-            <div class="actions primary-actions">
-              <button id="save">Save draft</button>
-              <button class="btn" id="apply">Watch film <i>↗</i></button>
-            </div>
-            <small id="status" role="status"></small>
-            <details id="manage">
-              <summary>Draft &amp; downloads</summary>
-              <div class="actions">
-                <button id="review">Review draft ↗</button>
-                <button id="png">Download frame</button>
-                <button id="clip">Download clip</button>
-                <button id="clear">Clear draft</button>
-              </div>
-              <p id="recordStatus" role="status"></p>
-            </details>
-          </details>
         </div>
       </div>
     </main>
@@ -426,38 +362,11 @@
       <h2 id="walletTitle">Connect Wallet</h2>
       <p id="walletHint"></p>
       <div id="providers"></div>
-      <div id="install" hidden>
-        <a
-          href="https://phantom.com/download"
-          target="_blank"
-          rel="noopener noreferrer"
-          >Get Phantom <span>↗</span></a
-        ><a
-          href="https://solflare.com/download/"
-          target="_blank"
-          rel="noopener noreferrer"
-          >Get Solflare <span>↗</span></a
-        >
-      </div>
       <div id="account" hidden>
         <button id="copyAccount">Copy address</button
         ><button id="disconnect">Disconnect</button>
       </div>
       <p id="walletStatus" role="status"></p>
-    </dialog>
-    <dialog id="summary">
-      <h3>Your design draft</h3>
-      <img alt="Draft" id="still" />
-      <p></p>
-      <label>Preferred city<input id="city" placeholder="Optional" /></label
-      ><label
-        >Campaign length<input id="length" placeholder="Optional"
-      /></label>
-      <p>Your draft stays on this device. Use Submit request to send your banner to our team.</p>
-      <div class="actions">
-        <button class="close">Keep editing</button
-        ><button class="btn" id="download">Download draft</button>
-      </div>
     </dialog>
   </body>
 </html>
