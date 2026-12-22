@@ -17,8 +17,8 @@
     />
     <title>Create ad — ROLLBY</title>
     <link rel="icon" href="./brand/Rollby-Symbol-Black.svg" />
-    <script type="module" crossorigin src="./assets/index-CC_392sb.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-Bo5eJe5-.css">
+    <script type="module" crossorigin src="./assets/index-DFEHNrmG.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CwBl4i1N.css">
   </head>
   <body>
     <header>
@@ -234,43 +234,36 @@
       aria-labelledby="studioTitle"
     >
       <div class="workspace-layout">
-        <div class="cover">
+        <div class="tool-links">
           <a class="back-home" href="./"
-            ><svg
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              fill="none"
-              aria-hidden="true"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <path d="M20 12H4m7 7-7-7 7-7" /></svg
-            >Home</a
+            ><span aria-hidden="true">←</span> Home</a
           >
-          <h1 id="studioTitle" tabindex="-1">Create ad</h1>
-          <div class="cover-art wrap-art">
-            <img
-              src="./media/stills/01.jpg"
-              alt="ROLLBY wrap on a delivery robot"
-              loading="lazy"
-            />
-          </div>
+          <a href="./launch/">Launch Coin <span aria-hidden="true">↗</span></a>
         </div>
+        <h1 id="studioTitle" tabindex="-1">Create ad</h1>
         <div class="token-panel">
           <div id="adGate">
-            <h2 id="gateTitle">For ROLLBY holders</h2>
-            <p id="gateRule">
-              Hold at least <strong>1 SOL worth of ROLLBY</strong> in your
-              Solana wallet to put your branding on delivery robots worldwide.
+            <p class="tool-intro">
+              Get your brand on delivery robots worldwide
             </p>
+            <dl id="gateRule">
+              <div>
+                <dt>Minimum balance</dt>
+                <dd>1 SOL worth of ROLLBY</dd>
+              </div>
+              <div>
+                <dt>Ad requests</dt>
+                <dd>One per wallet</dd>
+              </div>
+            </dl>
+            <h2 id="gateTitle"></h2>
             <p id="gateMessage" role="status"></p>
             <button type="button" class="btn" id="gateAction">
               Connect Wallet
             </button>
-            <small>One request per wallet. No tokens are spent.</small>
+            <small
+              >We check your Solana wallet balance. No tokens are spent.</small
+            >
           </div>
           <div id="adSuccess" hidden>
             <h3 id="successTitle" tabindex="-1">Request accepted</h3>
@@ -371,9 +364,6 @@
               >
             </fieldset>
           </form>
-          <div class="coinInvite">
-            Need a token? <a href="./launch/">Launch Coin</a>
-          </div>
           <details id="design">
             <summary>Film &amp; draft tools</summary>
             <small
