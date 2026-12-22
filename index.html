@@ -16,8 +16,8 @@
     />
     <title>Rollby — Your coin on a robot</title>
     <link rel="icon" href="./brand/Rollby-Symbol-Black.svg" />
-    <script type="module" crossorigin src="./assets/index-CwWZAG2E.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-CTN8ELzj.css">
+    <script type="module" crossorigin src="./assets/index-CZjLKXpY.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CzEK9TV0.css">
   </head>
   <body>
     <header>
@@ -164,29 +164,65 @@
         <div class="how-actions">
           <a href="#studio" class="btn create">Create ad <i>↗</i></a>
           <small
-            >Submit your banner and token address for review. Placement is
-            subject to approval.</small
+            >Hold at least 1 SOL worth of ROLLBY to request a robot wrap. One
+            request per wallet.</small
           >
         </div>
       </section>
       <section id="studio">
         <div class="token-panel">
           <h2 id="studioTitle">Create ad</h2>
-          <div id="adSuccess" role="status" hidden>
+          <div id="adGate">
             <img
               src="./brand/Rollby-Symbol-White.svg"
               alt=""
               width="58"
               height="58"
             />
-            <h3>Request received</h3>
-            <p>
-              Your banner and token address are with the ROLLBY team for review
+            <h3 id="gateTitle">For ROLLBY holders</h3>
+            <p id="gateRule">
+              To wrap robots in your branding, hold at least 1 SOL worth of our
+              main token, ROLLBY, in your wallet.
             </p>
-            <strong id="adReceipt"></strong>
-            <button class="btn" id="anotherAd">Create another ad</button>
+            <p id="gateMessage" role="status"></p>
+            <button type="button" class="btn" id="gateAction">
+              Connect Wallet
+            </button>
+            <small>One request per wallet · No tokens are spent</small>
           </div>
-          <form id="address" novalidate>
+          <div id="adSuccess" hidden>
+            <img
+              src="./brand/Rollby-Symbol-White.svg"
+              alt=""
+              width="58"
+              height="58"
+            />
+            <h3 id="successTitle" tabindex="-1">Request accepted</h3>
+            <strong id="adReceipt"></strong>
+            <p id="successText">
+              We’ll wrap delivery robots around the world in your branding.
+              Leave your email so our team can send you photos of the finished
+              wraps.
+            </p>
+            <form id="reportForm">
+              <label for="reportEmail">Email for your campaign report</label>
+              <input
+                type="email"
+                id="reportEmail"
+                autocomplete="email"
+                placeholder="you@example.com"
+                maxlength="254"
+                required
+              />
+              <button type="submit" class="btn" id="saveEmail">
+                Save email
+              </button>
+              <span role="alert" id="emailError"></span>
+            </form>
+            <small>One request per wallet</small>
+          </div>
+          <form id="address" novalidate hidden>
+            <div id="holderInfo"></div>
             <fieldset id="adFields">
               <label for="token">Solana token address</label>
               <div class="connect-row">
@@ -251,11 +287,11 @@
               >
               <span role="alert" id="adError"></span>
               <button id="sendAd" class="btn" type="submit">
-                Create ad <i>↗</i>
+                Submit request <i>↗</i>
               </button>
               <small class="adNote"
-                >Your banner and CA go to ROLLBY for review. No payment
-                required.</small
+                >One request per wallet. Sign a message to verify ownership. No
+                tokens will be transferred.</small
               >
               <div class="coinInvite">
                 Need a token?
