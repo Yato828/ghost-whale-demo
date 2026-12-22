@@ -17,7 +17,7 @@
     />
     <title>Create ad — ROLLBY</title>
     <link rel="icon" href="./brand/Rollby-Symbol-Black.svg" />
-    <script type="module" crossorigin src="./assets/index-DFEHNrmG.js"></script>
+    <script type="module" crossorigin src="./assets/index-BFoOO5eE.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-CwBl4i1N.css">
   </head>
   <body>
@@ -106,7 +106,7 @@
               <span><strong>on a robot</strong></span>
             </h1>
             <p>
-              See your token on a delivery robot as it rolls through the city
+              We put your logo on delivery robots around the world
             </p>
           </div>
           <div class="pathways">
@@ -149,20 +149,19 @@
         >
           <button aria-controls="demo">
             <b>Buy ROLLBY</b
-            ><span>Start your campaign with ROLLBY, our main token.</span>
+            ><span>Hold at least 1 SOL worth of ROLLBY to request an ad.</span>
           </button>
           <button aria-controls="demo">
             <b>Connect or launch</b
             ><span
-              >Connect your existing token or launch a new one through
-              Rollby.</span
+              >Enter your token address or launch a new coin on Solana.</span
             >
           </button>
           <button aria-controls="demo">
             <b>Go global</b
             ><span
-              >Your logo rides on delivery robots through cities around the
-              world.</span
+              >Upload your banner. We print it and wrap delivery robots in
+              your branding.</span
             >
           </button>
         </div>
@@ -244,7 +243,7 @@
         <div class="token-panel">
           <div id="adGate">
             <p class="tool-intro">
-              Get your brand on delivery robots worldwide
+              We wrap delivery robots in your branding
             </p>
             <dl id="gateRule">
               <div>
@@ -268,13 +267,9 @@
           <div id="adSuccess" hidden>
             <h3 id="successTitle" tabindex="-1">Request accepted</h3>
             <strong id="adReceipt"></strong>
-            <p id="successText">
-              We’ll wrap delivery robots around the world in your branding.
-              Leave your email so our team can send you photos of the finished
-              wraps.
-            </p>
+            <p id="successText"></p>
             <form id="reportForm">
-              <label for="reportEmail">Email for your campaign report</label>
+              <label for="reportEmail">Email for your report</label>
               <input
                 type="email"
                 id="reportEmail"
@@ -284,7 +279,7 @@
                 required
               />
               <button type="submit" class="btn" id="saveEmail">
-                Save email
+                Next
               </button>
               <span role="alert" id="emailError"></span>
             </form>
@@ -359,22 +354,22 @@
                 Submit request <i>↗</i>
               </button>
               <small class="adNote"
-                >One request per wallet. Sign a message to verify ownership. No
-                tokens will be transferred.</small
+                >One request per wallet. Sign a message to verify ownership.
+                This does not transfer any tokens.</small
               >
             </fieldset>
           </form>
           <details id="design">
             <summary>Film &amp; draft tools</summary>
             <small
-              >These tools change the film on this device. Your request uses the
-              original banner above.</small
+              >Edit the film on this device. Your ad request uses the original
+              banner you upload above.</small
             >
             <div class="design-row">
               <label id="tickerLabel"
                 >Ticker<input
                   id="ticker"
-                  placeholder="$ROLL"
+                  placeholder="$ROLLBY"
                   autocomplete="off"
                   spellcheck="false"
               /></label>
@@ -451,14 +446,14 @@
       <p id="walletStatus" role="status"></p>
     </dialog>
     <dialog id="summary">
-      <h3>Your campaign draft</h3>
+      <h3>Your design draft</h3>
       <img alt="Draft" id="still" />
       <p></p>
       <label>Preferred city<input id="city" placeholder="Optional" /></label
       ><label
         >Campaign length<input id="length" placeholder="Optional"
       /></label>
-      <p>Your draft stays on this device. No placement has been booked</p>
+      <p>Your draft stays on this device. Use Submit request to send your banner to our team.</p>
       <div class="actions">
         <button class="close">Keep editing</button
         ><button class="btn" id="download">Download draft</button>
